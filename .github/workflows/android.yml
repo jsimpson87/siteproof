@@ -40,7 +40,7 @@ jobs:
         run: ./gradlew --stacktrace assembleDebug testDebugUnitTest lintDebug
 
       - name: Upload debug APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: siteproof-debug-apk
           path: app/build/outputs/apk/debug/*.apk
@@ -49,7 +49,7 @@ jobs:
 
       - name: Upload test and lint reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: reports
           path: |
@@ -122,7 +122,7 @@ jobs:
           (cd dist && sha256sum siteproof-* > SHA256SUMS.txt)
 
       - name: Upload release artifacts (incl. R8 mapping)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: siteproof-release-${{ github.ref_name }}
           path: dist/
