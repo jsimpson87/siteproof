@@ -1,7 +1,76 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Siteproof</string>
+
+    <!-- Common -->
+    <string name="action_back">Back</string>
+    <string name="action_close">Close</string>
+    <string name="action_save">Save</string>
+    <string name="action_undo">Undo</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_more">More job actions</string>
+    <string name="time_yesterday">Yesterday</string>
+    <string name="error_generic">Something went wrong. Your data is safe; please try again.</string>
+
+    <!-- Jobs list -->
     <string name="jobs_title">Jobs</string>
-    <string name="jobs_empty_title">No jobs yet</string>
-    <string name="jobs_empty_body">Jobs you document on site will appear here, newest first.</string>
+    <string name="jobs_new">New job</string>
+    <string name="jobs_tab_active">Active</string>
+    <string name="jobs_tab_completed">Completed</string>
+    <string name="jobs_tab_archived">Archived</string>
+    <string name="jobs_tabs_label">Job status</string>
+    <string name="jobs_current_started">CURRENT JOB · STARTED %1$s</string>
+    <string name="jobs_current_open">Open current job: %1$s</string>
+    <string name="jobs_empty_active_title">No active jobs</string>
+    <string name="jobs_empty_active_body">Start a job when you arrive on site. Everything you capture stays on this phone.</string>
+    <string name="jobs_empty_completed_title">No completed jobs</string>
+    <string name="jobs_empty_completed_body">Jobs you mark complete appear here.</string>
+    <string name="jobs_empty_archived_title">No archived jobs</string>
+    <string name="jobs_empty_archived_body">Archive finished jobs to keep this list tidy. You can move them back at any time.</string>
+    <string name="jobs_deleted_snackbar">Job moved to Recently deleted</string>
+    <plurals name="count_photos">
+        <item quantity="one">%d photo</item>
+        <item quantity="other">%d photos</item>
+    </plurals>
+    <plurals name="count_notes">
+        <item quantity="one">%d note</item>
+        <item quantity="other">%d notes</item>
+    </plurals>
+
+    <!-- Job detail -->
+    <string name="job_status_active">ACTIVE · STARTED %1$s</string>
+    <string name="job_status_completed">COMPLETED %1$s</string>
+    <string name="job_status_archived">ARCHIVED</string>
+    <string name="job_edit">Edit</string>
+    <string name="job_stat_photos">Photos</string>
+    <string name="job_stat_notes">Notes &amp; voice</string>
+    <string name="job_stat_started">Started</string>
+    <string name="job_timeline">TIMELINE</string>
+    <string name="job_timeline_empty_title">Nothing captured yet</string>
+    <string name="job_timeline_empty_body">Photo, voice note, note and measurement capture is being built next. This job is saved and ready for it.</string>
+    <string name="job_notes_heading">JOB NOTES</string>
+    <string name="job_action_complete">Mark complete</string>
+    <string name="job_action_reopen">Reopen job</string>
+    <string name="job_action_archive">Archive</string>
+    <string name="job_action_unarchive">Move back to active</string>
+    <string name="job_action_delete">Delete job</string>
+    <string name="job_delete_title">Delete this job?</string>
+    <string name="job_delete_body">It moves to Recently deleted, where you can restore it for 30 days.</string>
+    <string name="job_not_found">This job no longer exists.</string>
+
+    <!-- Job editor -->
+    <string name="editor_new_title">New job</string>
+    <string name="editor_edit_title">Edit job</string>
+    <string name="editor_field_title">Job title</string>
+    <string name="editor_field_title_hint">e.g. Panel upgrade, 200 A</string>
+    <string name="editor_field_address">Site address</string>
+    <string name="editor_field_notes">Job notes</string>
+    <string name="editor_error_title_required">Give the job a title</string>
+    <string name="editor_error_title_too_long">Keep the title under %1$d characters</string>
+    <string name="editor_error_address_too_long">Keep the address under %1$d characters</string>
+    <string name="editor_error_notes_too_long">Keep notes under %1$d characters</string>
+    <string name="editor_discard_title">Discard changes?</string>
+    <string name="editor_discard_body">What you typed will not be saved.</string>
+    <string name="editor_discard_confirm">Discard</string>
+    <string name="editor_keep_editing">Keep editing</string>
 </resources>

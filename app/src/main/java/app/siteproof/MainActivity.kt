@@ -13,7 +13,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             SiteproofTheme {
-                SiteproofApp()
+                SiteproofApp((application as SiteproofApplication).container)
             }
         }
     }

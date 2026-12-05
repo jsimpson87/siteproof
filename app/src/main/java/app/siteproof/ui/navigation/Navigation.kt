@@ -1,0 +1,140 @@
+package app.siteproof.ui.navigation
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.snapshots.SnapshotStateList
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.ViewModelStoreOwner
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import androidx.lifecycle.viewmodel.compose.viewModel
+
+/** Every screen in the app. Encoded as text so the back stack survives process death. */
+sealed interface Route {
+    data object Jobs : Route
+    data class JobDetail(val jobId: String) : Route
+    /** [jobId] null means "create a new job". */
+    data class JobEditor(val jobId: String?) : Route
+}
+
+internal fun Route.encode(): String = when (this) {
+    Route.Jobs -> "jobs"
+    is Route.JobDetail -> "job/$jobId"
+    is Route.JobEditor -> "edit/${jobId.orEmpty()}"
+}
+
+internal fun decodeRoute(value: String): Route = when {
+    value.startsWith("job/") && value.length > 4 -> Route.JobDetail(value.removePrefix("job/"))
+    value.startsWith("edit/") -> Route.JobEditor(value.removePrefix("edit/").ifEmpty { null })
+    else -> Route.Jobs
+}
+
+/** A minimal back stack. The Jobs screen is always at the bottom. */
+class BackStack internal constructor(val entries: SnapshotStateList<Route>) {
+    val top: Route get() = entries.last()
+
+    fun push(route: Route) {
+        entries.add(route)
+    }
+
+    /** Removes the top screen; returns false when already at the root. */
+    fun pop(): Boolean {
+        if (entries.size <= 1) return false
+        entries.removeAt(entries.lastIndex) // not removeLast(): unavailable before API 35
+        return true
+    }
+
+    /** Replaces the top screen (e.g. editor → the job it just created). */
+    fun replaceTop(route: Route) {
+        entries[entries.lastIndex] = route
+    }
+
+    companion object {
+        fun of(vararg routes: Route): BackStack =
+            BackStack(mutableStateListOf<Route>().apply { addAll(routes.ifEmpty { arrayOf(Route.Jobs) }) })
+
+        internal val Saver = listSaver<BackStack, String>(
+            save = { stack -> stack.entries.map { it.encode() } },
+            restore = { saved -> of(*saved.map(::decodeRoute).toTypedArray()) },
+        )
+    }
+}
+
+@Composable
+fun rememberBackStack(): BackStack = rememberSaveable(saver = BackStack.Saver) { BackStack.of(Route.Jobs) }
+
+/** Holds one ViewModelStore per back-stack entry so each screen's ViewModels die with it. */
+class RouteViewModelStores : ViewModel() {
+    private val stores = mutableMapOf<String, ViewModelStore>()
+
+    fun ownerFor(key: String): ViewModelStoreOwner {
+        val store = stores.getOrPut(key) { ViewModelStore() }
+        return object : ViewModelStoreOwner {
+            override val viewModelStore: ViewModelStore = store
+        }
+    }
+
+    fun retainOnly(keys: Set<String>) {
+        (stores.keys - keys).forEach { stores.remove(it)?.clear() }
+    }
+
+    override fun onCleared() {
+        stores.values.forEach { it.clear() }
+        stores.clear()
+    }
+}
+
+private fun keyOf(index: Int, route: Route) = "$index:${route.encode()}"
+
+/** Shows the top route with a horizontal slide; handles system back. */
+@Composable
+fun SiteproofNavHost(backStack: BackStack, content: @Composable (Route) -> Unit) {
+    val stores: RouteViewModelStores = viewModel()
+    val holder = rememberSaveableStateHolder()
+    val keys = backStack.entries.mapIndexed(::keyOf)
+
+    BackHandler(enabled = backStack.entries.size > 1) { backStack.pop() }
+
+    DisposableEffect(keys) {
+        val live = keys.toSet()
+        stores.retainOnly(live)
+        onDispose { }
+    }
+
+    val topIndex = backStack.entries.lastIndex
+    AnimatedContent(
+        targetState = topIndex to backStack.top,
+        contentKey = { (index, route) -> keyOf(index, route) },
+        transitionSpec = {
+            val forward = targetState.first >= initialState.first
+            val direction = if (forward) 1 else -1
+            (slideInHorizontally { width -> direction * width / 5 } + fadeIn())
+                .togetherWith(slideOutHorizontally { width -> -direction * width / 5 } + fadeOut())
+        },
+        label = "route",
+    ) { (index, route) ->
+        val key = keyOf(index, route)
+        val owner = remember(key) { stores.ownerFor(key) }
+        DisposableEffect(key) {
+            onDispose { if (key !in backStack.entries.mapIndexed(::keyOf)) holder.removeState(key) }
+        }
+        holder.SaveableStateProvider(key) {
+            CompositionLocalProvider(LocalViewModelStoreOwner provides owner) {
+                content(route)
+            }
+        }
+    }
+}

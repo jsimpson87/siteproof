@@ -42,7 +42,7 @@ Priorities: **P0** release blocker for v1.0 · **P1** major improvement ·
 |---|---|---|---|---|
 | F-1 | Project foundation & build pipeline | P0 | Implemented | Partial — see F-1 |
 | F-2 | Database schema v1 | P0 | Implemented | Written, not yet run |
-| J-1 | Jobs list, create/edit/complete/archive | P0 | Not started — awaiting mockup approval | — |
+| J-1 | Jobs list, create/edit/complete/archive | P0 | Implemented — pure-JVM tests pass; Robolectric repository/UI tests pending first CI run; not yet seen on a device | 31 |
 | J-2 | Clients (create, pick, edit) | P0 | Not started | — |
 | C-1 | Photo capture (CameraX) | P0 | Not started | — |
 | C-2 | Notes and measurements | P0 | Not started | — |

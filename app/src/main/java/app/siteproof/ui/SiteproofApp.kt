@@ -1,83 +1,92 @@
 package app.siteproof.ui
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import app.siteproof.AppContainer
 import app.siteproof.R
-import app.siteproof.ui.theme.SiteproofTheme
+import app.siteproof.ui.editor.JobEditorRoute
+import app.siteproof.ui.job.JobDetailRoute
+import app.siteproof.ui.jobs.JobsRoute
+import app.siteproof.ui.navigation.Route
+import app.siteproof.ui.navigation.SiteproofNavHost
+import app.siteproof.ui.navigation.rememberBackStack
+import kotlinx.coroutines.launch
 
 /**
- * Root composable.
- *
- * FOUNDATION BUILD: shows only the Jobs empty state. Job creation, navigation
- * and capture are P0 roadmap items (see ROADMAP.md) and are not implemented yet.
+ * Root composable: hosts navigation between Jobs, Job detail and the editor.
+ * One app-level snackbar host so "moved to Recently deleted · Undo" survives
+ * leaving the deleted job's screen.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SiteproofApp() {
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-    Scaffold(
-        modifier = Modifier
-            .fillMaxSize()
-            .nestedScroll(scrollBehavior.nestedScrollConnection),
-        topBar = {
-            LargeTopAppBar(
-                title = { Text(stringResource(R.string.jobs_title)) },
-                scrollBehavior = scrollBehavior,
-            )
-        },
-    ) { innerPadding ->
-        JobsEmptyState(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
-        )
-    }
-}
+fun SiteproofApp(container: AppContainer) {
+    val backStack = rememberBackStack()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val deletedMessage = stringResource(R.string.jobs_deleted_snackbar)
+    val undoLabel = stringResource(R.string.action_undo)
 
-@Composable
-private fun JobsEmptyState(modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier.padding(horizontal = 32.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(
-            text = stringResource(R.string.jobs_empty_title),
-            style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.semantics { heading() },
-        )
-        Text(
-            text = stringResource(R.string.jobs_empty_body),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.widthIn(max = 360.dp),
-        )
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        Box(Modifier.fillMaxSize()) {
+            SiteproofNavHost(backStack) { route ->
+                when (route) {
+                    Route.Jobs -> JobsRoute(
+                        container = container,
+                        snackbarHostState = snackbarHostState,
+                        onOpenJob = { backStack.push(Route.JobDetail(it)) },
+                        onNewJob = { backStack.push(Route.JobEditor(null)) },
+                    )
+                    is Route.JobDetail -> JobDetailRoute(
+                        container = container,
+                        jobId = route.jobId,
+                        onBack = { backStack.pop() },
+                        onEdit = { backStack.push(Route.JobEditor(it)) },
+                        onDeleted = { id ->
+                            backStack.pop()
+                            scope.launch {
+                                val result = snackbarHostState.showSnackbar(
+                                    message = deletedMessage,
+                                    actionLabel = undoLabel,
+                                    duration = SnackbarDuration.Long,
+                                )
+                                if (result == SnackbarResult.ActionPerformed) {
+                                    runCatching { container.jobRepository.restore(id) }
+                                }
+                            }
+                        },
+                    )
+                    is Route.JobEditor -> JobEditorRoute(
+                        container = container,
+                        jobId = route.jobId,
+                        onClose = { backStack.pop() },
+                        onSaved = { id ->
+                            // New job: land on its detail screen. Edit: go back to it.
+                            if (route.jobId == null) backStack.replaceTop(Route.JobDetail(id)) else backStack.pop()
+                        },
+                    )
+                }
+            }
+            // Only Jobs has its own Scaffold; this host covers snackbars shown elsewhere.
+            if (backStack.entries.lastOrNull() != Route.Jobs) {
+                SnackbarHost(
+                    snackbarHostState,
+                    Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(16.dp),
+                )
+            }
+        }
     }
-}
-
-@Preview(showBackground = true)
-@Preview(showBackground = true, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
-@Composable
-private fun SiteproofAppPreview() {
-    SiteproofTheme { SiteproofApp() }
 }

@@ -6,6 +6,15 @@ All notable changes to Siteproof are documented here. Format based on
 
 ## [Unreleased]
 
+### Added
+- Jobs: create, edit, mark complete, reopen, archive, unarchive and move to
+  Recently deleted (with Undo). Jobs list with Active / Completed / Archived
+  tabs, a "current job" card and per-job photo and note counts.
+- Job screen with summary header and notes; the timeline is a placeholder
+  until capture (C-1, C-2) lands.
+- Job editor with validation and a discard-changes prompt.
+- Back stack that survives rotation and process death.
+
 ### Changed
 - Visual design v2 (approved mockups): stone/graphite palette with copper and
   amber accents, bundled Inter and Inter Tight fonts (SIL OFL), new shapes,

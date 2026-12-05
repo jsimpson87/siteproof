@@ -40,7 +40,11 @@ CI uploads them as the **reports** artifact on every run.
 | `…timeline_isOrderedByCaptureTime` | Timeline ordering |
 | `…enums_areStoredByName` | Stable enum storage |
 | `SchemaExportTest` (2 tests) | Schema history committed, migrations count matches |
-| `SiteproofAppTest` (3 tests) | Jobs screen renders in light, dark and on a 320×480 dp screen |
+| `JobInputTest` (5) | Title/address/notes normalising and validation limits |
+| `TimeLabelsTest` (9) | "08:15" / Yesterday / weekday / date labels, local midnight, clock skew |
+| `NavigationTest` (4) | Route encoding round-trip, malformed input, back stack never pops Jobs |
+| `RoomJobRepositoryTest` (8) | Create/update/status/soft delete/restore against in-memory Room, fixed clock |
+| `SiteproofAppTest` (5) | Empty state in light, dark and 320×480 dp; create job → detail → back to list; title required |
 
 ## Verification log
 
@@ -48,6 +52,11 @@ Newest first. Record what was actually executed — not what was intended.
 
 | Date | Build | Check | Result |
 |---|---|---|---|
+| 2026-12-05 | J-1 local | `assembleDebug`, `assembleRelease`, `bundleRelease` (R8) | ✅ Pass — release APK 1.6 MB (fonts + Room), AAB 3.9 MB |
+| 2026-12-05 | J-1 local | `compileDebugUnitTestKotlin` | ✅ All test sources compile |
+| 2026-12-05 | J-1 local | `JobInputTest`, `TimeLabelsTest`, `NavigationTest` run directly with JUnit (Gradle test task needs a Maven Central jar) | ✅ 18/18 pass |
+| 2026-12-05 | J-1 local | `RoomJobRepositoryTest`, `SiteproofAppTest`, DB tests (Robolectric) | ⚠️ **Not run** — Maven Central still rate-limited. Pending first CI run. |
+| 2026-12-05 | J-1 local | Visual check of new screens | ⚠️ **Not done** — no emulator in the dev container |
 | 2026-12-05 | 0.1.0 local | `assembleDebug` | ✅ Pass |
 | 2026-12-05 | 0.1.0 local | `assembleRelease`, `bundleRelease` (R8) | ✅ Pass — APK 0.86 MB, AAB 2.1 MB |
 | 2026-12-05 | 0.1.0 local | Signed release with throwaway key + `apksigner verify` | ✅ Pass (v2 signature) |

@@ -7,7 +7,15 @@ import androidx.room.Query
 import androidx.room.Update
 import app.siteproof.data.db.entity.JobEntity
 import app.siteproof.data.db.entity.JobStatus
+import app.siteproof.data.db.model.JobWithCounts
+import app.siteproof.data.db.model.StatusCount
 import kotlinx.coroutines.flow.Flow
+
+private const val SELECT_WITH_COUNTS =
+    "SELECT job.*, client.name AS client_name, " +
+        "(SELECT COUNT(*) FROM entry WHERE entry.job_id = job.id AND entry.type = 'PHOTO') AS photo_count, " +
+        "(SELECT COUNT(*) FROM entry WHERE entry.job_id = job.id AND entry.type != 'PHOTO') AS note_count " +
+        "FROM job LEFT JOIN client ON client.id = job.client_id"
 
 @Dao
 interface JobDao {
@@ -29,6 +37,28 @@ interface JobDao {
             "ORDER BY updated_at DESC",
     )
     fun observeByStatus(status: JobStatus): Flow<List<JobEntity>>
+
+    /** Live jobs with a status plus client name and counts, most recently updated first. */
+    @Query("$SELECT_WITH_COUNTS WHERE job.deleted_at IS NULL AND job.status = :status ORDER BY job.updated_at DESC")
+    fun observeWithCountsByStatus(status: JobStatus): Flow<List<JobWithCounts>>
+
+    @Query("$SELECT_WITH_COUNTS WHERE job.id = :id AND job.deleted_at IS NULL")
+    fun observeWithCounts(id: String): Flow<JobWithCounts?>
+
+    @Query("SELECT status, COUNT(*) AS count FROM job WHERE deleted_at IS NULL GROUP BY status")
+    fun observeStatusCounts(): Flow<List<StatusCount>>
+
+    @Query(
+        "UPDATE job SET title = :title, site_address = :siteAddress, notes = :notes, " +
+            "updated_at = :updatedAt WHERE id = :id AND deleted_at IS NULL",
+    )
+    suspend fun updateDetails(id: String, title: String, siteAddress: String?, notes: String?, updatedAt: Long): Int
+
+    @Query(
+        "UPDATE job SET status = :status, completed_at = :completedAt, updated_at = :updatedAt " +
+            "WHERE id = :id AND deleted_at IS NULL",
+    )
+    suspend fun updateStatus(id: String, status: JobStatus, completedAt: Long?, updatedAt: Long): Int
 
     @Query("SELECT COUNT(*) FROM job WHERE deleted_at IS NULL AND status = :status")
     suspend fun countByStatus(status: JobStatus): Int

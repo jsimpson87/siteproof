@@ -27,11 +27,13 @@ flagships only. See ROADMAP.md › Product summary.
 ## Current state
 
 - **Version:** 0.1.0 foundation, unreleased.
-- **Works:** project builds (debug, release, AAB); release signing verified
-  with a throwaway key; brand theme; Jobs empty-state screen; database schema v1.
-- **Written but not yet run:** 13 unit/database/UI tests and lint (see
-  TESTING.md › Verification log).
-- **Not started:** every user feature (see ROADMAP.md).
+- **Works (builds):** debug, release and AAB; release signing verified with a
+  throwaway key; v2 theme and fonts; database schema v1.
+- **J-1 Jobs — Implemented:** list with tabs and current-job card, job screen,
+  editor, complete/reopen/archive/delete with Undo. 18 pure-JVM tests pass
+  locally; 23 Robolectric tests (repository, database, UI) and lint have not
+  run yet; nothing has been seen on a device or emulator.
+- **Not started:** everything after J-1 (see ROADMAP.md).
 
 ## Decisions made (with owner approval)
 
@@ -56,9 +58,8 @@ target 36 / compile 37.2.
 
 ## Next steps (in order)
 
-1. First CI run on GitHub → confirm tests and lint pass; fix at root cause.
-2. J-1 Jobs list + create/edit, with repository and
-   domain layers, ViewModel, tests.
+1. First CI run on GitHub → confirm all tests and lint pass; fix at root cause.
+2. Owner installs the debug APK (CI artifact) and checks J-1 on a phone.
 3. J-2 Clients, then C-1 photo capture, C-2 notes, C-3 voice, T-1 timeline,
    R-1 PDF report, B-1 backup/restore, D-1 recently deleted, S-1 settings,
    M-1 Pro unlock, A-1/L-1/P-1 release prep.

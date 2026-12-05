@@ -1,0 +1,44 @@
+package app.siteproof.ui.navigation
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class NavigationTest {
+
+    @Test
+    fun routes_roundTripThroughEncoding() {
+        listOf(
+            Route.Jobs,
+            Route.JobDetail("0f8c0a6e-1111-4c2b-9d3e-2a6f1b7c9d00"),
+            Route.JobEditor(null),
+            Route.JobEditor("abc"),
+        ).forEach { assertEquals(it, decodeRoute(it.encode())) }
+    }
+
+    @Test
+    fun decode_unknownOrMalformed_fallsBackToJobs() {
+        assertEquals(Route.Jobs, decodeRoute(""))
+        assertEquals(Route.Jobs, decodeRoute("job/"))
+        assertEquals(Route.Jobs, decodeRoute("settings"))
+    }
+
+    @Test
+    fun backStack_neverPopsRoot() {
+        val stack = BackStack.of()
+        assertEquals(Route.Jobs, stack.top)
+        assertFalse(stack.pop())
+        assertEquals(listOf<Route>(Route.Jobs), stack.entries.toList())
+    }
+
+    @Test
+    fun backStack_pushPopAndReplaceTop() {
+        val stack = BackStack.of(Route.Jobs)
+        stack.push(Route.JobEditor(null))
+        stack.replaceTop(Route.JobDetail("new"))
+        assertEquals(listOf(Route.Jobs, Route.JobDetail("new")), stack.entries.toList())
+        assertTrue(stack.pop())
+        assertEquals(Route.Jobs, stack.top)
+    }
+}
