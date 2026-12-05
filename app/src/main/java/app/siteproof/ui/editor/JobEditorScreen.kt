@@ -108,7 +108,7 @@ fun JobEditorScreen(
     var confirmDiscard by rememberSaveable { mutableStateOf(false) }
     /** Message under the address after "Use current location" (string resource id). */
     var addressNote by rememberSaveable { mutableStateOf<Int?>(null) }
-    val current = JobInput(title, address, notes)
+    val current = JobInput(title, address, notes, initial.clientId)
     val dirty = current.normalized() != initial.normalized()
     val errors = (save as? SaveState.Invalid)?.errors.orEmpty()
     val saving = save == SaveState.Saving || save is SaveState.Saved

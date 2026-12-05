@@ -15,7 +15,7 @@ private const val SELECT_WITH_COUNTS =
     "SELECT job.*, client.name AS client_name, " +
         "(SELECT COUNT(*) FROM entry WHERE entry.job_id = job.id AND entry.type = 'PHOTO') AS photo_count, " +
         "(SELECT COUNT(*) FROM entry WHERE entry.job_id = job.id AND entry.type != 'PHOTO') AS note_count " +
-        "FROM job LEFT JOIN client ON client.id = job.client_id"
+        "FROM job LEFT JOIN client ON client.id = job.client_id AND client.deleted_at IS NULL"
 
 @Dao
 interface JobDao {
@@ -49,10 +49,17 @@ interface JobDao {
     fun observeStatusCounts(): Flow<List<StatusCount>>
 
     @Query(
-        "UPDATE job SET title = :title, site_address = :siteAddress, notes = :notes, " +
+        "UPDATE job SET title = :title, client_id = :clientId, site_address = :siteAddress, notes = :notes, " +
             "updated_at = :updatedAt WHERE id = :id AND deleted_at IS NULL",
     )
-    suspend fun updateDetails(id: String, title: String, siteAddress: String?, notes: String?, updatedAt: Long): Int
+    suspend fun updateDetails(
+        id: String,
+        title: String,
+        clientId: String?,
+        siteAddress: String?,
+        notes: String?,
+        updatedAt: Long,
+    ): Int
 
     @Query(
         "UPDATE job SET status = :status, completed_at = :completedAt, updated_at = :updatedAt " +

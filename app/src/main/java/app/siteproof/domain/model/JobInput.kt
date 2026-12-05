@@ -5,12 +5,15 @@ data class JobInput(
     val title: String,
     val siteAddress: String = "",
     val notes: String = "",
+    /** The client this job is for, if any (a live client's id). */
+    val clientId: String? = null,
 ) {
     /** Trims fields; collapses all whitespace in the title to single spaces. */
     fun normalized(): JobInput = JobInput(
         title = title.trim().replace(WHITESPACE, " "),
         siteAddress = siteAddress.trim(),
         notes = notes.trim(),
+        clientId = clientId?.trim()?.ifEmpty { null },
     )
 
     /** Validation problems of the normalized input; empty when valid. */

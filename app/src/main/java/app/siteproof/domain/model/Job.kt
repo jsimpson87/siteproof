@@ -9,6 +9,8 @@ enum class JobStatus { ACTIVE, COMPLETED, ARCHIVED }
 data class Job(
     val id: String,
     val title: String,
+    val clientId: String?,
+    /** Null when there is no client or it was deleted. */
     val clientName: String?,
     val siteAddress: String?,
     val notes: String?,

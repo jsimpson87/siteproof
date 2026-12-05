@@ -3,6 +3,7 @@ package app.siteproof.data.repository
 import app.siteproof.data.db.SiteproofDatabase
 import app.siteproof.data.db.entity.JobEntity
 import app.siteproof.data.db.model.JobWithCounts
+import app.siteproof.domain.model.ClientNotFoundException
 import app.siteproof.domain.model.InvalidJobInputException
 import app.siteproof.domain.model.Job
 import app.siteproof.domain.model.JobInput
@@ -25,10 +26,13 @@ interface JobRepository {
     /** Addresses used on earlier jobs, most recent first (for address suggestions). */
     fun observeRecentAddresses(): Flow<List<String>>
 
-    /** Creates an active job started now; returns its id. @throws InvalidJobInputException */
+    /**
+     * Creates an active job started now; returns its id.
+     * @throws InvalidJobInputException, ClientNotFoundException (client missing or deleted)
+     */
     suspend fun create(input: JobInput): String
 
-    /** @throws InvalidJobInputException, JobNotFoundException */
+    /** @throws InvalidJobInputException, JobNotFoundException, ClientNotFoundException */
     suspend fun update(id: String, input: JobInput)
 
     /** @throws JobNotFoundException */
@@ -69,6 +73,7 @@ class RoomJobRepository(
         dao.insert(
             JobEntity(
                 id = id,
+                clientId = n.clientId,
                 title = n.title,
                 siteAddress = n.siteAddress.ifEmpty { null },
                 notes = n.notes.ifEmpty { null },
@@ -86,6 +91,7 @@ class RoomJobRepository(
         val changed = dao.updateDetails(
             id = id,
             title = n.title,
+            clientId = n.clientId,
             siteAddress = n.siteAddress.ifEmpty { null },
             notes = n.notes.ifEmpty { null },
             updatedAt = clock.millis(),
@@ -112,10 +118,12 @@ class RoomJobRepository(
         if (dao.restore(id, clock.millis()) == 0) throw JobNotFoundException(id)
     }
 
-    private fun requireValid(input: JobInput): JobInput {
+    private suspend fun requireValid(input: JobInput): JobInput {
         val errors = input.validate()
         if (errors.isNotEmpty()) throw InvalidJobInputException(errors)
-        return input.normalized()
+        val n = input.normalized()
+        n.clientId?.let { if (!db.clientDao().isLive(it)) throw ClientNotFoundException(it) }
+        return n
     }
 }
 
@@ -130,6 +138,8 @@ private fun Long.toInstant(): Instant = Instant.ofEpochMilli(this)
 private fun JobWithCounts.toDomain(): Job = Job(
     id = job.id,
     title = job.title,
+    // A deleted client's name is not returned, so its id is hidden too.
+    clientId = job.clientId.takeIf { clientName != null },
     clientName = clientName,
     siteAddress = job.siteAddress,
     notes = job.notes,
