@@ -43,7 +43,7 @@ Priorities: **P0** release blocker for v1.0 · **P1** major improvement ·
 | F-1 | Project foundation & build pipeline | P0 | Implemented | Partial — see F-1 |
 | F-2 | Database schema v1 | P0 | Implemented | Written, not yet run |
 | J-1 | Jobs list, create/edit/complete/archive | P0 | Auto-tested — CI green 2026-12-05; not yet checked on a device | 31 |
-| J-1a | Address entry: "Use current location" + earlier addresses | P1 | Implemented — tests written, pending CI; location not yet tried on a device | 10 |
+| J-1a | Address entry: "Use current location" + earlier addresses | P1 | Auto-tested — CI green 2026-12-05 (run 47559746539); location not yet tried on a device | 10 |
 | J-1b | Address type-ahead from Google Places (approved 2026-12-05) | P1 | Blocked — needs owner's Google Cloud project, billing + restricted API key | — |
 | J-2 | Clients (create, pick, edit) | P0 | Not started | — |
 | C-1 | Photo capture (CameraX) | P0 | Not started | — |

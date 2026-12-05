@@ -54,6 +54,7 @@ Newest first. Record what was actually executed — not what was intended.
 
 | Date | Build | Check | Result |
 |---|---|---|---|
+| 2026-12-05 | J-1a CI run 47559746539 (`653aa01`) | `assembleDebug`, `testDebugUnitTest`, `lintDebug` | ✅ Pass — first run |
 | 2026-12-05 | J-1a local | `assembleDebug`, test compile; 24 pure-JVM tests via JUnit | ✅ Pass. Robolectric tests pending CI. `PlatformAddressLookup` (real GPS + Geocoder) has no automated test: device check needed |
 | 2026-12-05 | J-1 CI run 47554698554 (`1de6558`) | `assembleDebug`, `testDebugUnitTest`, `lintDebug` on GitHub Actions | ✅ Pass — all 41 tests executed (not from cache), lint clean |
 | 2026-12-05 | J-1 CI runs 1–2 | First runs on GitHub | ❌ → fixed: 2 lint errors (locale not observed), schema test read a non-runtime annotation, New job button had no spoken label (caught by UI tests) |
