@@ -1,0 +1,134 @@
+# Siteproof architecture
+
+## Principles
+
+1. **Offline first, local only.** All data lives on the device. No servers, no
+   accounts, no recurring infrastructure cost.
+2. **Small dependency surface.** Prefer the Android platform and Jetpack. Every
+   new dependency needs a reason recorded here.
+3. **Never lose user data.** Versioned schema with tested migrations, no
+   destructive fallback, soft delete with recovery, validated backups.
+4. **Simple until proven otherwise.** One app module with strict package
+   layering. Split into Gradle modules only when build time or boundaries
+   demand it.
+
+## Technology stack
+
+| Concern | Choice | Notes |
+|---|---|---|
+| Language | Kotlin 2.5 | Built into AGP 9 |
+| UI | Jetpack Compose + Material 3 | Custom brand theme, no dynamic colour |
+| Architecture | Single activity, MVVM / unidirectional data flow | ViewModel + StateFlow |
+| Persistence | Room 2.8 (SQLite) | Schema exported to `app/schemas` |
+| Settings | Jetpack DataStore | Added with S-1 |
+| Camera | CameraX | Added with C-1 |
+| PDF | `android.graphics.pdf.PdfDocument` (platform) | No third-party PDF library |
+| Billing | Google Play Billing Library | Added with M-1 |
+| DI | Manual (`AppContainer`) | Revisit if it grows unwieldy |
+| Build | Gradle 9.9 (wrapper, checksum-pinned), AGP 9.5, version catalog | |
+| SDK levels | min 26 · target 36 · compile 37.2 | |
+
+## Package structure (`app/src/main/java/app/siteproof`)
+
+```
+SiteproofApplication.kt   Application; owns AppContainer
+AppContainer.kt           Manual DI: lazily created singletons
+MainActivity.kt           Single activity, edge-to-edge, hosts Compose
+data/
+  db/                     Room database, entities, DAOs (persistence only)
+    entity/               Table definitions + stored enums
+    dao/                  Queries
+ui/
+  SiteproofApp.kt         Root composable
+  theme/                  Colour, typography, theme
+```
+
+Planned as features arrive:
+
+```
+domain/                   Plain-Kotlin models + use cases (no Android types)
+data/repository/          Repositories: map entities <-> domain, own transactions & files
+data/files/               Media storage, hashing, backup archive I/O
+ui/<feature>/             Screen + ViewModel + UI state per feature
+```
+
+**Layer rules:** `ui` → `domain` ← `data`. UI never touches DAOs or entities
+directly. Entities never leave `data`. Business rules live in `domain` and are
+unit-tested without Android.
+
+## Database schema (version 1)
+
+All IDs are random UUID strings (so restored backups never collide). All
+timestamps are epoch milliseconds, UTC. Enums are stored by constant name.
+
+| Table | Key columns | Relationships |
+|---|---|---|
+| `client` | id, name, phone, email, address, notes, created_at, updated_at, deleted_at | — |
+| `job` | id, client_id, title, site_address, status (ACTIVE/COMPLETED/ARCHIVED), notes, started_at, completed_at, created_at, updated_at, deleted_at | client → **SET NULL** on delete |
+| `entry` | id, job_id, type (PHOTO/NOTE/VOICE/MEASUREMENT), caption, body, captured_at, include_in_report, created_at, updated_at | job → **CASCADE** |
+| `media` | id, entry_id, kind (IMAGE/AUDIO), relative_path (unique), mime_type, size_bytes, width_px, height_px, duration_ms, sha256, created_at | entry → **CASCADE** |
+| `report` | id, job_id, relative_path, page_count, size_bytes, generated_at | job → **CASCADE** |
+
+Indexes: client(name), client(deleted_at), job(client_id), job(status),
+job(updated_at), job(deleted_at), entry(job_id), entry(job_id, captured_at),
+media(entry_id), media(relative_path UNIQUE), report(job_id).
+
+**Deletion model:** jobs and clients are soft-deleted (`deleted_at`) into
+"Recently deleted" and purged after 30 days. Permanent job deletion cascades to
+entries, media rows and reports; the repository layer must delete the matching
+files in the same operation.
+
+**Files:** media and reports live under app-private storage
+(`filesDir/media`, `filesDir/reports`), referenced by relative path so backups
+restore on any device. `sha256` lets backup/restore detect corrupted files.
+
+### Migration rules
+
+1. Every schema change bumps `@Database(version)`, adds a `Migration` to
+   `SiteproofDatabase.MIGRATIONS` and commits the new exported JSON.
+2. `fallbackToDestructiveMigration` is never used.
+3. Every migration gets a test (Room `MigrationTestHelper`) that migrates a
+   populated database from every earlier version.
+4. Stored enum constants are never renamed or removed without a data migration.
+5. `SchemaExportTest` fails the build if a schema version is missing from history.
+
+## Design system
+
+- **Brand:** Siteproof — "proof of work". Mark: camera viewfinder corners with a
+  check. Personality: dependable, plain-spoken, built for gloves and sunlight.
+- **Palette** (all text pairs ≥ 4.5:1, UI ≥ 3:1, checked 2026-12-05):
+
+| Role | Light | Dark |
+|---|---|---|
+| Primary (actions) | Rust orange `#B8470E` | `#FFB68F` |
+| Secondary | Slate `#3B4A5A` | `#BBC8D6` |
+| Tertiary (complete/ok) | Site green `#2F6B4F` | `#99D5B4` |
+| Background | Paper `#F7F5F2` | Night `#121417` |
+| Text | Ink `#1B1C1E` | `#E3E2E0` |
+
+- **Typography:** system font with semibold headings. A bundled brand typeface
+  is a pending decision (presented with the mockups).
+- **Touch targets:** minimum 48 dp; primary capture actions 64 dp+.
+- **Themes:** light and dark follow the system setting.
+
+## Build variants
+
+| Variant | App ID | Signing | Shrinking |
+|---|---|---|---|
+| debug | `app.siteproof.debug` | Debug key | No |
+| release | `app.siteproof` | Upload key from secrets / keystore.properties; unsigned if absent | R8 + resource shrinking |
+
+`versionCode = major·10000 + minor·100 + patch`, derived from
+`siteproof.versionName` in `gradle.properties`.
+
+## Dependencies
+
+| Dependency | Licence | Why |
+|---|---|---|
+| AndroidX Core, Activity, Lifecycle | Apache-2.0 | Platform integration |
+| Jetpack Compose (BOM 2026.12.00), Material 3 | Apache-2.0 | UI |
+| Room 2.8.5 | Apache-2.0 | Database |
+| Kotlin stdlib, kotlinx.coroutines | Apache-2.0 | Language/runtime |
+| *Test only:* JUnit 4 (EPL-1.0), Robolectric (MIT), AndroidX Test (Apache-2.0) | — | Tests; not shipped |
+
+Apache-2.0 requires shipping licence notices: tracked as roadmap item L-1.

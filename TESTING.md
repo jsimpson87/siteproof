@@ -1,0 +1,71 @@
+# Testing
+
+## Strategy
+
+| Layer | Tool | Runs where | What it covers |
+|---|---|---|---|
+| Unit (JVM) | JUnit 4 | CI + local | Domain logic, mappers, validation (as features arrive) |
+| Database | Room in-memory + Robolectric | CI + local | DAO queries, constraints, cascades, transactions |
+| Migrations | Room `MigrationTestHelper` | CI + local | Every schema upgrade path (from schema v2 onward) |
+| UI (JVM) | Compose UI test + Robolectric | CI + local | Screens render, themes, small screens, interactions |
+| UI (device) | Compose UI test, instrumented | Emulator in CI (roadmap Q-1) | Camera, permissions, navigation on real Android |
+| Lint | Android Lint | CI + local | Correctness, accessibility, security, API levels |
+| Manual | Real phone checklist below | Product owner / developer | Camera, mic, billing, look and feel |
+
+Rule: a feature is not reported as done because code exists. Each roadmap item
+records whether it is *Implemented*, *Auto-tested*, or *Verified* on a device.
+
+## Running tests
+
+```powershell
+# Windows (PowerShell); use ./gradlew on macOS/Linux
+.\gradlew.bat testDebugUnitTest      # unit, database and JVM UI tests
+.\gradlew.bat lintDebug              # lint; report in app\build\reports\
+.\gradlew.bat assembleRelease        # proves R8 shrinking still works
+```
+
+Test reports: `app/build/reports/tests/testDebugUnitTest/index.html`.
+CI uploads them as the **reports** artifact on every run.
+
+## Current test inventory
+
+| Test | Covers |
+|---|---|
+| `SiteproofDatabaseTest.activeJobs_areOrderedByMostRecentlyUpdated` | Job list ordering |
+| `…softDelete_movesJobToRecentlyDeleted_andRestoreBringsItBack` | Soft delete, restore, purge query |
+| `…permanentJobDelete_cascadesToEntriesAndMedia` | Cascade delete |
+| `…permanentClientDelete_keepsJobsAndClearsClientLink` | SET NULL on client delete |
+| `…entryForMissingJob_isRejectedByForeignKey` | Foreign keys enforced |
+| `…insertWithMedia_isAtomic_whenAMediaRowFails` | Transaction rollback (no partial saves) |
+| `…timeline_isOrderedByCaptureTime` | Timeline ordering |
+| `…enums_areStoredByName` | Stable enum storage |
+| `SchemaExportTest` (2 tests) | Schema history committed, migrations count matches |
+| `SiteproofAppTest` (3 tests) | Jobs screen renders in light, dark and on a 320×480 dp screen |
+
+## Verification log
+
+Newest first. Record what was actually executed — not what was intended.
+
+| Date | Build | Check | Result |
+|---|---|---|---|
+| 2026-12-05 | 0.1.0 local | `assembleDebug` | ✅ Pass |
+| 2026-12-05 | 0.1.0 local | `assembleRelease`, `bundleRelease` (R8) | ✅ Pass — APK 0.86 MB, AAB 2.1 MB |
+| 2026-12-05 | 0.1.0 local | Signed release with throwaway key + `apksigner verify` | ✅ Pass (v2 signature) |
+| 2026-12-05 | 0.1.0 local | `aapt2 dump badging` | ✅ app.siteproof, versionCode 100, target 36, no dangerous permissions |
+| 2026-12-05 | 0.1.0 local | Exported schema v1 present with 5 tables | ✅ Pass |
+| 2026-12-05 | 0.1.0 local | `compileDebugUnitTestKotlin` | ✅ Test sources compile |
+| 2026-12-05 | 0.1.0 local | `testDebugUnitTest`, `lintDebug` | ⚠️ **Not run** — Maven Central rate-limited the dev container (HTTP 429). Pending first CI run. |
+| — | — | CI workflow on GitHub | ⚠️ **Not run** — repository not yet created |
+| — | — | Launch on a real device | ⚠️ **Not verified** |
+
+## Manual device checklist (run per release candidate)
+
+- [ ] Fresh install launches; light and dark theme correct; no clipped text at
+      largest font size.
+- [ ] TalkBack reads every control with a meaningful label.
+- [ ] Rotate, split-screen and (if available) foldable/tablet layouts.
+- [ ] Upgrade install over the previous release keeps all jobs, photos, notes.
+- [ ] Backup → uninstall → reinstall → restore reproduces all data.
+- [ ] Airplane mode: every non-billing feature works.
+- [ ] Permission denial (camera, microphone) is handled with a clear path forward.
+- [ ] Low storage: capture fails gracefully without corrupting data.

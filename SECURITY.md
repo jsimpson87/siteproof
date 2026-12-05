@@ -1,0 +1,74 @@
+# Security and data handling
+
+## Data Siteproof stores
+
+| Data | Sensitivity | Where |
+|---|---|---|
+| Client names, phone, email, addresses | Personal data of third parties | Room database, app-private storage |
+| Job photos and voice notes | May show homes, people, documents | App-private files (`filesDir/media`) |
+| Business profile (name, logo, licence no.) | Low | DataStore (when S-1 ships) |
+| Pro purchase state | Low | Google Play (source of truth), cached locally |
+
+Nothing leaves the device unless the user explicitly shares a report or exports
+a backup. There are **no accounts, analytics, ads, crash reporters or tracking
+SDKs**. Adding any of these requires owner approval and a Data safety update.
+
+## Protections
+
+- **App sandbox + file-based encryption:** app-private storage is inaccessible
+  to other apps and encrypted at rest by Android on supported devices.
+  Full-database encryption (SQLCipher) is intentionally not used: it adds a
+  native dependency and key-management risk for little gain over FBE. An app
+  lock (X-1) and password-protected backups (X-2) are planned.
+- **Cloud backup disabled** (`allowBackup=false`, data extraction rules exclude
+  all domains from cloud backup). Device-to-device transfer to a new phone is
+  allowed. The app's own backup/restore is the supported path.
+- **Permissions:** none at present. Planned, each requested in context only
+  when the user uses the feature: `CAMERA` (C-1), `RECORD_AUDIO` (C-3).
+  No storage, location or contacts permissions: photos are taken in-app,
+  exports use the system file picker.
+- **Report privacy:** location metadata is stripped from images placed in
+  client reports by default.
+- **Backups (B-1):** imports are validated before anything is written: archive
+  structure, manifest version, path traversal (`..`, absolute paths), file
+  sizes, SHA-256 of every file, and schema compatibility. Restore is
+  all-or-nothing.
+- **Sharing:** files are shared via `FileProvider` content URIs with
+  temporary read grants, never `file://` paths.
+- **Release builds:** R8 shrinking/obfuscation; debuggable off; cleartext
+  traffic is off by default on target 28+.
+
+## Signing keys and secrets
+
+- Never commit keystores, passwords, `keystore.properties`, service-account
+  JSON or `local.properties`. `.gitignore` blocks the common forms.
+- CI reads signing material only from GitHub Actions secrets, decodes the key
+  into the runner's temp directory and deletes it after the job.
+- Use **Play App Signing**: Google keeps the app signing key; the key in CI is
+  an *upload key* that can be reset through Play Console if compromised.
+- Keep an offline copy of the upload keystore and passwords (password manager
+  plus encrypted offline backup).
+
+## Supply chain
+
+- Gradle wrapper pinned by SHA-256; `gradle/actions/setup-gradle` validates the
+  wrapper jar in CI.
+- Dependencies come only from Google Maven and Maven Central with repository
+  content filtering.
+- Dependabot proposes monthly updates for Gradle dependencies and Actions.
+- **Known gap:** GitHub Actions are pinned to major-version tags (`@v4`,
+  `@v5`), not commit SHAs. Pin to SHAs before the first public release.
+
+## Google Play policy checklist (before release)
+
+- [ ] Privacy policy URL (needs approved hosting, e.g. GitHub Pages).
+- [ ] Data safety form: personal info (names, email, phone, address) and
+      photos/audio stored on device only, not collected or shared.
+- [ ] Target API meets Play's current requirement (36 now; 37 by Aug 2027).
+- [ ] Permissions declared match features; no restricted permissions.
+- [ ] Open-source licence notices in app (L-1).
+
+## Reporting a vulnerability
+
+Contact the repository owner privately through GitHub. Do not open a public
+issue for security problems.

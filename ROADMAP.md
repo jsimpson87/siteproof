@@ -1,0 +1,131 @@
+# Siteproof roadmap
+
+Last reconciled against the codebase: **2026-12-05** (v0.1.0 foundation).
+
+This file is the single source of truth for scope. Items are rewritten as they
+change — obsolete text is removed, not appended to.
+
+## Status vocabulary
+
+| Status | Meaning |
+|---|---|
+| Not started | No code |
+| In progress | Code partly written |
+| Implemented | Code complete, not yet verified |
+| Auto-tested | Automated tests written **and passing** |
+| Verified | Auto-tested **and** manually checked on a real device |
+| Done | Verified and shipped in a release |
+
+Priorities: **P0** release blocker for v1.0 · **P1** major improvement ·
+**P2** secondary enhancement · **P3** future opportunity.
+
+## Product summary
+
+- **Who:** solo tradespeople and small crews (1–3 people): electricians,
+  plumbers, HVAC, builders, inspectors, property maintenance.
+- **Problem:** proving what was done on site (for clients, disputes,
+  warranties) is scattered across the camera roll, texts and paper. Existing
+  tools (e.g. CompanyCam, roughly $63–79/month per user in 2026) are
+  cloud-based team products priced beyond many solo operators.
+- **Proposition:** capture everything about a job offline, produce a clean
+  client report in under a minute, keep data on the device, pay once.
+- **Business model:** free tier + one-time **Pro** unlock via Google Play
+  Billing. No accounts, servers, ads or tracking.
+- **AI positioning:** features that run on every supported phone
+  (document/receipt scanning, serial-plate OCR) come first; on-device
+  speech-to-text where the device supports it; Gemini Nano summaries are a
+  labelled bonus on the minority of devices that support them.
+
+## Overview
+
+| ID | Item | Pri | Status | Tests |
+|---|---|---|---|---|
+| F-1 | Project foundation & build pipeline | P0 | Implemented | Partial — see F-1 |
+| F-2 | Database schema v1 | P0 | Implemented | Written, not yet run |
+| J-1 | Jobs list, create/edit/complete/archive | P0 | Not started — awaiting mockup approval | — |
+| J-2 | Clients (create, pick, edit) | P0 | Not started | — |
+| C-1 | Photo capture (CameraX) | P0 | Not started | — |
+| C-2 | Notes and measurements | P0 | Not started | — |
+| C-3 | Voice notes (record/playback) | P0 | Not started | — |
+| T-1 | Job timeline | P0 | Not started | — |
+| R-1 | PDF client report + share | P0 | Not started | — |
+| B-1 | Backup export / restore with validation | P0 | Not started | — |
+| D-1 | Recently deleted (30-day recovery) | P0 | Not started (schema ready) | — |
+| S-1 | Business profile & settings | P0 | Not started | — |
+| M-1 | Pro unlock (Play Billing) | P0 | Not started | — |
+| A-1 | Accessibility & large-screen pass | P0 | Not started | — |
+| L-1 | Open-source licence notices screen | P0 | Not started | — |
+| P-1 | Play Store readiness (listing, privacy policy, data safety) | P0 | Not started | — |
+| V-1 | On-device voice-to-text | P1 | Not started — feasibility spike first | — |
+| V-2 | Document / receipt / serial-plate scanning | P1 | Not started | — |
+| V-3 | Materials list with totals | P1 | Not started | — |
+| X-1 | App lock (biometric / device credential) | P1 | Not started | — |
+| X-2 | Password-protected backups | P1 | Not started | — |
+| Q-1 | Instrumented UI tests on emulator in CI | P1 | Not started | — |
+| G-1 | Gemini Nano job summaries (supported devices) | P2 | Not started | — |
+| G-2 | Time tracking per job | P2 | Not started | — |
+| G-3 | Before/after photo pairs | P2 | Not started | — |
+| G-4 | Report templates | P2 | Not started | — |
+| G-5 | Raise targetSdk to 37 (before Play's Aug 2027 deadline) | P2 | Not started | — |
+| Z-1 | Team sync (requires a server — needs owner approval) | P3 | Not started | — |
+| Z-2 | Wear OS quick capture | P3 | Not started | — |
+| Z-3 | Invoicing integrations | P3 | Not started | — |
+| Z-4 | Additional languages | P3 | Not started | — |
+
+## Release blockers (must be resolved before the first Play upload)
+
+| ID | Blocker | Owner |
+|---|---|---|
+| RB-1 | Confirm permanent application ID (currently `app.siteproof`; it can never change after the first Play upload) | Product owner |
+| RB-2 | Confirm brand name after a trademark search (USPTO) and Play Store name check | Product owner |
+| RB-3 | Create upload key, store it safely, add the four CI secrets | Product owner |
+| RB-4 | Google Play developer account, identity verification, closed-testing requirement for new personal accounts | Product owner |
+| RB-5 | Privacy policy URL (proposal: GitHub Pages, free — needs approval as external hosting) | Product owner |
+
+## P0 detail
+
+### F-1 Project foundation & build pipeline — Implemented
+
+- **Requirements:** Kotlin + Compose project; brand theme (light/dark);
+  versioning; debug/release builds; secure signing from env/keystore.properties;
+  R8 shrinking; CI for build, unit tests, lint; tagged signed APK + AAB with a
+  draft GitHub release.
+- **Acceptance criteria:**
+  - [x] `assembleDebug` succeeds (verified locally 2026-12-05).
+  - [x] `assembleRelease` + `bundleRelease` succeed with R8 (verified locally).
+  - [x] Release APK signs with provided key and passes `apksigner verify`
+        (verified locally with a throwaway key, since deleted).
+  - [ ] `testDebugUnitTest` and `lintDebug` pass — **not yet run**: Maven
+        Central rate-limited the development container. Will be verified by
+        the first CI run.
+  - [ ] CI workflow green on GitHub — **not yet run** (repository not yet created).
+  - [ ] App launches on a real device and shows the Jobs empty state in light
+        and dark theme — **not yet verified**.
+- **Outstanding:** CI actions are pinned to major-version tags, not commit
+  SHAs (see SECURITY.md).
+- **Release readiness:** Not releasable (no features).
+
+### F-2 Database schema v1 — Implemented
+
+- **Requirements:** Room database with client, job, entry, media, report
+  tables; UUID keys; foreign keys; soft delete for jobs and clients; exported
+  schema committed; no destructive migration fallback.
+- **Acceptance criteria:**
+  - [x] Schema exported to `app/schemas/.../1.json`.
+  - [ ] DAO tests pass: ordering, soft delete/restore, cascade delete,
+        client delete keeps jobs, FK enforcement, atomic entry+media insert,
+        enum storage — **written, not yet run** (see F-1).
+  - [ ] Schema-history guard test passes — written, not yet run.
+- **Release readiness:** Ready for feature work once tests pass in CI.
+
+### J-1 … P-1
+
+Requirements and acceptance criteria for each will be written here when the
+item starts, after mockup approval for UI items. Key decisions already made:
+
+- **Backup is free**, never Pro-gated (data safety must not be a paywall).
+- **Free tier:** limited number of active jobs, standard report.
+  **Pro:** unlimited jobs, own logo/branding on reports, scanning features,
+  templates. Exact limits to be approved with the M-1 design.
+- **Photos** are stored in app-private storage; location metadata is stripped
+  from images placed in client reports by default.

@@ -1,0 +1,28 @@
+# Changelog
+
+All notable changes to Siteproof are documented here. Format based on
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
+[Semantic Versioning](https://semver.org/). Release tags are `v` + version.
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-05 (not released to users)
+
+### Added
+- Project foundation: Kotlin, Jetpack Compose, Material 3; min SDK 26,
+  target SDK 36, compile SDK 37.2.
+- Siteproof brand theme (light and dark) and adaptive launcher icon with
+  themed (monochrome) variant.
+- Jobs screen shell with empty state. No user features yet.
+- Local database schema v1: clients, jobs, timeline entries, media, reports;
+  soft delete for jobs and clients; exported schema.
+- Database and UI tests (pending first CI run).
+- Release signing from CI secrets or local `keystore.properties`; R8 shrinking.
+- GitHub Actions: debug APK, unit tests and lint on every push/PR; signed APK +
+  AAB with draft GitHub release on version tags.
+- Project documentation: README, ROADMAP, ARCHITECTURE, TESTING, SECURITY,
+  PROJECT_HANDOFF.
+
+### Security
+- Cloud backup disabled; device-to-device transfer allowed.
+- No permissions requested.

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Siteproof</string>
+    <string name="jobs_title">Jobs</string>
+    <string name="jobs_empty_title">No jobs yet</string>
+    <string name="jobs_empty_body">Jobs you document on site will appear here, newest first.</string>
+</resources>

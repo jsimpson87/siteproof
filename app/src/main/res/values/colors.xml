@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Window colours shown before Compose draws; keep in sync with ui/theme/Color.kt. -->
+    <color name="sp_window_background">#FFF7F5F2</color>
+    <color name="sp_icon_background">#FF1E2630</color>
+    <color name="sp_icon_mark">#FFF7F5F2</color>
+    <color name="sp_icon_accent">#FFFF8A4C</color>
+</resources>

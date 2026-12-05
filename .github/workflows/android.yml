@@ -1,0 +1,147 @@
+name: Android CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+permissions:
+  contents: read
+
+env:
+  ANDROID_PLATFORM: "platforms;android-37.2"
+
+jobs:
+  verify:
+    name: Build, unit tests, lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      # Also validates the Gradle wrapper jar checksum.
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Install Android platform
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "$ANDROID_PLATFORM" > /dev/null
+
+      - name: Build debug APK, run unit tests and lint
+        run: ./gradlew --stacktrace assembleDebug testDebugUnitTest lintDebug
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: siteproof-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Upload test and lint reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports
+          path: |
+            app/build/reports/
+            app/build/test-results/
+          retention-days: 14
+          if-no-files-found: ignore
+
+  release:
+    name: Signed release (APK + AAB)
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Add required reviewers to this environment in GitHub settings to gate releases.
+    environment: release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Install Android platform
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "$ANDROID_PLATFORM" > /dev/null
+
+      - name: Check tag matches versionName
+        run: |
+          VERSION=$(grep '^siteproof.versionName=' gradle.properties | cut -d= -f2)
+          if [ "$GITHUB_REF_NAME" != "v$VERSION" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match siteproof.versionName=$VERSION"
+            exit 1
+          fi
+
+      - name: Decode signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.SITEPROOF_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::Secret SITEPROOF_KEYSTORE_BASE64 is not set. See README.md > Release signing."
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
+          echo "SITEPROOF_KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+
+      - name: Build signed APK and AAB
+        env:
+          SITEPROOF_KEYSTORE_PASSWORD: ${{ secrets.SITEPROOF_KEYSTORE_PASSWORD }}
+          SITEPROOF_KEY_ALIAS: ${{ secrets.SITEPROOF_KEY_ALIAS }}
+          SITEPROOF_KEY_PASSWORD: ${{ secrets.SITEPROOF_KEY_PASSWORD }}
+        run: ./gradlew --stacktrace assembleRelease bundleRelease
+
+      - name: Verify signatures
+        run: |
+          BUILD_TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)
+          "${BUILD_TOOLS}apksigner" verify --verbose app/build/outputs/apk/release/app-release.apk
+          jarsigner -verify app/build/outputs/bundle/release/app-release.aab
+
+      - name: Collect release files
+        run: |
+          mkdir dist
+          cp app/build/outputs/apk/release/app-release.apk "dist/siteproof-$GITHUB_REF_NAME.apk"
+          cp app/build/outputs/bundle/release/app-release.aab "dist/siteproof-$GITHUB_REF_NAME.aab"
+          cp app/build/outputs/mapping/release/mapping.txt "dist/mapping-$GITHUB_REF_NAME.txt"
+          (cd dist && sha256sum siteproof-* > SHA256SUMS.txt)
+
+      - name: Upload release artifacts (incl. R8 mapping)
+        uses: actions/upload-artifact@v4
+        with:
+          name: siteproof-release-${{ github.ref_name }}
+          path: dist/
+          retention-days: 90
+          if-no-files-found: error
+
+      # Draft only: publishing a release is a manual, approved step.
+      - name: Create draft GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          NOTES=$(awk -v v="$VERSION" 'index($0, "## [" v "]") == 1 {f=1; next} /^## \[/ {f=0} f' CHANGELOG.md)
+          gh release create "$GITHUB_REF_NAME" \
+            "dist/siteproof-$GITHUB_REF_NAME.apk" \
+            "dist/siteproof-$GITHUB_REF_NAME.aab" \
+            dist/SHA256SUMS.txt \
+            --draft --title "Siteproof $GITHUB_REF_NAME" --notes "${NOTES:-See CHANGELOG.md}"
+
+      - name: Remove signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.jks"
