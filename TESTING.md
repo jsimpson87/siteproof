@@ -52,10 +52,11 @@ Newest first. Record what was actually executed — not what was intended.
 
 | Date | Build | Check | Result |
 |---|---|---|---|
+| 2026-12-05 | J-1 CI run 47554698554 (`1de6558`) | `assembleDebug`, `testDebugUnitTest`, `lintDebug` on GitHub Actions | ✅ Pass — all 41 tests executed (not from cache), lint clean |
+| 2026-12-05 | J-1 CI runs 1–2 | First runs on GitHub | ❌ → fixed: 2 lint errors (locale not observed), schema test read a non-runtime annotation, New job button had no spoken label (caught by UI tests) |
 | 2026-12-05 | J-1 local | `assembleDebug`, `assembleRelease`, `bundleRelease` (R8) | ✅ Pass — release APK 1.6 MB (fonts + Room), AAB 3.9 MB |
 | 2026-12-05 | J-1 local | `compileDebugUnitTestKotlin` | ✅ All test sources compile |
 | 2026-12-05 | J-1 local | `JobInputTest`, `TimeLabelsTest`, `NavigationTest` run directly with JUnit (Gradle test task needs a Maven Central jar) | ✅ 18/18 pass |
-| 2026-12-05 | J-1 local | `RoomJobRepositoryTest`, `SiteproofAppTest`, DB tests (Robolectric) | ⚠️ **Not run** — Maven Central still rate-limited. Pending first CI run. |
 | 2026-12-05 | J-1 local | Visual check of new screens | ⚠️ **Not done** — no emulator in the dev container |
 | 2026-12-05 | 0.1.0 local | `assembleDebug` | ✅ Pass |
 | 2026-12-05 | 0.1.0 local | `assembleRelease`, `bundleRelease` (R8) | ✅ Pass — APK 0.86 MB, AAB 2.1 MB |
@@ -63,8 +64,6 @@ Newest first. Record what was actually executed — not what was intended.
 | 2026-12-05 | 0.1.0 local | `aapt2 dump badging` | ✅ app.siteproof, versionCode 100, target 36, no dangerous permissions |
 | 2026-12-05 | 0.1.0 local | Exported schema v1 present with 5 tables | ✅ Pass |
 | 2026-12-05 | 0.1.0 local | `compileDebugUnitTestKotlin` | ✅ Test sources compile |
-| 2026-12-05 | 0.1.0 local | `testDebugUnitTest`, `lintDebug` | ⚠️ **Not run** — Maven Central rate-limited the dev container (HTTP 429). Pending first CI run. |
-| — | — | CI workflow on GitHub | ⚠️ **Not run** — repository not yet created |
 | — | — | Launch on a real device | ⚠️ **Not verified** |
 
 ## Manual device checklist (run per release candidate)

@@ -15,6 +15,11 @@ All notable changes to Siteproof are documented here. Format based on
 - Job editor with validation and a discard-changes prompt.
 - Back stack that survives rotation and process death.
 
+### Fixed
+- TalkBack read the New job button as an unnamed "Button".
+- Dates on the Jobs and Job screens now follow a change of system language
+  without restarting the app.
+
 ### Changed
 - Visual design v2 (approved mockups): stone/graphite palette with copper and
   amber accents, bundled Inter and Inter Tight fonts (SIL OFL), new shapes,
