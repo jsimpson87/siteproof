@@ -106,7 +106,9 @@ fun JobsScreen(
                 shape = CircleShape,
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
-                icon = { Icon(painterResource(R.drawable.ic_add), contentDescription = null) },
+                // M3 hides the label text from accessibility services (so the FAB reads
+                // the same expanded or collapsed); the icon carries the spoken label.
+                icon = { Icon(painterResource(R.drawable.ic_add), contentDescription = stringResource(R.string.jobs_new)) },
                 text = { Text(stringResource(R.string.jobs_new), style = MaterialTheme.typography.labelLarge) },
             )
         },

@@ -53,6 +53,9 @@ class SiteproofAppTest {
         compose.waitUntil(timeoutMillis = 5_000) { compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
     }
 
+    /** Found by its spoken label, as TalkBack users find it. */
+    private fun newJobButton() = compose.onNodeWithContentDescription("New job")
+
     @Test
     fun emptyDatabase_showsJobsTitleAndActiveEmptyState() {
         launch()
@@ -72,7 +75,7 @@ class SiteproofAppTest {
     fun emptyDatabase_fitsSmallPhone() {
         launch()
         waitForText("No active jobs")
-        compose.onNodeWithText("New job").assertIsDisplayed()
+        newJobButton().assertIsDisplayed()
     }
 
     @Test
@@ -80,7 +83,7 @@ class SiteproofAppTest {
         launch()
         waitForText("No active jobs")
 
-        compose.onNodeWithText("New job").performClick()
+        newJobButton().performClick()
         waitForText("Job title")
         compose.onNode(hasSetTextAction() and hasText("Job title")).performTextInput("Boiler swap")
         compose.onNodeWithText("Save").performClick()
@@ -102,7 +105,7 @@ class SiteproofAppTest {
     fun saveWithoutTitle_showsValidationError() {
         launch()
         waitForText("No active jobs")
-        compose.onNodeWithText("New job").performClick()
+        newJobButton().performClick()
         waitForText("Job title")
         compose.onNodeWithText("Save").performClick()
         waitForText("Give the job a title")
