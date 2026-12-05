@@ -147,4 +147,20 @@ class RoomJobRepositoryTest {
         repo.moveToRecentlyDeleted(id)
         repo.setStatus(id, JobStatus.COMPLETED)
     }
+
+    @Test
+    fun recentAddresses_distinct_mostRecentFirst_excludingDeletedAndBlank() = runTest {
+        repo.create(JobInput("A", siteAddress = "1 Old Road"))
+        clock.advanceMinutes(1)
+        repo.create(JobInput("B", siteAddress = "2 New Road"))
+        clock.advanceMinutes(1)
+        repo.create(JobInput("C", siteAddress = "1 Old Road")) // reused: moves to the top
+        clock.advanceMinutes(1)
+        repo.create(JobInput("D")) // no address
+        clock.advanceMinutes(1)
+        val gone = repo.create(JobInput("E", siteAddress = "3 Gone Street"))
+        repo.moveToRecentlyDeleted(gone)
+
+        assertEquals(listOf("1 Old Road", "2 New Road"), repo.observeRecentAddresses().first())
+    }
 }

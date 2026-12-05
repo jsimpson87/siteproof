@@ -14,6 +14,9 @@ All notable changes to Siteproof are documented here. Format based on
   until capture (C-1, C-2) lands.
 - Job editor with validation and a discard-changes prompt.
 - Back stack that survives rotation and process death.
+- Site address shortcuts in the job editor: **Use current location** (asks
+  for location permission when tapped) and suggestions from addresses used on
+  earlier jobs.
 
 ### Fixed
 - TalkBack read the New job button as an unnamed "Button".

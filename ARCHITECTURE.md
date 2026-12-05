@@ -38,16 +38,22 @@ data/
   db/                     Room database, entities, DAOs (persistence only)
     entity/               Table definitions + stored enums
     dao/                  Queries
+    model/                Query result rows (e.g. job + counts)
+  repository/             JobRepository: entities <-> domain, validation
+  location/               AddressLookup: one-off position + Geocoder (platform only)
+domain/model/             Job, JobInput (validation), AddressSuggestions
 ui/
-  SiteproofApp.kt         Root composable
+  SiteproofApp.kt         Root composable: navigation + app-level snackbar
+  navigation/             Saveable back stack, one ViewModelStore per entry
+  components/             Shared composables (buttons, tiles, empty states)
+  format/                 Time labels, current locale
+  jobs/ job/ editor/      Screen + ViewModel per feature
   theme/                  Colour, typography, theme
 ```
 
 Planned as features arrive:
 
 ```
-domain/                   Plain-Kotlin models + use cases (no Android types)
-data/repository/          Repositories: map entities <-> domain, own transactions & files
 data/files/               Media storage, hashing, backup archive I/O
 ui/<feature>/             Screen + ViewModel + UI state per feature
 ```

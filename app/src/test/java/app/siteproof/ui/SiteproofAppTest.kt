@@ -1,7 +1,10 @@
 package app.siteproof.ui
 
+import android.Manifest
+import android.app.Application
 import android.content.Context
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -17,6 +20,10 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.siteproof.AppContainer
 import app.siteproof.data.db.SiteproofDatabase
+import app.siteproof.data.location.LocateResult
+import app.siteproof.domain.model.JobInput
+import kotlinx.coroutines.runBlocking
+import org.robolectric.Shadows.shadowOf
 import app.siteproof.ui.theme.SiteproofTheme
 import org.junit.After
 import org.junit.Rule
@@ -35,11 +42,24 @@ class SiteproofAppTest {
     @get:Rule
     val compose = createComposeRule()
 
+    /** Stands in for GPS + Geocoder; tests set what "Use current location" returns. */
+    private var locateResult: LocateResult = LocateResult.NoFix
+
     private val container = AppContainer(
         context = ApplicationProvider.getApplicationContext<Context>(),
         clock = Clock.fixed(Instant.parse("2026-12-05T08:00:00Z"), ZoneOffset.UTC),
         databaseFactory = { Room.inMemoryDatabaseBuilder(it, SiteproofDatabase::class.java).build() },
+        addressLookupOverride = { locateResult },
     )
+
+    private fun addressField() = compose.onNode(hasSetTextAction() and hasText("Site address"))
+
+    private fun openNewJobEditor() {
+        waitForText("Jobs")
+        compose.waitUntil(5_000) { compose.onAllNodes(hasContentDescription("New job")).fetchSemanticsNodes().isNotEmpty() }
+        newJobButton().performClick()
+        waitForText("Job title")
+    }
 
     @After
     fun tearDown() = container.database.close()
@@ -109,5 +129,50 @@ class SiteproofAppTest {
         waitForText("Job title")
         compose.onNodeWithText("Save").performClick()
         waitForText("Give the job a title")
+    }
+
+    @Test
+    fun addressSuggestions_fromEarlierJobs_fillTheField() {
+        runBlocking { container.jobRepository.create(JobInput("Boiler swap", siteAddress = "14 Elm Road, Leeds")) }
+        launch()
+        openNewJobEditor()
+
+        addressField().performTextInput("elm")
+        waitForText("Previous addresses")
+        compose.onNodeWithText("14 Elm Road, Leeds").performClick()
+
+        compose.waitUntil(5_000) {
+            compose.onAllNodes(hasSetTextAction() and hasText("14 Elm Road, Leeds")).fetchSemanticsNodes().isNotEmpty()
+        }
+        // The picked address matches exactly, so the list closes.
+        compose.onAllNodesWithText("Previous addresses").assertCountEquals(0)
+    }
+
+    @Test
+    fun useCurrentLocation_withPermission_fillsAddressAndFlagsApproximate() {
+        shadowOf(ApplicationProvider.getApplicationContext<Application>())
+            .grantPermissions(Manifest.permission.ACCESS_COARSE_LOCATION)
+        locateResult = LocateResult.Found("1 Test Street, Leeds LS1 1AA", approximate = true)
+        launch()
+        openNewJobEditor()
+
+        compose.onNodeWithContentDescription("Use current location").performClick()
+
+        compose.waitUntil(5_000) {
+            compose.onAllNodes(hasSetTextAction() and hasText("1 Test Street, Leeds LS1 1AA")).fetchSemanticsNodes().isNotEmpty()
+        }
+        waitForText("Approximate location only. Check the address.")
+    }
+
+    @Test
+    fun useCurrentLocation_whenLocationIsOff_explainsWhatToDo() {
+        shadowOf(ApplicationProvider.getApplicationContext<Application>())
+            .grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION)
+        locateResult = LocateResult.LocationOff
+        launch()
+        openNewJobEditor()
+
+        compose.onNodeWithContentDescription("Use current location").performClick()
+        waitForText("Location is turned off. Turn it on in your phone's settings, or type the address.")
     }
 }

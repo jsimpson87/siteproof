@@ -22,6 +22,9 @@ interface JobRepository {
     fun observeStatusCounts(): Flow<Map<JobStatus, Int>>
     fun observeJob(id: String): Flow<Job?>
 
+    /** Addresses used on earlier jobs, most recent first (for address suggestions). */
+    fun observeRecentAddresses(): Flow<List<String>>
+
     /** Creates an active job started now; returns its id. @throws InvalidJobInputException */
     suspend fun create(input: JobInput): String
 
@@ -55,6 +58,9 @@ class RoomJobRepository(
 
     override fun observeJob(id: String): Flow<Job?> =
         dao.observeWithCounts(id).map { it?.toDomain() }
+
+    override fun observeRecentAddresses(): Flow<List<String>> =
+        dao.observeRecentAddresses(limit = RECENT_ADDRESS_LIMIT)
 
     override suspend fun create(input: JobInput): String {
         val n = requireValid(input)
@@ -112,6 +118,8 @@ class RoomJobRepository(
         return input.normalized()
     }
 }
+
+private const val RECENT_ADDRESS_LIMIT = 200
 
 private fun JobStatus.toStored(): StoredJobStatus = StoredJobStatus.valueOf(name)
 

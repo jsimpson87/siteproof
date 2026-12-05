@@ -47,6 +47,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.siteproof.AppContainer
 import app.siteproof.R
+import app.siteproof.data.location.LocateResult
 import app.siteproof.domain.model.JobInput
 import app.siteproof.domain.model.JobInputError
 import app.siteproof.ui.components.CircleIconButton
@@ -59,9 +60,11 @@ fun JobEditorRoute(
     onClose: () -> Unit,
     onSaved: (String) -> Unit,
 ) {
-    val viewModel: JobEditorViewModel = viewModel(factory = JobEditorViewModel.factory(jobId, container.jobRepository))
+    val viewModel: JobEditorViewModel = viewModel(factory = JobEditorViewModel.factory(jobId, container.jobRepository, container.addressLookup))
     val load by viewModel.load.collectAsStateWithLifecycle()
     val save by viewModel.save.collectAsStateWithLifecycle()
+    val recentAddresses by viewModel.recentAddresses.collectAsStateWithLifecycle()
+    val locate by viewModel.locate.collectAsStateWithLifecycle()
 
     LaunchedEffect(save) {
         (save as? SaveState.Saved)?.let { onSaved(it.jobId) }
@@ -78,6 +81,10 @@ fun JobEditorRoute(
             onSave = viewModel::save,
             onAcknowledgeFailure = viewModel::acknowledgeFailure,
             onClose = onClose,
+            recentAddresses = recentAddresses,
+            locate = locate,
+            onUseCurrentLocation = viewModel::useCurrentLocation,
+            onLocateHandled = viewModel::locateHandled,
         )
     }
 }
@@ -90,11 +97,17 @@ fun JobEditorScreen(
     onSave: (JobInput) -> Unit,
     onAcknowledgeFailure: () -> Unit,
     onClose: () -> Unit,
+    recentAddresses: List<String> = emptyList(),
+    locate: LocateState = LocateState.Idle,
+    onUseCurrentLocation: () -> Unit = {},
+    onLocateHandled: () -> Unit = {},
 ) {
     var title by rememberSaveable { mutableStateOf(initial.title) }
     var address by rememberSaveable { mutableStateOf(initial.siteAddress) }
     var notes by rememberSaveable { mutableStateOf(initial.notes) }
     var confirmDiscard by rememberSaveable { mutableStateOf(false) }
+    /** Message under the address after "Use current location" (string resource id). */
+    var addressNote by rememberSaveable { mutableStateOf<Int?>(null) }
     val current = JobInput(title, address, notes)
     val dirty = current.normalized() != initial.normalized()
     val errors = (save as? SaveState.Invalid)?.errors.orEmpty()
@@ -103,6 +116,20 @@ fun JobEditorScreen(
 
     BackHandler(enabled = dirty && !saving) { confirmDiscard = true }
     LaunchedEffect(Unit) { if (isNew) titleFocus.requestFocus() }
+    LaunchedEffect(locate) {
+        val result = (locate as? LocateState.Done)?.result ?: return@LaunchedEffect
+        addressNote = when (result) {
+            is LocateResult.Found -> {
+                address = result.address
+                if (result.approximate) R.string.editor_location_approximate else null
+            }
+            LocateResult.PermissionDenied -> R.string.editor_location_permission
+            LocateResult.LocationOff -> R.string.editor_location_off
+            LocateResult.NoFix -> R.string.editor_location_no_fix
+            LocateResult.LookupFailed -> R.string.editor_location_lookup_failed
+        }
+        onLocateHandled()
+    }
 
     Column(
         Modifier
@@ -175,15 +202,18 @@ fun JobEditorScreen(
             } else {
                 null
             }
-            OutlinedTextField(
+            AddressField(
                 value = address,
-                onValueChange = { address = it },
-                label = { Text(stringResource(R.string.editor_field_address)) },
-                isError = addressError != null,
-                supportingText = addressError?.let { { Text(it) } },
-                maxLines = 3,
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next),
-                shape = RoundedCornerShape(16.dp),
+                onValueChange = {
+                    address = it
+                    addressNote = null
+                },
+                recentAddresses = recentAddresses,
+                locating = locate == LocateState.Locating,
+                error = addressError,
+                note = addressNote?.let { stringResource(it) },
+                onUseCurrentLocation = onUseCurrentLocation,
+                onPermissionDenied = { addressNote = R.string.editor_location_permission },
                 modifier = Modifier.fillMaxWidth(),
             )
             val notesError = if (JobInputError.NOTES_TOO_LONG in errors) {

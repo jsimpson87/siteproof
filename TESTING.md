@@ -44,7 +44,9 @@ CI uploads them as the **reports** artifact on every run.
 | `TimeLabelsTest` (9) | "08:15" / Yesterday / weekday / date labels, local midnight, clock skew |
 | `NavigationTest` (4) | Route encoding round-trip, malformed input, back stack never pops Jobs |
 | `RoomJobRepositoryTest` (8) | Create/update/status/soft delete/restore against in-memory Room, fixed clock |
-| `SiteproofAppTest` (5) | Empty state in light, dark and 320×480 dp; create job → detail → back to list; title required |
+| `AddressSuggestionsTest` (6) | Matching, ranking, de-duplication, caps for address suggestions |
+| `RoomJobRepositoryTest.recentAddresses_…` | Distinct, most-recent-first, skips deleted and blank |
+| `SiteproofAppTest` (8) | Empty state in light, dark and 320×480 dp; create job → detail → back to list; title required; pick an earlier address; *Use current location* fills the address (fake location service) and explains when location is off |
 
 ## Verification log
 
@@ -52,6 +54,7 @@ Newest first. Record what was actually executed — not what was intended.
 
 | Date | Build | Check | Result |
 |---|---|---|---|
+| 2026-12-05 | J-1a local | `assembleDebug`, test compile; 24 pure-JVM tests via JUnit | ✅ Pass. Robolectric tests pending CI. `PlatformAddressLookup` (real GPS + Geocoder) has no automated test: device check needed |
 | 2026-12-05 | J-1 CI run 47554698554 (`1de6558`) | `assembleDebug`, `testDebugUnitTest`, `lintDebug` on GitHub Actions | ✅ Pass — all 41 tests executed (not from cache), lint clean |
 | 2026-12-05 | J-1 CI runs 1–2 | First runs on GitHub | ❌ → fixed: 2 lint errors (locale not observed), schema test read a non-runtime annotation, New job button had no spoken label (caught by UI tests) |
 | 2026-12-05 | J-1 local | `assembleDebug`, `assembleRelease`, `bundleRelease` (R8) | ✅ Pass — release APK 1.6 MB (fonts + Room), AAB 3.9 MB |
@@ -75,5 +78,8 @@ Newest first. Record what was actually executed — not what was intended.
 - [ ] Upgrade install over the previous release keeps all jobs, photos, notes.
 - [ ] Backup → uninstall → reinstall → restore reproduces all data.
 - [ ] Airplane mode: every non-billing feature works.
-- [ ] Permission denial (camera, microphone) is handled with a clear path forward.
+- [ ] Permission denial (camera, microphone, location) is handled with a clear path forward.
+- [ ] *Use current location*: outdoors with precise location; with approximate
+      only (shows the check-the-address note); location switched off; airplane
+      mode (lookup fails with a clear message).
 - [ ] Low storage: capture fails gracefully without corrupting data.

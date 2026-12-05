@@ -79,4 +79,11 @@ interface JobDao {
     /** Jobs in "Recently deleted" longer than the retention period. */
     @Query("SELECT id FROM job WHERE deleted_at IS NOT NULL AND deleted_at < :cutoff")
     suspend fun idsDeletedBefore(cutoff: Long): List<String>
+
+    /** Distinct site addresses of live jobs, most recently used first. */
+    @Query(
+        "SELECT site_address FROM job WHERE deleted_at IS NULL AND site_address IS NOT NULL " +
+            "AND site_address != '' GROUP BY site_address ORDER BY MAX(updated_at) DESC LIMIT :limit",
+    )
+    fun observeRecentAddresses(limit: Int): Flow<List<String>>
 }

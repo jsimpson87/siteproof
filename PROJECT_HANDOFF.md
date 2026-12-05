@@ -47,6 +47,7 @@ flagships only. See ROADMAP.md › Product summary.
 | Application ID | `app.siteproof` (provisional, RB-1) |
 | Min SDK | 26 (Android 8.0) |
 | UI design | Mockups v2 (premium) approved 2026-12-05, incl. Scan in capture dock and bundled Inter/Inter Tight |
+| Address entry | 2026-12-05: step 1 free (current location via platform Geocoder + earlier addresses); step 2 Google Places autocomplete, using the owner's Google Cloud billing with a daily cap and a key restricted to the app |
 
 Engineering decisions (routine): Room, Compose, manual DI, platform PDF
 renderer, no cloud backup, brand colours instead of dynamic colour,
@@ -55,6 +56,10 @@ target 36 / compile 37.2.
 ## Awaiting the product owner
 
 1. Release blockers RB-1 … RB-5 in ROADMAP.md (repository now created).
+2. For J-1b (Google Places): create a Google Cloud project with billing, enable
+   Places API (New), set a daily quota cap, and create an API key restricted to
+   Places API and the app's package + signing certificate SHA-1. Store it as
+   the GitHub secret `SITEPROOF_PLACES_API_KEY` (never in the repo).
 
 ## Next steps (in order)
 

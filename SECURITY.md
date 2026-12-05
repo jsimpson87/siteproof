@@ -10,7 +10,10 @@
 | Pro purchase state | Low | Google Play (source of truth), cached locally |
 
 Nothing leaves the device unless the user explicitly shares a report or exports
-a backup. There are **no accounts, analytics, ads, crash reporters or tracking
+a backup, or taps **Use current location** in the job editor: the phone's
+position then goes to the system Geocoder (run by Google on most phones) to
+look up a street address. The position is used once and never stored; only the
+address the user keeps is saved. There are **no accounts, analytics, ads, crash reporters or tracking
 SDKs**. Adding any of these requires owner approval and a Data safety update.
 
 ## Protections
@@ -23,10 +26,16 @@ SDKs**. Adding any of these requires owner approval and a Data safety update.
 - **Cloud backup disabled** (`allowBackup=false`, data extraction rules exclude
   all domains from cloud backup). Device-to-device transfer to a new phone is
   allowed. The app's own backup/restore is the supported path.
-- **Permissions:** none at present. Planned, each requested in context only
-  when the user uses the feature: `CAMERA` (C-1), `RECORD_AUDIO` (C-3).
-  No storage, location or contacts permissions: photos are taken in-app,
-  exports use the system file picker.
+- **Permissions:** each requested in context only when the user uses the
+  feature.
+  - `ACCESS_FINE_LOCATION` / `ACCESS_COARSE_LOCATION` (J-1a): asked when the
+    user taps *Use current location*. Approximate-only is accepted and flagged
+    as such. Foreground only; never background location.
+  - Planned: `CAMERA` (C-1), `RECORD_AUDIO` (C-3).
+  - No `INTERNET`, storage or contacts permissions: photos are taken in-app,
+    exports use the system file picker. Google Places (J-1b) will add
+    `INTERNET` and send typed address text to Google; that needs a Data safety
+    and privacy policy update.
 - **Report privacy:** location metadata is stripped from images placed in
   client reports by default.
 - **Backups (B-1):** imports are validated before anything is written: archive
@@ -66,6 +75,8 @@ SDKs**. Adding any of these requires owner approval and a Data safety update.
       photos/audio stored on device only, not collected or shared.
 - [ ] Target API meets Play's current requirement (36 now; 37 by Aug 2027).
 - [ ] Permissions declared match features; no restricted permissions.
+- [ ] Data safety form: location is used only on device / by the system
+      geocoder and not collected by us (re-check when J-1b adds Places).
 - [ ] Open-source licence notices in app (L-1).
 
 ## Reporting a vulnerability

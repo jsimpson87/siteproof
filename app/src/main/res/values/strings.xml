@@ -69,6 +69,15 @@
     <string name="editor_error_title_too_long">Keep the title under %1$d characters</string>
     <string name="editor_error_address_too_long">Keep the address under %1$d characters</string>
     <string name="editor_error_notes_too_long">Keep notes under %1$d characters</string>
+    <string name="editor_use_location">Use current location</string>
+    <string name="editor_locating">Finding your location…</string>
+    <string name="editor_location_approximate">Approximate location only. Check the address.</string>
+    <string name="editor_location_permission">Allow location access to fill in the address, or type it.</string>
+    <string name="editor_location_off">Location is turned off. Turn it on in your phone\'s settings, or type the address.</string>
+    <string name="editor_location_no_fix">Couldn\'t get your location. Try again outside, or type the address.</string>
+    <string name="editor_location_lookup_failed">Couldn\'t find an address here (no connection?). Type it instead.</string>
+    <string name="editor_suggestions_heading">Previous addresses</string>
+    <string name="editor_suggestion_pick">Use this address</string>
     <string name="editor_discard_title">Discard changes?</string>
     <string name="editor_discard_body">What you typed will not be saved.</string>
     <string name="editor_discard_confirm">Discard</string>

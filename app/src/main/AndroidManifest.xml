@@ -2,14 +2,25 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <!--
-        Permissions: none yet. Each permission is added only with the feature
-        that needs it (CAMERA for photo capture, RECORD_AUDIO for voice notes).
-        See SECURITY.md.
+        Permissions: each is added only with the feature that needs it and is
+        requested at the moment of use (see SECURITY.md).
+        - Location: "Use current location" in the job editor fills in the site
+          address. Asked for only when the user taps it; the position is used
+          once to look up the address and is never stored.
+        No INTERNET permission: address lookup goes through the system Geocoder.
 
         Backups: cloud backup is disabled (client data and photos are not sent to
         Google Drive). Device-to-device transfer to a new phone stays enabled.
         The app's own export/restore feature is the supported backup path.
     -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+
+    <!-- Location is optional: the app still installs on devices without GPS. -->
+    <uses-feature android:name="android.hardware.location" android:required="false" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
+    <uses-feature android:name="android.hardware.location.network" android:required="false" />
+
     <application
         android:name=".SiteproofApplication"
         android:allowBackup="false"
