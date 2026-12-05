@@ -6,6 +6,11 @@ All notable changes to Siteproof are documented here. Format based on
 
 ## [Unreleased]
 
+### Changed
+- Visual design v2 (approved mockups): stone/graphite palette with copper and
+  amber accents, bundled Inter and Inter Tight fonts (SIL OFL), new shapes,
+  updated launcher icon colours.
+
 ## [0.1.0] - 2026-12-05 (not released to users)
 
 ### Added

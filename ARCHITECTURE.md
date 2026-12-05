@@ -95,19 +95,29 @@ restore on any device. `sha256` lets backup/restore detect corrupted files.
 ## Design system
 
 - **Brand:** Siteproof — "proof of work". Mark: camera viewfinder corners with a
-  check. Personality: dependable, plain-spoken, built for gloves and sunlight.
-- **Palette** (all text pairs ≥ 4.5:1, UI ≥ 3:1, checked 2026-12-05):
+  check. Personality: premium, calm, dependable; built for gloves and sunlight.
+- **Approved mockups:** "Siteproof — UI mockups v2" (premium direction,
+  approved 2026-12-05): https://claude.ai/artifact/SaF5PuFQrHn9zg8kTZRSer
+- **Palette** (all text pairs ≥ 4.5:1, UI ≥ 3:1, checked 2026-12-05;
+  source of truth `ui/theme/Color.kt`):
 
 | Role | Light | Dark |
 |---|---|---|
-| Primary (actions) | Rust orange `#B8470E` | `#FFB68F` |
-| Secondary | Slate `#3B4A5A` | `#BBC8D6` |
-| Tertiary (complete/ok) | Site green `#2F6B4F` | `#99D5B4` |
-| Background | Paper `#F7F5F2` | Night `#121417` |
-| Text | Ink `#1B1C1E` | `#E3E2E0` |
+| Background | Stone `#F5F3EF` | Night `#0F1215` |
+| Cards | White `#FFFFFF` | `#1A1E23` |
+| Text / secondary / meta | `#16181B` / `#57534D` / `#6B665F` | `#ECEAE6` / `#A3A9B0` |
+| Primary action | Copper `#B4470F` (white text) | Amber `#FFA46B` (`#2A1203` text) |
+| Hero panels (job header, On site now, Pro, capture dock) | Graphite `#171B20`, raised `#232931` | `#1A1E23`, raised `#262B32` |
+| Accent on hero panels | Amber `#FFA46B` | Amber `#FFA46B` |
+| Success | Mint `#DCF2E5` / `#14472F` | `#99D5B4` |
 
-- **Typography:** system font with semibold headings. A bundled brand typeface
-  is a pending decision (presented with the mockups).
+  Hero colours have no Material slot; they live in `SiteproofTheme.colors`.
+- **Typography:** Inter Tight (SemiBold, Bold) for headings, Inter (Regular,
+  Medium, SemiBold) for text, tabular figures throughout. Bundled in
+  `res/font`, subset to Latin + trade symbols (° ± ½ ′ ″ Ω), 384 KB total,
+  SIL OFL 1.1 (licences shipped in `assets/licenses`).
+- **Shape and depth:** cards 22 dp radius with soft shadows rather than
+  borders; hero panels 26–28 dp; grouped lists with hairline dividers.
 - **Touch targets:** minimum 48 dp; primary capture actions 64 dp+.
 - **Themes:** light and dark follow the system setting.
 
@@ -129,6 +139,8 @@ restore on any device. `sha256` lets backup/restore detect corrupted files.
 | Jetpack Compose (BOM 2026.12.00), Material 3 | Apache-2.0 | UI |
 | Room 2.8.5 | Apache-2.0 | Database |
 | Kotlin stdlib, kotlinx.coroutines | Apache-2.0 | Language/runtime |
+| Inter, Inter Tight fonts (subset) | SIL OFL 1.1 | Brand typography |
 | *Test only:* JUnit 4 (EPL-1.0), Robolectric (MIT), AndroidX Test (Apache-2.0) | — | Tests; not shipped |
 
-Apache-2.0 requires shipping licence notices: tracked as roadmap item L-1.
+Apache-2.0 and OFL require shipping licence notices: tracked as roadmap item
+L-1 (OFL texts already ship in `assets/licenses`).

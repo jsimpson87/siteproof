@@ -44,6 +44,7 @@ flagships only. See ROADMAP.md › Product summary.
 | Working name | Siteproof (trademark check pending, RB-2) |
 | Application ID | `app.siteproof` (provisional, RB-1) |
 | Min SDK | 26 (Android 8.0) |
+| UI design | Mockups v2 (premium) approved 2026-12-05, incl. Scan in capture dock and bundled Inter/Inter Tight |
 
 Engineering decisions (routine): Room, Compose, manual DI, platform PDF
 renderer, no cloud backup, brand colours instead of dynamic colour,
@@ -51,17 +52,12 @@ target 36 / compile 37.2.
 
 ## Awaiting the product owner
 
-1. Approve UI mockups for the major screens before J-1 starts: private canvas
-   "Siteproof — UI mockups v1", https://claude.ai/artifact/SaF5PuFQrHn9zg8kTZRSer
-   (Jobs, Job timeline + capture, Client report, Settings/backup/Pro, dark theme).
-   Open design question: bundle Archivo (headings) + Inter (body), both SIL OFL,
-   about 0.4 MB, versus the system font.
-2. Release blockers RB-1 … RB-5 in ROADMAP.md.
+1. Release blockers RB-1 … RB-5 in ROADMAP.md (repository creation first).
 
 ## Next steps (in order)
 
 1. First CI run on GitHub → confirm tests and lint pass; fix at root cause.
-2. After mockup approval: J-1 Jobs list + create/edit, with repository and
+2. J-1 Jobs list + create/edit, with repository and
    domain layers, ViewModel, tests.
 3. J-2 Clients, then C-1 photo capture, C-2 notes, C-3 voice, T-1 timeline,
    R-1 PDF report, B-1 backup/restore, D-1 recently deleted, S-1 settings,
