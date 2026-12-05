@@ -34,7 +34,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -53,6 +52,7 @@ import app.siteproof.ui.components.IconText
 import app.siteproof.ui.components.LiveDot
 import app.siteproof.ui.components.Overline
 import app.siteproof.ui.components.StatusBarIcons
+import app.siteproof.ui.format.currentLocale
 import app.siteproof.ui.format.TimeLabels
 import app.siteproof.ui.theme.SiteproofTheme
 import java.time.Instant
@@ -111,7 +111,7 @@ fun JobDetailScreen(
     modifier: Modifier = Modifier,
 ) {
     val colors = SiteproofTheme.colors
-    val locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
+    val locale = currentLocale()
     StatusBarIcons(light = true)
     Column(
         modifier

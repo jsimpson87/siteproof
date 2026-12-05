@@ -31,7 +31,7 @@ import app.siteproof.data.db.entity.ReportEntity
         MediaEntity::class,
         ReportEntity::class,
     ],
-    version = 1,
+    version = SiteproofDatabase.VERSION,
     exportSchema = true,
 )
 abstract class SiteproofDatabase : RoomDatabase() {
@@ -41,6 +41,9 @@ abstract class SiteproofDatabase : RoomDatabase() {
 
     companion object {
         const val FILE_NAME = "siteproof.db"
+
+        /** Schema version. Bump with a migration and a newly exported schema. */
+        const val VERSION = 1
 
         /** All migrations, in order. Empty while the schema is at version 1. */
         val MIGRATIONS: Array<Migration> = emptyArray()

@@ -17,9 +17,8 @@ class SchemaExportTest {
 
     @Test
     fun exportedSchema_existsForCurrentVersion() {
-        val version = SiteproofDatabase::class.java
-            .getAnnotation(androidx.room.Database::class.java)!!
-            .version
+        // @Database is not retained at runtime, so the version lives in a constant.
+        val version = SiteproofDatabase.VERSION
         val file = File("schemas/app.siteproof.data.db.SiteproofDatabase/$version.json")
 
         assertTrue("Missing exported schema ${file.path}; build the app and commit it.", file.exists())
@@ -29,9 +28,8 @@ class SchemaExportTest {
 
     @Test
     fun everyOlderSchemaVersion_isStillCommitted() {
-        val version = SiteproofDatabase::class.java
-            .getAnnotation(androidx.room.Database::class.java)!!
-            .version
+        // @Database is not retained at runtime, so the version lives in a constant.
+        val version = SiteproofDatabase.VERSION
         val dir = File("schemas/app.siteproof.data.db.SiteproofDatabase")
         val missing = (1..version).filterNot { File(dir, "$it.json").exists() }
         assertTrue("Schema history has gaps: $missing", missing.isEmpty())

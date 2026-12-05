@@ -37,7 +37,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -56,6 +55,7 @@ import app.siteproof.domain.model.JobStatus
 import app.siteproof.ui.components.EmptyState
 import app.siteproof.ui.components.LiveDot
 import app.siteproof.ui.components.MonogramTile
+import app.siteproof.ui.format.currentLocale
 import app.siteproof.ui.format.RelativeLabel
 import app.siteproof.ui.format.TimeLabels
 import app.siteproof.ui.theme.SiteproofTheme
@@ -95,7 +95,7 @@ fun JobsScreen(
     onNewJob: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
+    val locale = currentLocale()
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
