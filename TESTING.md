@@ -64,6 +64,7 @@ Newest first. Record what was actually executed — not what was intended.
 
 | Date | Build | Check | Result |
 |---|---|---|---|
+| 2026-12-11 | C-1 CI run 48901132198 (`1ac2d8a`, workflow_dispatch) | `assembleDebug`, `testDebugUnitTest`, `lintDebug` | ✅ Pass — first run; all 60 tasks executed (none from cache). Device check still needed |
 | 2026-12-11 | C-1 local (branch `claude/dazzling-mccarthy-zaiflm`) | `assembleDebug`, `testDebugUnitTest` (105 tests), `lintDebug`, `assembleRelease` | ✅ Pass — first time this repo's full suite ran in a dev container (Android SDK installed in the session). 28 new tests; two deliberately wrong expectations were checked to fail. No new lint warnings |
 | 2026-12-11 | C-1 local | `aapt2 dump badging` on the release APK | ✅ `CAMERA` permission; `android.hardware.camera`, `.camera.any`, `.camera.autofocus` not required (first build showed `camera` as required — fixed) |
 | 2026-12-11 | C-1 local | Screens rendered with Robolectric (light and dark, 390×844 dp) | ✅ Job timeline, camera, viewer look as intended. Fixed: 12-hour times ("10:05 AM") wrapped in the time column. Real CameraX preview **not** exercised (fake camera) |

@@ -36,10 +36,11 @@ flagships only. See ROADMAP.md › Product summary.
 - **J-2 Clients — Auto-tested** (CI green 2026-12-11), PR #5 from
   `feature/j-2-clients`: client picker, search, create and edit from the job
   editor. Not yet checked on a real phone.
-- **C-1 Photo capture — Auto-tested locally** on branch
+- **C-1 Photo capture — Auto-tested** (CI green 2026-12-11) on branch
   `claude/dazzling-mccarthy-zaiflm` (built on top of J-2): Photo button,
   CameraX camera screen, photos on the timeline, full-screen viewer, delete.
-  105/105 tests, lint and release build pass locally; CI and a phone check pending.
+  105/105 tests, lint and release build pass locally and in CI; not yet
+  checked on a real phone.
 - **Not started:** C-2 onwards (see ROADMAP.md).
 
 ## Decisions made (with owner approval)

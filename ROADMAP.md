@@ -46,7 +46,7 @@ Priorities: **P0** release blocker for v1.0 · **P1** major improvement ·
 | J-1a | Address entry: "Use current location" + earlier addresses | P1 | Auto-tested — CI green 2026-12-05 (run 47559746539); location not yet tried on a device | 10 |
 | J-1b | Address type-ahead from Google Places (approved 2026-12-05) | P1 | Blocked — needs owner's Google Cloud project, billing + restricted API key | — |
 | J-2 | Clients (create, pick, edit) | P0 | Auto-tested — CI green 2026-12-11 (run 48896876966); not yet checked on a device | 26 |
-| C-1 | Photo capture (CameraX), photos on the job timeline, viewer, delete | P0 | Auto-tested locally 2026-12-11 (105/105 tests, lint, release build); CI and device check pending | 28 |
+| C-1 | Photo capture (CameraX), photos on the job timeline, viewer, delete | P0 | Auto-tested — CI green 2026-12-11 (run 48901132198); not yet checked on a device | 28 |
 | C-2 | Notes and measurements | P0 | Not started | — |
 | C-3 | Voice notes (record/playback) | P0 | Not started | — |
 | T-1 | Job timeline (notes, voice, measurements alongside photos) | P0 | Partly done with C-1: photos by day and burst | — |
@@ -144,7 +144,7 @@ Priorities: **P0** release blocker for v1.0 · **P1** major improvement ·
   with D-1 Recently deleted), calling or emailing a client from the job
   screen, contact-book import. Proposed for later, needs owner approval.
 
-### C-1 Photo capture — Auto-tested locally (CI and device check pending)
+### C-1 Photo capture — Auto-tested
 
 - **Requirements:** from an active or completed job, the copper **Photo**
   button in the capture dock (approved mockup v2) opens an in-app camera.
@@ -168,7 +168,7 @@ Priorities: **P0** release blocker for v1.0 · **P1** major improvement ·
   - [x] Camera optional on Play: `android.hardware.camera*` declared not required
         (checked with `aapt2 dump badging` on the release APK).
   - [x] Unit, repository and UI tests pass locally (fake camera in tests).
-  - [ ] CI green.
+  - [x] CI green (run 48901132198, 2026-12-11).
   - [ ] Checked on a real phone: preview, rotation, flash, real permission
         prompt and denial, photo orientation, TalkBack labels, low storage.
 - **Not in C-1 (proposed for later):** captions, pinch-to-zoom in the viewer,
