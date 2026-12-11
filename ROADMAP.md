@@ -45,7 +45,7 @@ Priorities: **P0** release blocker for v1.0 · **P1** major improvement ·
 | J-1 | Jobs list, create/edit/complete/archive | P0 | Auto-tested — CI green 2026-12-05; not yet checked on a device | 31 |
 | J-1a | Address entry: "Use current location" + earlier addresses | P1 | Auto-tested — CI green 2026-12-05 (run 47559746539); location not yet tried on a device | 10 |
 | J-1b | Address type-ahead from Google Places (approved 2026-12-05) | P1 | Blocked — needs owner's Google Cloud project, billing + restricted API key | — |
-| J-2 | Clients (create, pick, edit) | P0 | Implemented — awaiting CI; not yet checked on a device | 22 |
+| J-2 | Clients (create, pick, edit) | P0 | Auto-tested — CI green 2026-12-11 (run 48896876966); not yet checked on a device | 26 |
 | C-1 | Photo capture (CameraX) | P0 | Not started | — |
 | C-2 | Notes and measurements | P0 | Not started | — |
 | C-3 | Voice notes (record/playback) | P0 | Not started | — |
@@ -120,7 +120,7 @@ Priorities: **P0** release blocker for v1.0 · **P1** major improvement ·
   - [ ] Schema-history guard test passes — written, not yet run.
 - **Release readiness:** Ready for feature work once tests pass in CI.
 
-### J-2 Clients — Implemented (awaiting CI)
+### J-2 Clients — Auto-tested
 
 - **Requirements:** a job can have one client (optional). From the job editor
   the user opens a client picker: search by name, phone or email; choose a
@@ -138,7 +138,7 @@ Priorities: **P0** release blocker for v1.0 · **P1** major improvement ·
         job screen and in the jobs list (existing J-1 display).
   - [x] Unsaved client form asks before discarding; form and picker survive
         rotation (saved state).
-  - [ ] Unit, repository and UI tests pass in CI.
+  - [x] Unit, repository and UI tests pass in CI (run 48896876966, 2026-12-11).
   - [ ] Checked on a real phone, including TalkBack labels.
 - **Not in J-2:** a separate Clients list screen, deleting clients (belongs
   with D-1 Recently deleted), calling or emailing a client from the job
