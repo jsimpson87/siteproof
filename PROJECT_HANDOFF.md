@@ -33,8 +33,9 @@ flagships only. See ROADMAP.md › Product summary.
 - **J-1 Jobs — Auto-tested:** list with tabs and current-job card, job screen,
   editor, complete/reopen/archive/delete with Undo. All 41 tests and lint
   pass in CI; not yet checked on a real device.
-- **J-2 Clients — Implemented, awaiting CI** on branch `feature/j-2-clients`:
-  client picker, search, create and edit from the job editor.
+- **J-2 Clients — Auto-tested** (CI green 2026-12-11), PR #5 from
+  `feature/j-2-clients`: client picker, search, create and edit from the job
+  editor. Not yet checked on a real phone.
 - **Not started:** everything after J-2 (see ROADMAP.md).
 
 ## Decisions made (with owner approval)

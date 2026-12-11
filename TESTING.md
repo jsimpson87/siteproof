@@ -59,6 +59,7 @@ Newest first. Record what was actually executed — not what was intended.
 
 | Date | Build | Check | Result |
 |---|---|---|---|
+| 2026-12-11 | J-2 CI run 48896876966 (`39062ee`) | `assembleDebug`, `testDebugUnitTest`, `lintDebug` | ✅ Pass — first run; compile, tests and lint executed (not from cache). Device check still needed |
 | 2026-12-11 | J-2 local | Phone and email patterns checked with plain Java | ✅ Behave as the tests expect. Nothing else could run locally: this session has no network for the Android SDK or Gradle dependencies, so compile and tests rely on CI |
 | 2026-12-05 | J-1a CI run 47559746539 (`653aa01`) | `assembleDebug`, `testDebugUnitTest`, `lintDebug` | ✅ Pass — first run |
 | 2026-12-05 | J-1a local | `assembleDebug`, test compile; 24 pure-JVM tests via JUnit | ✅ Pass. Robolectric tests pending CI. `PlatformAddressLookup` (real GPS + Geocoder) has no automated test: device check needed |
