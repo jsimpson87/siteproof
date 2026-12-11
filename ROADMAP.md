@@ -45,7 +45,7 @@ Priorities: **P0** release blocker for v1.0 · **P1** major improvement ·
 | J-1 | Jobs list, create/edit/complete/archive | P0 | Auto-tested — CI green 2026-12-05; not yet checked on a device | 31 |
 | J-1a | Address entry: "Use current location" + earlier addresses | P1 | Auto-tested — CI green 2026-12-05 (run 47559746539); location not yet tried on a device | 10 |
 | J-1b | Address type-ahead from Google Places (approved 2026-12-05) | P1 | Blocked — needs owner's Google Cloud project, billing + restricted API key | — |
-| J-2 | Clients (create, pick, edit) | P0 | Not started | — |
+| J-2 | Clients (create, pick, edit) | P0 | Implemented — awaiting CI; not yet checked on a device | 22 |
 | C-1 | Photo capture (CameraX) | P0 | Not started | — |
 | C-2 | Notes and measurements | P0 | Not started | — |
 | C-3 | Voice notes (record/playback) | P0 | Not started | — |
@@ -119,6 +119,30 @@ Priorities: **P0** release blocker for v1.0 · **P1** major improvement ·
         enum storage — **written, not yet run** (see F-1).
   - [ ] Schema-history guard test passes — written, not yet run.
 - **Release readiness:** Ready for feature work once tests pass in CI.
+
+### J-2 Clients — Implemented (awaiting CI)
+
+- **Requirements:** a job can have one client (optional). From the job editor
+  the user opens a client picker: search by name, phone or email; choose a
+  client; create a new client (chosen straight away); edit an existing one.
+  Client fields: name (required), phone, email, address, notes. Removing the
+  client from a job leaves the client saved. No schema change (the `client`
+  table and `job.client_id` existed since schema v1).
+- **Acceptance criteria:**
+  - [x] Name required; phone must be digits and separators with at least 3
+        digits (extension allowed); email must look like name@domain.tld;
+        length limits on every field.
+  - [x] Saving a job with a deleted or unknown client is refused with a clear
+        message instead of a database error.
+  - [x] Client name and contact line show in the editor; the name shows on the
+        job screen and in the jobs list (existing J-1 display).
+  - [x] Unsaved client form asks before discarding; form and picker survive
+        rotation (saved state).
+  - [ ] Unit, repository and UI tests pass in CI.
+  - [ ] Checked on a real phone, including TalkBack labels.
+- **Not in J-2:** a separate Clients list screen, deleting clients (belongs
+  with D-1 Recently deleted), calling or emailing a client from the job
+  screen, contact-book import. Proposed for later, needs owner approval.
 
 ### J-1 … P-1
 

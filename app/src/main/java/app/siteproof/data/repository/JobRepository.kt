@@ -6,6 +6,7 @@ import app.siteproof.data.db.model.JobWithCounts
 import app.siteproof.domain.model.InvalidJobInputException
 import app.siteproof.domain.model.Job
 import app.siteproof.domain.model.JobInput
+import app.siteproof.domain.model.JobInputError
 import app.siteproof.domain.model.JobNotFoundException
 import app.siteproof.domain.model.JobStatus
 import kotlinx.coroutines.flow.Flow
@@ -69,6 +70,7 @@ class RoomJobRepository(
         dao.insert(
             JobEntity(
                 id = id,
+                clientId = n.clientId,
                 title = n.title,
                 siteAddress = n.siteAddress.ifEmpty { null },
                 notes = n.notes.ifEmpty { null },
@@ -86,6 +88,7 @@ class RoomJobRepository(
         val changed = dao.updateDetails(
             id = id,
             title = n.title,
+            clientId = n.clientId,
             siteAddress = n.siteAddress.ifEmpty { null },
             notes = n.notes.ifEmpty { null },
             updatedAt = clock.millis(),
@@ -112,10 +115,20 @@ class RoomJobRepository(
         if (dao.restore(id, clock.millis()) == 0) throw JobNotFoundException(id)
     }
 
-    private fun requireValid(input: JobInput): JobInput {
-        val errors = input.validate()
+    /**
+     * Checks the input and that its client is live. (A client deleted after it
+     * was picked is a real race: the picker and the editor are open together.)
+     */
+    private suspend fun requireValid(input: JobInput): JobInput {
+        val errors = input.validate().toMutableSet()
+        val n = input.normalized()
+        val clientId = n.clientId
+        if (clientId != null) {
+            val client = db.clientDao().getById(clientId)
+            if (client == null || client.deletedAt != null) errors += JobInputError.CLIENT_NOT_FOUND
+        }
         if (errors.isNotEmpty()) throw InvalidJobInputException(errors)
-        return input.normalized()
+        return n
     }
 }
 
@@ -130,6 +143,7 @@ private fun Long.toInstant(): Instant = Instant.ofEpochMilli(this)
 private fun JobWithCounts.toDomain(): Job = Job(
     id = job.id,
     title = job.title,
+    clientId = job.clientId,
     clientName = clientName,
     siteAddress = job.siteAddress,
     notes = job.notes,

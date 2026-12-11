@@ -5,12 +5,15 @@ data class JobInput(
     val title: String,
     val siteAddress: String = "",
     val notes: String = "",
+    /** The chosen client, or null for none. */
+    val clientId: String? = null,
 ) {
     /** Trims fields; collapses all whitespace in the title to single spaces. */
     fun normalized(): JobInput = JobInput(
         title = title.trim().replace(WHITESPACE, " "),
         siteAddress = siteAddress.trim(),
         notes = notes.trim(),
+        clientId = clientId?.trim()?.ifEmpty { null },
     )
 
     /** Validation problems of the normalized input; empty when valid. */
@@ -32,7 +35,15 @@ data class JobInput(
     }
 }
 
-enum class JobInputError { TITLE_REQUIRED, TITLE_TOO_LONG, ADDRESS_TOO_LONG, NOTES_TOO_LONG }
+enum class JobInputError {
+    TITLE_REQUIRED,
+    TITLE_TOO_LONG,
+    ADDRESS_TOO_LONG,
+    NOTES_TOO_LONG,
+
+    /** The chosen client no longer exists (found by the repository, not by [JobInput.validate]). */
+    CLIENT_NOT_FOUND,
+}
 
 /** Thrown when a repository is asked to save input that fails [JobInput.validate]. */
 class InvalidJobInputException(val errors: Set<JobInputError>) :

@@ -19,6 +19,23 @@ interface ClientDao {
     @Query("SELECT * FROM client WHERE id = :id")
     suspend fun getById(id: String): ClientEntity?
 
+    @Query("SELECT * FROM client WHERE id = :id")
+    fun observeById(id: String): Flow<ClientEntity?>
+
+    @Query(
+        "UPDATE client SET name = :name, phone = :phone, email = :email, address = :address, notes = :notes, " +
+            "updated_at = :updatedAt WHERE id = :id AND deleted_at IS NULL",
+    )
+    suspend fun updateDetails(
+        id: String,
+        name: String,
+        phone: String?,
+        email: String?,
+        address: String?,
+        notes: String?,
+        updatedAt: Long,
+    ): Int
+
     @Query("SELECT * FROM client WHERE deleted_at IS NULL ORDER BY name COLLATE NOCASE")
     fun observeLive(): Flow<List<ClientEntity>>
 

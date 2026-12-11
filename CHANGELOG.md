@@ -17,6 +17,9 @@ All notable changes to Siteproof are documented here. Format based on
 - Site address shortcuts in the job editor: **Use current location** (asks
   for location permission when tapped) and suggestions from addresses used on
   earlier jobs.
+- Clients: choose a client for a job from the job editor, search clients by
+  name, phone or email, add a new client (chosen straight away) or edit one.
+  Clients have name, phone, email, address and notes.
 
 ### Fixed
 - TalkBack read the New job button as an unnamed "Button".

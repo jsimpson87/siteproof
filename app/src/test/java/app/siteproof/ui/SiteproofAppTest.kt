@@ -12,6 +12,8 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
@@ -21,6 +23,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.siteproof.AppContainer
 import app.siteproof.data.db.SiteproofDatabase
 import app.siteproof.data.location.LocateResult
+import app.siteproof.domain.model.ClientInput
 import app.siteproof.domain.model.JobInput
 import kotlinx.coroutines.runBlocking
 import org.robolectric.Shadows.shadowOf
@@ -174,5 +177,65 @@ class SiteproofAppTest {
 
         compose.onNodeWithContentDescription("Use current location").performClick()
         waitForText("Location is turned off. Turn it on in your phone's settings, or type the address.")
+    }
+    /** The client form's Save (the job editor's Save is still composed behind the dialog). */
+    private fun formSaveButton() = compose.onNode(hasText("Save") and hasAnyAncestor(isDialog()))
+
+    @Test
+    fun newClient_fromJobEditor_isChosenAndShownOnJob() {
+        launch()
+        openNewJobEditor()
+        compose.onNode(hasSetTextAction() and hasText("Job title")).performTextInput("Boiler swap")
+
+        compose.onNodeWithText("Add a client (optional)").performClick()
+        waitForText("Choose client")
+        waitForText("No clients yet. Add one and it will be here for your next job.")
+        compose.onNodeWithText("New client").performClick()
+        waitForText("Phone")
+        compose.onNode(hasSetTextAction() and hasText("Name")).performTextInput("Sam Patel")
+        compose.onNode(hasSetTextAction() and hasText("Phone")).performTextInput("07700 900123")
+        formSaveButton().performClick()
+
+        // Back in the job editor (form closed) with the new client chosen.
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("Phone").fetchSemanticsNodes().isEmpty() }
+        waitForText("Sam Patel")
+        compose.onNodeWithText("07700 900123").assertIsDisplayed()
+
+        compose.onNodeWithText("Save").performClick()
+        waitForText("Edit")
+        compose.onAllNodesWithText("Sam Patel", substring = true).onFirst().assertIsDisplayed()
+    }
+
+    @Test
+    fun existingClient_canBeSearchedAndChosen() {
+        runBlocking {
+            container.clientRepository.create(ClientInput("Sam Patel"))
+            container.clientRepository.create(ClientInput("Jo Brown", email = "jo@brown-builders.co.uk"))
+        }
+        launch()
+        openNewJobEditor()
+
+        compose.onNodeWithText("Add a client (optional)").performClick()
+        waitForText("Jo Brown")
+        compose.onNode(hasSetTextAction() and hasText("Search name, phone or email")).performTextInput("builders")
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("Sam Patel").fetchSemanticsNodes().isEmpty() }
+        compose.onNodeWithText("Jo Brown").performClick()
+
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("Choose client").fetchSemanticsNodes().isEmpty() }
+        compose.onNodeWithText("Jo Brown").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Remove client from job").performClick()
+        waitForText("Add a client (optional)")
+    }
+
+    @Test
+    fun newClient_withoutName_showsValidationError() {
+        launch()
+        openNewJobEditor()
+        compose.onNodeWithText("Add a client (optional)").performClick()
+        waitForText("New client")
+        compose.onNodeWithText("New client").performClick()
+        waitForText("Phone")
+        formSaveButton().performClick()
+        waitForText("Give the client a name")
     }
 }
