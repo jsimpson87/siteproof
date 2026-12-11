@@ -3,7 +3,7 @@
 Read this first when continuing Siteproof in a new conversation or with a new
 developer. Keep it current: replace stale text rather than appending.
 
-_Last updated: 2026-12-05_
+_Last updated: 2026-12-11_
 
 ## Roles
 
@@ -36,7 +36,11 @@ flagships only. See ROADMAP.md › Product summary.
 - **J-2 Clients — Auto-tested** (CI green 2026-12-11), PR #5 from
   `feature/j-2-clients`: client picker, search, create and edit from the job
   editor. Not yet checked on a real phone.
-- **Not started:** everything after J-2 (see ROADMAP.md).
+- **C-1 Photo capture — Auto-tested locally** on branch
+  `claude/dazzling-mccarthy-zaiflm` (built on top of J-2): Photo button,
+  CameraX camera screen, photos on the timeline, full-screen viewer, delete.
+  105/105 tests, lint and release build pass locally; CI and a phone check pending.
+- **Not started:** C-2 onwards (see ROADMAP.md).
 
 ## Decisions made (with owner approval)
 
@@ -68,7 +72,8 @@ target 36 / compile 37.2.
 
 1. Owner installs the debug APK (CI artifact) and checks J-1 on a phone.
 2. Review Dependabot PRs #1–#4 (GitHub Actions major-version bumps).
-3. Merge J-2 Clients once CI is green, then C-1 photo capture, C-2 notes, C-3 voice, T-1 timeline,
+3. Merge J-2 Clients (PR #5), then C-1 photo capture (branch
+   `claude/dazzling-mccarthy-zaiflm`); then C-2 notes, C-3 voice, T-1 timeline,
    R-1 PDF report, B-1 backup/restore, D-1 recently deleted, S-1 settings,
    M-1 Pro unlock, A-1/L-1/P-1 release prep.
 4. V-1 feasibility spike (on-device speech recognition coverage) before
@@ -81,10 +86,15 @@ target 36 / compile 37.2.
 - The Android SDK is not preinstalled: install command-line tools from
   dl.google.com, then `platform-tools`, `platforms;android-37.2`,
   `build-tools;37.0.0`, and write `sdk.dir` to `local.properties`.
-- Maven Central rate-limited the cloud container on 2026-12-05 (HTTP 429,
-  `retry-after` ≈ 3.6 h), which blocked Robolectric's native runtime jar.
-  Retry later or rely on CI; do not change project repositories to work
-  around it.
+- Maven Central (`repo.maven.apache.org`, and `repo1.maven.org` under load)
+  rate-limits the cloud container (HTTP 429). Working fix (2026-12-11): a
+  container-local Gradle init script, `~/.gradle/init.d/central-mirror.gradle.kts`,
+  that points Maven Central repositories at Google's official mirror
+  `https://maven-central.storage-download.googleapis.com/maven2/`. It is not
+  part of the repo; do not change project repositories for this.
+- KSP's incremental cache sometimes fails ("Number of loaded files in
+  snapshots differs") after edits in the container: delete
+  `app/build/kspCaches` and run Gradle with `-Pksp.incremental=false`.
 - GitHub repository creation from the cloud session was refused (403); the
   owner creates repositories and attaches them to the session.
 

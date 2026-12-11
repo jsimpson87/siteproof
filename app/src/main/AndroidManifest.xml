@@ -7,6 +7,9 @@
         - Location: "Use current location" in the job editor fills in the site
           address. Asked for only when the user taps it; the position is used
           once to look up the address and is never stored.
+        - Camera: asked for when the user first taps Photo on a job. Photos are
+          taken in-app and stored in app-private storage; no location is
+          written into them.
         No INTERNET permission: address lookup goes through the system Geocoder.
 
         Backups: cloud backup is disabled (client data and photos are not sent to
@@ -15,11 +18,20 @@
     -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.CAMERA" />
 
     <!-- Location is optional: the app still installs on devices without GPS. -->
     <uses-feature android:name="android.hardware.location" android:required="false" />
     <uses-feature android:name="android.hardware.location.gps" android:required="false" />
     <uses-feature android:name="android.hardware.location.network" android:required="false" />
+    <!--
+        The camera is optional too: without one, the app still documents jobs with
+        notes. android.hardware.camera must be listed as well, or the CAMERA
+        permission makes Play treat a back camera as required.
+    -->
+    <uses-feature android:name="android.hardware.camera.any" android:required="false" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
 
     <application
         android:name=".SiteproofApplication"

@@ -2,27 +2,45 @@ package app.siteproof
 
 import android.content.Context
 import app.siteproof.data.db.SiteproofDatabase
+import app.siteproof.data.files.MediaStorage
+import app.siteproof.data.files.PhotoLoader
 import app.siteproof.data.location.AddressLookup
 import app.siteproof.data.location.PlatformAddressLookup
 import app.siteproof.data.repository.ClientRepository
 import app.siteproof.data.repository.JobRepository
+import app.siteproof.data.repository.PhotoRepository
 import app.siteproof.data.repository.RoomClientRepository
 import app.siteproof.data.repository.RoomJobRepository
+import app.siteproof.data.repository.RoomPhotoRepository
+import app.siteproof.ui.camera.CameraXPhotoCamera
+import app.siteproof.ui.camera.PhotoCamera
+import java.io.File
 import java.time.Clock
 
 /**
  * Manual dependency container (see ARCHITECTURE.md). Tests pass an in-memory
- * database factory, a fixed clock and a fake address lookup.
+ * database factory, a fixed clock, a fake address lookup, a temporary media
+ * folder and a fake camera.
  */
 class AppContainer(
     context: Context,
     val clock: Clock = Clock.systemDefaultZone(),
     databaseFactory: (Context) -> SiteproofDatabase = SiteproofDatabase::create,
     addressLookupOverride: AddressLookup? = null,
+    mediaRoot: File? = null,
+    /** Makes the camera for one visit to the camera screen. */
+    val cameraFactory: (Context) -> PhotoCamera = ::CameraXPhotoCamera,
 ) {
-    private val appContext = context.applicationContext
+    val appContext: Context = context.applicationContext
+    val mediaStorage: MediaStorage by lazy { MediaStorage(mediaRoot ?: File(appContext.filesDir, "media")) }
+
+    /** Where the camera writes a photo before it is stored with its job (cleared by the system if needed). */
+    val captureDir: File by lazy { File(appContext.cacheDir, "capture") }
+
     val database: SiteproofDatabase by lazy { databaseFactory(appContext) }
     val jobRepository: JobRepository by lazy { RoomJobRepository(database, clock) }
     val clientRepository: ClientRepository by lazy { RoomClientRepository(database, clock) }
+    val photoRepository: PhotoRepository by lazy { RoomPhotoRepository(database, mediaStorage, clock) }
+    val photoLoader: PhotoLoader by lazy { PhotoLoader(mediaStorage) }
     val addressLookup: AddressLookup by lazy { addressLookupOverride ?: PlatformAddressLookup(appContext) }
 }

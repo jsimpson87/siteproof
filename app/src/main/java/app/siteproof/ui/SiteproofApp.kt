@@ -11,6 +11,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -19,16 +20,20 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.siteproof.AppContainer
 import app.siteproof.R
+import app.siteproof.ui.camera.CameraRoute
+import app.siteproof.ui.components.LocalPhotoLoader
 import app.siteproof.ui.editor.JobEditorRoute
 import app.siteproof.ui.job.JobDetailRoute
 import app.siteproof.ui.jobs.JobsRoute
 import app.siteproof.ui.navigation.Route
 import app.siteproof.ui.navigation.SiteproofNavHost
 import app.siteproof.ui.navigation.rememberBackStack
+import app.siteproof.ui.photo.PhotoViewerRoute
 import kotlinx.coroutines.launch
 
 /**
- * Root composable: hosts navigation between Jobs, Job detail and the editor.
+ * Root composable: hosts navigation between Jobs, Job detail, the editor, the
+ * camera and the photo viewer.
  * One app-level snackbar host so "moved to Recently deleted · Undo" survives
  * leaving the deleted job's screen.
  */
@@ -40,6 +45,7 @@ fun SiteproofApp(container: AppContainer) {
     val deletedMessage = stringResource(R.string.jobs_deleted_snackbar)
     val undoLabel = stringResource(R.string.action_undo)
 
+    CompositionLocalProvider(LocalPhotoLoader provides container.photoLoader) {
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Box(Modifier.fillMaxSize()) {
             SiteproofNavHost(backStack) { route ->
@@ -55,6 +61,8 @@ fun SiteproofApp(container: AppContainer) {
                         jobId = route.jobId,
                         onBack = { backStack.pop() },
                         onEdit = { backStack.push(Route.JobEditor(it)) },
+                        onTakePhoto = { backStack.push(Route.Camera(it)) },
+                        onOpenPhoto = { jobId, photoId -> backStack.push(Route.Photo(jobId, photoId)) },
                         onDeleted = { id ->
                             backStack.pop()
                             scope.launch {
@@ -78,6 +86,17 @@ fun SiteproofApp(container: AppContainer) {
                             if (route.jobId == null) backStack.replaceTop(Route.JobDetail(id)) else backStack.pop()
                         },
                     )
+                    is Route.Camera -> CameraRoute(
+                        container = container,
+                        jobId = route.jobId,
+                        onClose = { backStack.pop() },
+                    )
+                    is Route.Photo -> PhotoViewerRoute(
+                        container = container,
+                        jobId = route.jobId,
+                        photoId = route.photoId,
+                        onBack = { backStack.pop() },
+                    )
                 }
             }
             // Only Jobs has its own Scaffold; this host covers snackbars shown elsewhere.
@@ -89,4 +108,5 @@ fun SiteproofApp(container: AppContainer) {
             }
         }
     }
+}
 }

@@ -10,13 +10,16 @@ All notable changes to Siteproof are documented here. Format based on
 - Jobs: create, edit, mark complete, reopen, archive, unarchive and move to
   Recently deleted (with Undo). Jobs list with Active / Completed / Archived
   tabs, a "current job" card and per-job photo and note counts.
-- Job screen with summary header and notes; the timeline is a placeholder
-  until capture (C-1, C-2) lands.
+- Job screen with summary header and notes.
 - Job editor with validation and a discard-changes prompt.
 - Back stack that survives rotation and process death.
 - Site address shortcuts in the job editor: **Use current location** (asks
   for location permission when tapped) and suggestions from addresses used on
   earlier jobs.
+- Photos: a **Photo** button on the job screen opens an in-app camera (asks
+  for camera access the first time). Take several photos in a row with flash
+  off/auto/on. Photos appear on the job's timeline by day and in bursts, open
+  full screen (swipe between them) and can be deleted.
 - Clients: choose a client for a job from the job editor, search clients by
   name, phone or email, add a new client (chosen straight away) or edit one.
   Clients have name, phone, email, address and notes.

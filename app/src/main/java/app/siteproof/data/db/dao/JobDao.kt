@@ -67,6 +67,10 @@ interface JobDao {
     )
     suspend fun updateStatus(id: String, status: JobStatus, completedAt: Long?, updatedAt: Long): Int
 
+    /** Marks a live job as changed now (e.g. a photo was added) so it rises in the list. */
+    @Query("UPDATE job SET updated_at = :updatedAt WHERE id = :id AND deleted_at IS NULL")
+    suspend fun touch(id: String, updatedAt: Long): Int
+
     @Query("SELECT COUNT(*) FROM job WHERE deleted_at IS NULL AND status = :status")
     suspend fun countByStatus(status: JobStatus): Int
 

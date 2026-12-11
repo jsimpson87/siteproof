@@ -8,6 +8,7 @@ import androidx.room.Transaction
 import androidx.room.Update
 import app.siteproof.data.db.entity.EntryEntity
 import app.siteproof.data.db.entity.MediaEntity
+import app.siteproof.data.db.model.PhotoRow
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -30,6 +31,19 @@ interface EntryDao {
 
     @Query("SELECT * FROM entry WHERE job_id = :jobId ORDER BY captured_at ASC, created_at ASC")
     fun observeForJob(jobId: String): Flow<List<EntryEntity>>
+
+    /** A job's photos (one row per image), oldest first: the timeline order. */
+    @Query(
+        "SELECT entry.id AS entry_id, entry.job_id, entry.caption, entry.captured_at, " +
+            "media.relative_path, media.width_px, media.height_px " +
+            "FROM entry INNER JOIN media ON media.entry_id = entry.id " +
+            "WHERE entry.job_id = :jobId AND entry.type = 'PHOTO' AND media.kind = 'IMAGE' " +
+            "ORDER BY entry.captured_at ASC, entry.created_at ASC, media.created_at ASC",
+    )
+    fun observePhotos(jobId: String): Flow<List<PhotoRow>>
+
+    @Query("SELECT * FROM entry WHERE id = :id")
+    suspend fun getById(id: String): EntryEntity?
 
     @Query("SELECT * FROM media WHERE entry_id = :entryId")
     suspend fun mediaForEntry(entryId: String): List<MediaEntity>

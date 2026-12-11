@@ -31,11 +31,19 @@ SDKs**. Adding any of these requires owner approval and a Data safety update.
   - `ACCESS_FINE_LOCATION` / `ACCESS_COARSE_LOCATION` (J-1a): asked when the
     user taps *Use current location*. Approximate-only is accepted and flagged
     as such. Foreground only; never background location.
-  - Planned: `CAMERA` (C-1), `RECORD_AUDIO` (C-3).
+  - `CAMERA` (C-1): asked when the user first taps **Photo** on a job. If
+    refused, the app explains and links to system settings; nothing else
+    stops working. Camera hardware is declared optional.
+  - Planned: `RECORD_AUDIO` (C-3).
   - No `INTERNET`, storage or contacts permissions: photos are taken in-app,
     exports use the system file picker. Google Places (J-1b) will add
     `INTERNET` and send typed address text to Google; that needs a Data safety
     and privacy policy update.
+- **Photos:** taken in-app with CameraX, which writes no GPS location into
+  the file (it would only if the app asked). EXIF still holds the capture time
+  and camera model. Stored paths are validated so a stored or restored path
+  can never point outside `filesDir/media`. Deleting a photo removes its
+  database rows first, then the file.
 - **Report privacy:** location metadata is stripped from images placed in
   client reports by default.
 - **Backups (B-1):** imports are validated before anything is written: archive

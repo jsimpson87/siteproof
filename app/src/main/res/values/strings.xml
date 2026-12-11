@@ -47,7 +47,6 @@
     <string name="job_stat_started">Started</string>
     <string name="job_timeline">TIMELINE</string>
     <string name="job_timeline_empty_title">Nothing captured yet</string>
-    <string name="job_timeline_empty_body">Photo, voice note, note and measurement capture is being built next. This job is saved and ready for it.</string>
     <string name="job_notes_heading">JOB NOTES</string>
     <string name="job_action_complete">Mark complete</string>
     <string name="job_action_reopen">Reopen job</string>
@@ -106,4 +105,36 @@
     <string name="client_error_too_long">Keep this under %1$d characters</string>
     <string name="client_error_phone_invalid">Check the number: digits, spaces, + ( ) - only</string>
     <string name="client_error_email_invalid">Check the email address</string>
+    <!-- Camera (C-1) -->
+    <string name="camera_close">Close camera</string>
+    <string name="camera_take_photo">Take photo</string>
+    <string name="camera_flash_off">Flash off</string>
+    <string name="camera_flash_auto">Flash auto</string>
+    <string name="camera_flash_on">Flash on</string>
+    <string name="camera_done">Done</string>
+    <plurals name="camera_added">
+        <item quantity="one">%d photo added to the job</item>
+        <item quantity="other">%d photos added to the job</item>
+    </plurals>
+    <string name="camera_unavailable">The camera can\'t open. Close any other app using it, then try again.</string>
+    <string name="camera_permission_title">Camera access is off</string>
+    <string name="camera_permission_body">Siteproof needs the camera to take job photos. Photos stay on this phone.</string>
+    <string name="camera_open_settings">Open settings</string>
+    <string name="camera_save_failed">That photo couldn\'t be saved. Check your phone has free space, then try again.</string>
+    <string name="camera_job_gone">This job was deleted, so the photo wasn\'t saved.</string>
+
+    <!-- Photos on the job screen (C-1) -->
+    <string name="job_timeline_today">TODAY</string>
+    <string name="job_timeline_yesterday">YESTERDAY</string>
+    <string name="job_timeline_photos_empty_body">Tap Photo to take the first one. Notes, voice notes and measurements are coming next.</string>
+    <string name="job_timeline_readonly_body">Move the job back to active to add photos.</string>
+    <string name="photo_more">+%d</string>
+
+    <!-- Photo viewer (C-1) -->
+    <string name="photo_position">%1$d of %2$d</string>
+    <string name="photo_taken_at">Taken %1$s</string>
+    <string name="photo_delete">Delete photo</string>
+    <string name="photo_delete_title">Delete this photo?</string>
+    <string name="photo_delete_body">It is removed from this job and won\'t appear in reports. This can\'t be undone.</string>
+    <string name="photo_description">Photo %1$d of %2$d, taken %3$s</string>
 </resources>

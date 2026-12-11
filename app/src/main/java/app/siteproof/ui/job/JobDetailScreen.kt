@@ -1,5 +1,8 @@
 package app.siteproof.ui.job
 
+import android.Manifest
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -34,6 +37,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -45,6 +49,9 @@ import app.siteproof.AppContainer
 import app.siteproof.R
 import app.siteproof.domain.model.Job
 import app.siteproof.domain.model.JobStatus
+import app.siteproof.domain.model.Photo
+import app.siteproof.ui.camera.hasCameraPermission
+import app.siteproof.ui.camera.openAppSettings
 import app.siteproof.ui.components.CircleIconButton
 import app.siteproof.ui.components.EmptyState
 import app.siteproof.ui.components.HeroStat
@@ -66,11 +73,21 @@ fun JobDetailRoute(
     onBack: () -> Unit,
     onEdit: (String) -> Unit,
     onDeleted: (String) -> Unit,
+    onTakePhoto: (String) -> Unit,
+    onOpenPhoto: (jobId: String, photoId: String) -> Unit,
 ) {
-    val viewModel: JobDetailViewModel = viewModel(factory = JobDetailViewModel.factory(jobId, container.jobRepository))
+    val viewModel: JobDetailViewModel = viewModel(
+        factory = JobDetailViewModel.factory(jobId, container.jobRepository, container.photoRepository),
+    )
     val state by viewModel.state.collectAsStateWithLifecycle()
     val event by viewModel.event.collectAsStateWithLifecycle()
     var actionFailed by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    var cameraDenied by rememberSaveable { mutableStateOf(false) }
+    // Camera permission is asked for here, when the user taps Photo (not at install or launch).
+    val cameraPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) onTakePhoto(jobId) else cameraDenied = true
+    }
 
     LaunchedEffect(event) {
         when (val e = event) {
@@ -89,7 +106,27 @@ fun JobDetailRoute(
         onEdit = { onEdit(jobId) },
         onSetStatus = viewModel::setStatus,
         onDelete = viewModel::delete,
+        onTakePhoto = {
+            if (hasCameraPermission(context)) onTakePhoto(jobId) else cameraPermission.launch(Manifest.permission.CAMERA)
+        },
+        onOpenPhoto = { onOpenPhoto(jobId, it) },
     )
+    if (cameraDenied) {
+        AlertDialog(
+            onDismissRequest = { cameraDenied = false },
+            title = { Text(stringResource(R.string.camera_permission_title)) },
+            text = { Text(stringResource(R.string.camera_permission_body)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    cameraDenied = false
+                    openAppSettings(context)
+                }) { Text(stringResource(R.string.camera_open_settings)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { cameraDenied = false }) { Text(stringResource(R.string.action_cancel)) }
+            },
+        )
+    }
     if (actionFailed) {
         AlertDialog(
             onDismissRequest = { actionFailed = false },
@@ -109,12 +146,16 @@ fun JobDetailScreen(
     onSetStatus: (JobStatus) -> Unit,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
+    onTakePhoto: () -> Unit = {},
+    onOpenPhoto: (String) -> Unit = {},
 ) {
     val colors = SiteproofTheme.colors
     val locale = currentLocale()
+    val canCapture = state.job != null && state.job.status != JobStatus.ARCHIVED
     StatusBarIcons(light = true)
+    Box(modifier.fillMaxSize()) {
     Column(
-        modifier
+        Modifier
             .fillMaxSize()
             .background(colors.hero),
     ) {
@@ -135,17 +176,30 @@ fun JobDetailScreen(
                 .background(MaterialTheme.colorScheme.background)
                 .verticalScroll(rememberScrollState())
                 .navigationBarsPadding()
-                .padding(16.dp),
+                .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = if (canCapture) DOCK_CLEARANCE else 16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             when {
                 state.notFound -> EmptyState(stringResource(R.string.job_not_found), "")
                 state.error -> EmptyState(stringResource(R.string.error_generic), "")
-                state.job != null -> JobBody(state.job)
+                state.job != null -> JobBody(state.job, state.photos, canCapture, now, zone, locale, onOpenPhoto)
             }
         }
     }
+    if (canCapture) {
+        CaptureDock(
+            onTakePhoto = onTakePhoto,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .navigationBarsPadding()
+                .padding(bottom = 22.dp),
+        )
+    }
+    }
 }
+
+/** Space kept below the timeline so the floating capture dock never covers it. */
+private val DOCK_CLEARANCE = 120.dp
 
 @Composable
 private fun HeaderActions(
@@ -289,7 +343,15 @@ private fun HeroSummary(job: Job, now: Instant, zone: ZoneId, locale: Locale) {
 }
 
 @Composable
-private fun JobBody(job: Job) {
+private fun JobBody(
+    job: Job,
+    photos: List<Photo>,
+    canCapture: Boolean,
+    now: Instant,
+    zone: ZoneId,
+    locale: Locale,
+    onOpenPhoto: (String) -> Unit,
+) {
     val colors = SiteproofTheme.colors
     if (!job.notes.isNullOrBlank()) {
         Overline(stringResource(R.string.job_notes_heading), colors.meta, Modifier.padding(start = 8.dp, top = 6.dp))
@@ -297,12 +359,17 @@ private fun JobBody(job: Job) {
             Text(job.notes, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(16.dp))
         }
     }
-    Overline(stringResource(R.string.job_timeline), colors.meta, Modifier.padding(start = 8.dp, top = 6.dp))
-    Surface(shape = RoundedCornerShape(22.dp), color = colors.card, modifier = Modifier.fillMaxWidth()) {
-        // Placeholder until capture (roadmap C-1..C-3, T-1) ships: documented in ROADMAP.md.
-        EmptyState(
-            title = stringResource(R.string.job_timeline_empty_title),
-            body = stringResource(R.string.job_timeline_empty_body),
-        )
+    if (photos.isEmpty()) {
+        Overline(stringResource(R.string.job_timeline), colors.meta, Modifier.padding(start = 8.dp, top = 6.dp))
+        Surface(shape = RoundedCornerShape(22.dp), color = colors.card, modifier = Modifier.fillMaxWidth()) {
+            EmptyState(
+                title = stringResource(R.string.job_timeline_empty_title),
+                body = stringResource(
+                    if (canCapture) R.string.job_timeline_photos_empty_body else R.string.job_timeline_readonly_body,
+                ),
+            )
+        }
+    } else {
+        PhotoTimelineSection(photos, now, zone, locale, onOpenPhoto)
     }
 }

@@ -8,10 +8,9 @@ professional PDF report for the client in under a minute. It works with no
 signal, keeps client data on the phone, and is sold as a one-time Pro unlock
 rather than a subscription.
 
-> **Status: foundation build (v0.1.0, unreleased).** The project skeleton,
-> brand theme, database schema and build pipeline exist. No user-facing
-> features are implemented yet: the app opens to an empty Jobs screen.
-> See [ROADMAP.md](ROADMAP.md) for what is planned and what is done.
+> **Status: early development (v0.1.0, unreleased).** Jobs, clients and job
+> photos work (not yet checked on a real phone); reports, backup and Pro are
+> still to come. See [ROADMAP.md](ROADMAP.md) for what is planned and what is done.
 
 | Document | Purpose |
 |---|---|

@@ -51,6 +51,11 @@ CI uploads them as the **reports** artifact on every run.
 | `RoomClientRepositoryTest` (6) | Create/update/not-found/deleted, A–Z ordering without deleted clients |
 | `RoomJobRepositoryTest` client tests (3) | Job with client shows its name; change and remove client; deleted or unknown client refused |
 | `SiteproofAppTest` client tests (3) | New client from the job editor is chosen and shown on the job; search and choose an existing client, then remove it; client name required |
+| `MediaStorageTest` (7) | Path safety (no `..`, absolute or hidden paths), store with SHA-256 and no temp file left, never overwrite, EXIF-rotated size, non-images refused, decode sample size |
+| `RoomPhotoRepositoryTest` (8) | Add photo (file + rows, camera file removed), job count and ordering, oldest-first, deleted job refused, non-image refused, database failure removes the stored file, delete removes rows and file, unknown photo |
+| `PhotoTimelineTest` (4) | Days in local time, bursts within 5 minutes, input order, no burst across midnight |
+| `PhotoCaptureTest` (9) | Photo button and empty timeline; take 2 photos (fake camera) → timeline; camera failure message; camera unavailable; no permission → Open settings; flash cycles; viewer opens and deletes (last delete closes it); "+N" burst card; archived job has no Photo button |
+| `NavigationTest` camera/photo routes | Encoding round-trip and malformed routes |
 | `SiteproofAppTest` (8) | Empty state in light, dark and 320×480 dp; create job → detail → back to list; title required; pick an earlier address; *Use current location* fills the address (fake location service) and explains when location is off |
 
 ## Verification log
@@ -59,6 +64,9 @@ Newest first. Record what was actually executed — not what was intended.
 
 | Date | Build | Check | Result |
 |---|---|---|---|
+| 2026-12-11 | C-1 local (branch `claude/dazzling-mccarthy-zaiflm`) | `assembleDebug`, `testDebugUnitTest` (105 tests), `lintDebug`, `assembleRelease` | ✅ Pass — first time this repo's full suite ran in a dev container (Android SDK installed in the session). 28 new tests; two deliberately wrong expectations were checked to fail. No new lint warnings |
+| 2026-12-11 | C-1 local | `aapt2 dump badging` on the release APK | ✅ `CAMERA` permission; `android.hardware.camera`, `.camera.any`, `.camera.autofocus` not required (first build showed `camera` as required — fixed) |
+| 2026-12-11 | C-1 local | Screens rendered with Robolectric (light and dark, 390×844 dp) | ✅ Job timeline, camera, viewer look as intended. Fixed: 12-hour times ("10:05 AM") wrapped in the time column. Real CameraX preview **not** exercised (fake camera) |
 | 2026-12-11 | J-2 CI run 48896876966 (`39062ee`) | `assembleDebug`, `testDebugUnitTest`, `lintDebug` | ✅ Pass — first run; compile, tests and lint executed (not from cache). Device check still needed |
 | 2026-12-11 | J-2 local | Phone and email patterns checked with plain Java | ✅ Behave as the tests expect. Nothing else could run locally: this session has no network for the Android SDK or Gradle dependencies, so compile and tests rely on CI |
 | 2026-12-05 | J-1a CI run 47559746539 (`653aa01`) | `assembleDebug`, `testDebugUnitTest`, `lintDebug` | ✅ Pass — first run |
@@ -91,3 +99,8 @@ Newest first. Record what was actually executed — not what was intended.
       only (shows the check-the-address note); location switched off; airplane
       mode (lookup fails with a clear message).
 - [ ] Low storage: capture fails gracefully without corrupting data.
+- [ ] Camera (C-1): first tap on Photo asks for camera access; deny → dialog
+      with Open settings; allow → preview fills the 3:4 frame; photos taken
+      in portrait and landscape show upright on the timeline and in the
+      viewer; flash off/auto/on works; another app holding the camera shows
+      "The camera can't open"; photos survive closing and reopening the app.

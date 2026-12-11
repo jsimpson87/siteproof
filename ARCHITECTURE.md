@@ -21,7 +21,7 @@
 | Architecture | Single activity, MVVM / unidirectional data flow | ViewModel + StateFlow |
 | Persistence | Room 2.8 (SQLite) | Schema exported to `app/schemas` |
 | Settings | Jetpack DataStore | Added with S-1 |
-| Camera | CameraX | Added with C-1 |
+| Camera | CameraX 1.7 (core, camera2, lifecycle, compose) | Back camera, preview + still capture; behind `PhotoCamera` so tests use a fake |
 | PDF | `android.graphics.pdf.PdfDocument` (platform) | No third-party PDF library |
 | Billing | Google Play Billing Library | Added with M-1 |
 | DI | Manual (`AppContainer`) | Revisit if it grows unwieldy |
@@ -41,20 +41,23 @@ data/
     model/                Query result rows (e.g. job + counts)
   repository/             JobRepository: entities <-> domain, validation
   location/               AddressLookup: one-off position + Geocoder (platform only)
-domain/model/             Job, JobInput (validation), AddressSuggestions
+  files/                  MediaStorage (safe paths, atomic store + SHA-256), PhotoLoader (downsampled, upright, cached)
+domain/model/             Job, JobInput (validation), AddressSuggestions, Photo + PhotoTimeline (days, bursts)
 ui/
   SiteproofApp.kt         Root composable: navigation + app-level snackbar
   navigation/             Saveable back stack, one ViewModelStore per entry
   components/             Shared composables (buttons, tiles, empty states)
   format/                 Time labels, current locale
   jobs/ job/ editor/      Screen + ViewModel per feature
+  camera/                 PhotoCamera (CameraX impl), camera screen + ViewModel
+  photo/                  Full-screen photo viewer
   theme/                  Colour, typography, theme
 ```
 
 Planned as features arrive:
 
 ```
-data/files/               Media storage, hashing, backup archive I/O
+data/files/               Backup archive I/O (B-1)
 ui/<feature>/             Screen + ViewModel + UI state per feature
 ```
 
@@ -83,6 +86,12 @@ media(entry_id), media(relative_path UNIQUE), report(job_id).
 "Recently deleted" and purged after 30 days. Permanent job deletion cascades to
 entries, media rows and reports; the repository layer must delete the matching
 files in the same operation.
+
+**Photos (C-1):** `filesDir/media/photos/<job id>/<photo id>.jpg`, one
+`entry` (PHOTO) + one `media` (IMAGE) row each, written in one transaction
+after the file is safely on disk (temp file + rename + fsync). `width_px` /
+`height_px` are the displayed size (EXIF rotation applied). The camera writes
+to `cacheDir/capture/` first; that file is always deleted afterwards.
 
 **Files:** media and reports live under app-private storage
 (`filesDir/media`, `filesDir/reports`), referenced by relative path so backups
@@ -144,6 +153,8 @@ restore on any device. `sha256` lets backup/restore detect corrupted files.
 | AndroidX Core, Activity, Lifecycle | Apache-2.0 | Platform integration |
 | Jetpack Compose (BOM 2026.12.00), Material 3 | Apache-2.0 | UI |
 | Room 2.8.5 | Apache-2.0 | Database |
+| CameraX 1.7.0 (camera-core, camera2, lifecycle, compose) | Apache-2.0 | In-app photo capture (C-1) |
+| ExifInterface 1.4.2 | Apache-2.0 | Read photo rotation (C-1) |
 | Kotlin stdlib, kotlinx.coroutines | Apache-2.0 | Language/runtime |
 | Inter, Inter Tight fonts (subset) | SIL OFL 1.1 | Brand typography |
 | *Test only:* JUnit 4 (EPL-1.0), Robolectric (MIT), AndroidX Test (Apache-2.0) | — | Tests; not shipped |
