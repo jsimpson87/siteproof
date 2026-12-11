@@ -5,6 +5,7 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.siteproof.data.db.SiteproofDatabase
+import app.siteproof.domain.model.ClientInput
 import app.siteproof.domain.model.InvalidJobInputException
 import app.siteproof.domain.model.JobInput
 import app.siteproof.domain.model.JobInputError
@@ -162,5 +163,44 @@ class RoomJobRepositoryTest {
         repo.moveToRecentlyDeleted(gone)
 
         assertEquals(listOf("1 Old Road", "2 New Road"), repo.observeRecentAddresses().first())
+    }
+    @Test
+    fun create_withClient_showsClientName() = runTest {
+        val clientId = RoomClientRepository(db, clock) { "client-1" }.create(ClientInput("Sam Patel"))
+        val id = repo.create(JobInput("Boiler swap", clientId = clientId))
+        val job = repo.observeJob(id).first()!!
+        assertEquals(clientId, job.clientId)
+        assertEquals("Sam Patel", job.clientName)
+    }
+
+    @Test
+    fun update_changesAndRemovesClient() = runTest {
+        val clients = RoomClientRepository(db, clock) { "client-${++nextId}" }
+        val sam = clients.create(ClientInput("Sam"))
+        val jo = clients.create(ClientInput("Jo"))
+        val id = repo.create(JobInput("Job", clientId = sam))
+
+        repo.update(id, JobInput("Job", clientId = jo))
+        assertEquals("Jo", repo.observeJob(id).first()!!.clientName)
+
+        repo.update(id, JobInput("Job", clientId = null))
+        val job = repo.observeJob(id).first()!!
+        assertNull(job.clientId)
+        assertNull(job.clientName)
+    }
+
+    @Test
+    fun create_withDeletedOrUnknownClient_isRejected() = runTest {
+        val clientId = RoomClientRepository(db, clock) { "client-1" }.create(ClientInput("Sam"))
+        db.clientDao().softDelete(clientId, clock.millis())
+        for (bad in listOf(clientId, "no-such-client")) {
+            try {
+                repo.create(JobInput("Job", clientId = bad))
+                fail("expected InvalidJobInputException for $bad")
+            } catch (e: InvalidJobInputException) {
+                assertEquals(setOf(JobInputError.CLIENT_NOT_FOUND), e.errors)
+            }
+        }
+        assertEquals(emptyList<Any>(), repo.observeJobs(JobStatus.ACTIVE).first())
     }
 }

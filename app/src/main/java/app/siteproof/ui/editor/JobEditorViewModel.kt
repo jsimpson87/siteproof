@@ -78,7 +78,7 @@ class JobEditorViewModel(
                 _load.value = runCatching { repository.observeJob(jobId).first() }.fold(
                     onSuccess = { job ->
                         if (job == null) EditorLoad.NotFound
-                        else EditorLoad.Ready(JobInput(job.title, job.siteAddress.orEmpty(), job.notes.orEmpty()))
+                        else EditorLoad.Ready(JobInput(job.title, job.siteAddress.orEmpty(), job.notes.orEmpty(), job.clientId))
                     },
                     onFailure = { EditorLoad.Failed },
                 )

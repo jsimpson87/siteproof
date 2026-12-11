@@ -82,4 +82,28 @@
     <string name="editor_discard_body">What you typed will not be saved.</string>
     <string name="editor_discard_confirm">Discard</string>
     <string name="editor_keep_editing">Keep editing</string>
+    <!-- Clients -->
+    <string name="client_field_label">Client</string>
+    <string name="client_field_empty">Add a client (optional)</string>
+    <string name="client_missing">This client was deleted. Choose another.</string>
+    <string name="client_remove">Remove client from job</string>
+    <string name="client_picker_title">Choose client</string>
+    <string name="client_search">Search name, phone or email</string>
+    <string name="client_new">New client</string>
+    <string name="client_picker_empty">No clients yet. Add one and it will be here for your next job.</string>
+    <string name="client_picker_no_match">No clients match “%1$s”</string>
+    <string name="client_pick">Choose this client</string>
+    <string name="client_selected">Chosen</string>
+    <string name="client_edit_named">Edit %1$s</string>
+    <string name="client_new_title">New client</string>
+    <string name="client_edit_title">Edit client</string>
+    <string name="client_field_name">Name</string>
+    <string name="client_field_phone">Phone</string>
+    <string name="client_field_email">Email</string>
+    <string name="client_field_address">Address</string>
+    <string name="client_field_notes">Client notes</string>
+    <string name="client_error_name_required">Give the client a name</string>
+    <string name="client_error_too_long">Keep this under %1$d characters</string>
+    <string name="client_error_phone_invalid">Check the number: digits, spaces, + ( ) - only</string>
+    <string name="client_error_email_invalid">Check the email address</string>
 </resources>

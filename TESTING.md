@@ -46,6 +46,11 @@ CI uploads them as the **reports** artifact on every run.
 | `RoomJobRepositoryTest` (8) | Create/update/status/soft delete/restore against in-memory Room, fixed clock |
 | `AddressSuggestionsTest` (6) | Matching, ranking, de-duplication, caps for address suggestions |
 | `RoomJobRepositoryTest.recentAddresses_…` | Distinct, most-recent-first, skips deleted and blank |
+| `ClientInputTest` (9) | Client name/phone/email/address/notes normalising and validation |
+| `ClientSearchTest` (5) | Picker search: name, email, phone ignoring separators, every word must match |
+| `RoomClientRepositoryTest` (6) | Create/update/not-found/deleted, A–Z ordering without deleted clients |
+| `RoomJobRepositoryTest` client tests (3) | Job with client shows its name; change and remove client; deleted or unknown client refused |
+| `SiteproofAppTest` client tests (3) | New client from the job editor is chosen and shown on the job; search and choose an existing client, then remove it; client name required |
 | `SiteproofAppTest` (8) | Empty state in light, dark and 320×480 dp; create job → detail → back to list; title required; pick an earlier address; *Use current location* fills the address (fake location service) and explains when location is off |
 
 ## Verification log
@@ -54,6 +59,8 @@ Newest first. Record what was actually executed — not what was intended.
 
 | Date | Build | Check | Result |
 |---|---|---|---|
+| 2026-12-11 | J-2 CI run 48896876966 (`39062ee`) | `assembleDebug`, `testDebugUnitTest`, `lintDebug` | ✅ Pass — first run; compile, tests and lint executed (not from cache). Device check still needed |
+| 2026-12-11 | J-2 local | Phone and email patterns checked with plain Java | ✅ Behave as the tests expect. Nothing else could run locally: this session has no network for the Android SDK or Gradle dependencies, so compile and tests rely on CI |
 | 2026-12-05 | J-1a CI run 47559746539 (`653aa01`) | `assembleDebug`, `testDebugUnitTest`, `lintDebug` | ✅ Pass — first run |
 | 2026-12-05 | J-1a local | `assembleDebug`, test compile; 24 pure-JVM tests via JUnit | ✅ Pass. Robolectric tests pending CI. `PlatformAddressLookup` (real GPS + Geocoder) has no automated test: device check needed |
 | 2026-12-05 | J-1 CI run 47554698554 (`1de6558`) | `assembleDebug`, `testDebugUnitTest`, `lintDebug` on GitHub Actions | ✅ Pass — all 41 tests executed (not from cache), lint clean |
