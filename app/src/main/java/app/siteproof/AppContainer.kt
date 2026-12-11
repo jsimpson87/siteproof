@@ -4,7 +4,9 @@ import android.content.Context
 import app.siteproof.data.db.SiteproofDatabase
 import app.siteproof.data.location.AddressLookup
 import app.siteproof.data.location.PlatformAddressLookup
+import app.siteproof.data.repository.ClientRepository
 import app.siteproof.data.repository.JobRepository
+import app.siteproof.data.repository.RoomClientRepository
 import app.siteproof.data.repository.RoomJobRepository
 import java.time.Clock
 
@@ -21,5 +23,6 @@ class AppContainer(
     private val appContext = context.applicationContext
     val database: SiteproofDatabase by lazy { databaseFactory(appContext) }
     val jobRepository: JobRepository by lazy { RoomJobRepository(database, clock) }
+    val clientRepository: ClientRepository by lazy { RoomClientRepository(database, clock) }
     val addressLookup: AddressLookup by lazy { addressLookupOverride ?: PlatformAddressLookup(appContext) }
 }

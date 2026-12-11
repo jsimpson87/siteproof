@@ -33,7 +33,9 @@ flagships only. See ROADMAP.md › Product summary.
 - **J-1 Jobs — Auto-tested:** list with tabs and current-job card, job screen,
   editor, complete/reopen/archive/delete with Undo. All 41 tests and lint
   pass in CI; not yet checked on a real device.
-- **Not started:** everything after J-1 (see ROADMAP.md).
+- **J-2 Clients — Implemented, awaiting CI** on branch `feature/j-2-clients`:
+  client picker, search, create and edit from the job editor.
+- **Not started:** everything after J-2 (see ROADMAP.md).
 
 ## Decisions made (with owner approval)
 
@@ -65,7 +67,7 @@ target 36 / compile 37.2.
 
 1. Owner installs the debug APK (CI artifact) and checks J-1 on a phone.
 2. Review Dependabot PRs #1–#4 (GitHub Actions major-version bumps).
-3. J-2 Clients, then C-1 photo capture, C-2 notes, C-3 voice, T-1 timeline,
+3. Merge J-2 Clients once CI is green, then C-1 photo capture, C-2 notes, C-3 voice, T-1 timeline,
    R-1 PDF report, B-1 backup/restore, D-1 recently deleted, S-1 settings,
    M-1 Pro unlock, A-1/L-1/P-1 release prep.
 4. V-1 feasibility spike (on-device speech recognition coverage) before

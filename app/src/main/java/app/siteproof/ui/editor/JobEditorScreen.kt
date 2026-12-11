@@ -50,6 +50,8 @@ import app.siteproof.R
 import app.siteproof.data.location.LocateResult
 import app.siteproof.domain.model.JobInput
 import app.siteproof.domain.model.JobInputError
+import app.siteproof.ui.client.ClientField
+import app.siteproof.ui.client.ClientsViewModel
 import app.siteproof.ui.components.CircleIconButton
 import app.siteproof.ui.theme.SiteproofTheme
 
@@ -65,6 +67,9 @@ fun JobEditorRoute(
     val save by viewModel.save.collectAsStateWithLifecycle()
     val recentAddresses by viewModel.recentAddresses.collectAsStateWithLifecycle()
     val locate by viewModel.locate.collectAsStateWithLifecycle()
+    val clientsViewModel: ClientsViewModel = viewModel(factory = ClientsViewModel.factory(container.clientRepository))
+    val clients by clientsViewModel.clients.collectAsStateWithLifecycle()
+    val clientSave by clientsViewModel.save.collectAsStateWithLifecycle()
 
     LaunchedEffect(save) {
         (save as? SaveState.Saved)?.let { onSaved(it.jobId) }
@@ -85,6 +90,18 @@ fun JobEditorRoute(
             locate = locate,
             onUseCurrentLocation = viewModel::useCurrentLocation,
             onLocateHandled = viewModel::locateHandled,
+            clientField = { selectedId, onSelect, error ->
+                ClientField(
+                    selectedId = selectedId,
+                    onSelect = onSelect,
+                    clients = clients,
+                    save = clientSave,
+                    onSaveClient = clientsViewModel::save,
+                    onResetSave = clientsViewModel::reset,
+                    error = error,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            },
         )
     }
 }
@@ -101,14 +118,17 @@ fun JobEditorScreen(
     locate: LocateState = LocateState.Idle,
     onUseCurrentLocation: () -> Unit = {},
     onLocateHandled: () -> Unit = {},
+    /** The client chooser (see ClientField); given the chosen id, a setter and an error. */
+    clientField: @Composable (selectedId: String?, onSelect: (String?) -> Unit, error: String?) -> Unit = { _, _, _ -> },
 ) {
     var title by rememberSaveable { mutableStateOf(initial.title) }
     var address by rememberSaveable { mutableStateOf(initial.siteAddress) }
     var notes by rememberSaveable { mutableStateOf(initial.notes) }
+    var clientId by rememberSaveable { mutableStateOf(initial.clientId) }
     var confirmDiscard by rememberSaveable { mutableStateOf(false) }
     /** Message under the address after "Use current location" (string resource id). */
     var addressNote by rememberSaveable { mutableStateOf<Int?>(null) }
-    val current = JobInput(title, address, notes)
+    val current = JobInput(title, address, notes, clientId)
     val dirty = current.normalized() != initial.normalized()
     val errors = (save as? SaveState.Invalid)?.errors.orEmpty()
     val saving = save == SaveState.Saving || save is SaveState.Saved
@@ -196,6 +216,11 @@ fun JobEditorScreen(
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Next),
                 shape = RoundedCornerShape(16.dp),
                 modifier = Modifier.fillMaxWidth().focusRequester(titleFocus),
+            )
+            clientField(
+                clientId,
+                { clientId = it },
+                if (JobInputError.CLIENT_NOT_FOUND in errors) stringResource(R.string.client_missing) else null,
             )
             val addressError = if (JobInputError.ADDRESS_TOO_LONG in errors) {
                 stringResource(R.string.editor_error_address_too_long, JobInput.MAX_ADDRESS)
