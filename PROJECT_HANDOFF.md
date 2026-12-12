@@ -89,7 +89,10 @@ target 36 / compile 37.2.
    measurements and C-3 voice notes); then T-1 timeline,
    R-1 PDF report, B-1 backup/restore, D-1 recently deleted, S-1 settings,
    M-1 Pro unlock, A-1/L-1/P-1 release prep.
-4. V-1 feasibility spike (on-device speech recognition coverage) before
+4. Competitor-gap items (ROADMAP K-1…K-9, Y-1…Y-5) were proposed on
+   2026-12-12; build the K items after the P0 list, one at a time. The Y items
+   need owner decisions (servers, accounts, running costs) first.
+5. V-1 feasibility spike (on-device speech recognition coverage) before
    promising voice-to-text.
 
 ## Environment notes for cloud development sessions

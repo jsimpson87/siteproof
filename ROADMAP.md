@@ -1,6 +1,6 @@
 # Siteproof roadmap
 
-Last reconciled against the codebase: **2026-12-05** (v0.1.0 foundation).
+Last reconciled against the codebase: **2026-12-12** (through C-3; competitor-gap items K-1…K-9 and Y-1…Y-5 added the same day at the owner's request, iPhone excluded).
 
 This file is the single source of truth for scope. Items are rewritten as they
 change — obsolete text is removed, not appended to.
@@ -67,11 +67,25 @@ Priorities: **P0** release blocker for v1.0 · **P1** major improvement ·
 | G-1 | Gemini Nano job summaries (supported devices) | P2 | Not started | — |
 | G-2 | Time tracking per job | P2 | Not started | — |
 | G-3 | Before/after photo pairs | P2 | Not started | — |
-| G-4 | Report templates | P2 | Not started | — |
+| G-4 | Report templates (checklists and forms are K-5) | P2 | Not started | — |
 | G-5 | Raise targetSdk to 37 (before Play's Aug 2027 deadline) | P2 | Not started | — |
-| Z-1 | Team sync (requires a server — needs owner approval) | P3 | Not started | — |
+| Z-1 | _Moved to Y-3_ | — | — | — |
 | Z-2 | Wear OS quick capture | P3 | Not started | — |
-| Z-3 | Invoicing integrations | P3 | Not started | — |
+| K-1 | Photo markup: draw, arrows, text on a photo (original kept) | P1 | Proposed — not started | — |
+| K-2 | Photo tags (room, trade, stage) and filtering | P1 | Proposed — needs schema change approval | — |
+| K-3 | Stamped photos: date, time, address and GPS burned in (optional) | P1 | Proposed — see note on "verified" | — |
+| K-4 | Floor-plan / site-plan pinning: drop pins on an imported plan, link photos | P2 | Proposed — not started | — |
+| K-5 | Checklists and inspection forms with templates (absorbs G-4) | P1 | Proposed — needs schema change approval | — |
+| K-6 | Client sign-off: signature on a report or form | P2 | Proposed — after R-1 / K-5 | — |
+| K-7 | Quotes and invoices (offline, PDF, numbering, tax) | P1 | Proposed — needs schema change approval | — |
+| K-8 | Job scheduling: date/time, calendar view, reminders | P1 | Proposed — needs schema change approval | — |
+| K-9 | Data export: CSV and an accounting-friendly file (offline stand-in for integrations) | P2 | Proposed — not started | — |
+| Y-1 | Cloud backup and sync to a second device | P3 | Blocked — owner decision (server, account, cost) | — |
+| Y-2 | Online share link / client gallery | P3 | Blocked — owner decision (hosting, cost, privacy) | — |
+| Y-3 | Team: shared jobs, assignments, comments, permissions (was Z-1) | P3 | Blocked — owner decision (server, accounts, cost) | — |
+| Y-4 | Accounting (QuickBooks, Xero) and payment integrations (was part of Z-3) | P3 | Blocked — owner decision (external services, fees) | — |
+| Y-5 | Web / desktop viewer | P3 | Blocked — needs Y-1 or Y-3 | — |
+| Z-3 | _Split: offline quotes and invoices are K-7; accounting and payment integrations are Y-4_ | — | — | — |
 | Z-4 | Additional languages | P3 | Not started | — |
 
 ## Release blockers (must be resolved before the first Play upload)
@@ -257,6 +271,69 @@ Priorities: **P0** release blocker for v1.0 · **P1** major improvement ·
   recording in the background (needs a foreground service and notification),
   playback speed, seeking by dragging, captions/titles for voice notes, undo
   after delete (D-1).
+
+### Competitor-gap items K-1 … K-9 and Y-1 … Y-5 (proposed 2026-12-12)
+
+Added after comparing Siteproof with CompanyCam, Timemark, Jobber, Housecall
+Pro, ServiceM8, Tradify, Raken and Fieldwire. iPhone is excluded by the
+owner. Nothing here is built. Per the project rules each item gets its
+requirements, a mockup (for UI) and approval when it starts; one feature at a
+time, existing functionality kept.
+
+**Recommended order:** finish the P0 items first (R-1 report, B-1 backup,
+D-1, S-1, M-1, then release prep), because without a report and backup the
+app cannot be shipped. Then K-3, K-1, K-5, K-7, K-8, K-2. These keep every
+promise of the product (offline, no accounts, no servers). The K items marked
+"schema change" each add tables; schema changes need owner approval and a
+tested migration.
+
+**K items (fit the current design: offline, no server)**
+
+- **K-1 Photo markup.** Draw, arrows, text and shapes on a photo. The
+  original is never altered; the markup is saved separately and both can be
+  put in a report.
+- **K-2 Tags and filters.** Free-text tags plus suggested ones (room, trade,
+  stage); filter the timeline by tag, type and date. Needs a tags table.
+- **K-3 Stamped photos.** Optional date, time, address and GPS stamped on the
+  picture. Honest limit: a phone clock can be changed, so an on-device stamp
+  is _tamper-evident at best_ (we already store a SHA-256 of every photo), not
+  proof. Time that competitors call "verified" comes from a network time
+  source; using one is an external-service decision for the owner. The app
+  would record whether a network time check was possible.
+- **K-4 Floor-plan pinning.** Import a plan (image, later PDF), place pins,
+  link each pin to photos and notes.
+- **K-5 Checklists and forms.** Reusable templates (inspection, commissioning,
+  handover), per-item pass/fail, notes and photos, shown in the report.
+  Absorbs G-4.
+- **K-6 Client sign-off.** Finger signature with name and time on a report or
+  form.
+- **K-7 Quotes and invoices.** Line items (reusing V-3 materials), tax,
+  numbering, PDF to share. Payment is by whatever the tradesperson already
+  uses; collecting card payments in the app is Y-4. This is where competitors
+  earn most of their money, so it is the item most likely to change whether
+  people choose the app.
+- **K-8 Scheduling.** Job date and time, a calendar view, reminders.
+  Notifications need a new permission (Android 13+).
+- **K-9 Export.** CSV of jobs, materials and invoices, and a file accountants
+  can import. This is the no-server substitute for Y-4.
+
+**Y items (change the product promise: "no accounts, servers, tracking")**
+
+Each needs an explicit owner decision on cost, privacy policy changes and who
+runs it. Options that avoid our own server exist for some (for example
+backup to the user's own Google Drive, like J-1b needing a Google Cloud
+project); they are listed so they can be chosen, not assumed.
+
+- **Y-1 Cloud backup and sync.** Free local backup (B-1) stays. Options: the
+  user's own Google Drive, or our own service.
+- **Y-2 Online share link.** Needs hosting. Without it, R-1 shares a PDF or
+  zip through the Android share sheet.
+- **Y-3 Team.** Accounts, a server, permissions, ongoing running costs and
+  stronger data-protection duties. This turns Siteproof into a CompanyCam-
+  style product and competes with them head-on.
+- **Y-4 Integrations.** QuickBooks, Xero, card payments: external services,
+  fees and compliance.
+- **Y-5 Web viewer.** Only possible with Y-1 or Y-3.
 
 ### J-1 … P-1
 
