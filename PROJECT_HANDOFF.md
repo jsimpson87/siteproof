@@ -49,8 +49,8 @@ flagships only. See ROADMAP.md › Product summary.
 - **C-3 Voice notes — Auto-tested locally** (2026-12-12) on the same branch,
   on top of C-2: Voice in the capture dock, recording screen (MediaRecorder,
   AAC), voice cards with play/pause (MediaPlayer), delete. 148/148 tests,
-  lint and release build pass locally; CI pending; not yet checked on a real
-  phone. The card shows a progress bar instead of the mockup's waveform (see
+  lint and release build pass locally and in CI (run 48921664282); not yet
+  checked on a real phone. The card shows a progress bar instead of the mockup's waveform (see
   ROADMAP C-3).
 - **Not started:** T-1 polish, R-1 onwards (see ROADMAP.md).
 

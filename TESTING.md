@@ -73,6 +73,7 @@ Newest first. Record what was actually executed — not what was intended.
 
 | Date | Build | Check | Result |
 |---|---|---|---|
+| 2026-12-12 | C-3 CI run 48921664282 on `0f6b4a3` | Android CI: build, unit + Robolectric tests, lint, release build | ✅ Pass — 60 actionable tasks, 60 executed (none from cache); debug APK uploaded as `siteproof-debug-apk` |
 | 2026-12-12 | C-3 local (branch `claude/dazzling-mccarthy-zaiflm`) | `assembleDebug`, `testDebugUnitTest` (148 tests), `lintDebug`, `assembleRelease` | ✅ Pass — 20 new tests. Two deliberate breakages (no save when leaving the app; no 10-minute limit) each failed exactly their test. Lint found two new plural candidates — fixed; no new warnings |
 | 2026-12-12 | C-3 local | `aapt2 dump badging` on the release APK | ✅ `RECORD_AUDIO` requested; `android.hardware.microphone` not required (camera and location still not required) |
 | 2026-12-12 | C-3 local | Screens rendered with Robolectric (light and dark, 390×844 dp) | ✅ Voice card (idle and playing), four-button dock, recording screen. Fixed: play button invisible in dark theme (same colour as the card). Real MediaRecorder/MediaPlayer **not** exercised (fakes) |

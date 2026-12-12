@@ -48,7 +48,7 @@ Priorities: **P0** release blocker for v1.0 · **P1** major improvement ·
 | J-2 | Clients (create, pick, edit) | P0 | Auto-tested — CI green 2026-12-11 (run 48896876966); not yet checked on a device | 26 |
 | C-1 | Photo capture (CameraX), photos on the job timeline, viewer, delete | P0 | Auto-tested — CI green 2026-12-11 (run 48901132198); not yet checked on a device | 28 |
 | C-2 | Notes and measurements | P0 | Auto-tested — CI green 2026-12-12 (run 48905414127); not yet checked on a device | 23 |
-| C-3 | Voice notes (record/playback) | P0 | Auto-tested locally 2026-12-12; CI pending; not yet checked on a device | 20 |
+| C-3 | Voice notes (record/playback) | P0 | Auto-tested 2026-12-12 (CI run 48921664282); not yet checked on a device | 20 |
 | T-1 | Job timeline (notes, voice, measurements alongside photos) | P0 | Partly done: photos (C-1), notes and measurements (C-2) and voice notes (C-3) in time order by day | — |
 | R-1 | PDF client report + share | P0 | Not started | — |
 | B-1 | Backup export / restore with validation | P0 | Not started | — |
@@ -243,7 +243,7 @@ Priorities: **P0** release blocker for v1.0 · **P1** major improvement ·
         "Pause voice note", "Stop and save", "Cancel recording".
   - [x] Unit, repository and UI tests pass locally (148 tests, fake recorder
         and player); lint adds no warnings.
-  - [ ] CI green.
+  - [x] CI green (run 48921664282, 60/60 tasks executed).
   - [ ] Checked on a real phone: real recording and playback quality, the
         level meter moving, permission prompt and denial, a phone call during
         recording and during playback, Bluetooth headset, 10-minute limit,
