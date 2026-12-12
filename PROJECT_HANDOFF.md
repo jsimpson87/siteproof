@@ -41,10 +41,10 @@ flagships only. See ROADMAP.md › Product summary.
   CameraX camera screen, photos on the timeline, full-screen viewer, delete.
   105/105 tests, lint and release build pass locally and in CI; not yet
   checked on a real phone.
-- **C-2 Notes and measurements — Auto-tested locally** (2026-12-12) on the
+- **C-2 Notes and measurements — Auto-tested** (CI green 2026-12-12) on the
   same branch, on top of C-1: Note and Measure in the capture dock, note and
   measurement cards on the timeline, editor with edit and delete. 128/128
-  tests, lint and release build pass locally; CI pending; not yet checked on
+  tests, lint and release build pass locally and in CI; not yet checked on
   a real phone.
 - **Not started:** C-3 onwards (see ROADMAP.md).
 

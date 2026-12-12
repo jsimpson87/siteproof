@@ -68,6 +68,7 @@ Newest first. Record what was actually executed — not what was intended.
 
 | Date | Build | Check | Result |
 |---|---|---|---|
+| 2026-12-12 | C-2 CI run 48905414127 (`ea90a54`, workflow_dispatch) | `assembleDebug`, `testDebugUnitTest`, `lintDebug` | ✅ Pass — all 60 tasks executed (none from cache). Device check still needed |
 | 2026-12-12 | C-2 local (branch `claude/dazzling-mccarthy-zaiflm`) | `assembleDebug`, `testDebugUnitTest` (128 tests), `lintDebug`, `assembleRelease` | ✅ Pass — 23 new tests. Two deliberate breakages (edit not saving the text; Note button doing nothing) made 4 tests fail, as they should. No new lint warnings (one found and fixed: length message made a plural) |
 | 2026-12-12 | C-2 local | Screens rendered with Robolectric (light and dark, 390×844 dp) | ✅ Timeline with photo burst, note and measurement cards and the three-button dock match the mockup; new-measurement errors and edit-note screens look right |
 | 2026-12-11 | C-1 CI run 48901132198 (`1ac2d8a`, workflow_dispatch) | `assembleDebug`, `testDebugUnitTest`, `lintDebug` | ✅ Pass — first run; all 60 tasks executed (none from cache). Device check still needed |

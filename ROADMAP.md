@@ -47,7 +47,7 @@ Priorities: **P0** release blocker for v1.0 · **P1** major improvement ·
 | J-1b | Address type-ahead from Google Places (approved 2026-12-05) | P1 | Blocked — needs owner's Google Cloud project, billing + restricted API key | — |
 | J-2 | Clients (create, pick, edit) | P0 | Auto-tested — CI green 2026-12-11 (run 48896876966); not yet checked on a device | 26 |
 | C-1 | Photo capture (CameraX), photos on the job timeline, viewer, delete | P0 | Auto-tested — CI green 2026-12-11 (run 48901132198); not yet checked on a device | 28 |
-| C-2 | Notes and measurements | P0 | Auto-tested locally 2026-12-12; CI pending; not yet checked on a device | 23 |
+| C-2 | Notes and measurements | P0 | Auto-tested — CI green 2026-12-12 (run 48905414127); not yet checked on a device | 23 |
 | C-3 | Voice notes (record/playback) | P0 | Not started | — |
 | T-1 | Job timeline (notes, voice, measurements alongside photos) | P0 | Partly done: photos (C-1), notes and measurements (C-2) by day; voice waits for C-3 | — |
 | R-1 | PDF client report + share | P0 | Not started | — |
@@ -204,7 +204,7 @@ Priorities: **P0** release blocker for v1.0 · **P1** major improvement ·
         a measurement card reads "Measurement, <label>: <value>".
   - [x] Unit, repository and UI tests pass locally (128 tests); lint adds no
         warnings.
-  - [ ] CI green.
+  - [x] CI green (run 48905414127, 2026-12-12).
   - [ ] Checked on a real phone: keyboard (Next/Done), long notes, TalkBack,
         largest font size, dark theme.
 - **Not in C-2 (proposed for later):** structured numbers and unit
