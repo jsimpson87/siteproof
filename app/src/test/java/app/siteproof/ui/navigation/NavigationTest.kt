@@ -16,6 +16,7 @@ class NavigationTest {
             Route.JobEditor(null),
             Route.JobEditor("abc"),
             Route.Camera("job-1"),
+            Route.Record("job-1"),
             Route.Photo("job-1", "photo-9"),
             Route.Entry("job-1", EntryKind.NOTE, null),
             Route.Entry("job-1", EntryKind.MEASUREMENT, "entry-4"),
@@ -28,6 +29,7 @@ class NavigationTest {
         assertEquals(Route.Jobs, decodeRoute("job/"))
         assertEquals(Route.Jobs, decodeRoute("settings"))
         assertEquals(Route.Jobs, decodeRoute("camera/"))
+        assertEquals(Route.Jobs, decodeRoute("record/"))
         assertEquals(Route.Jobs, decodeRoute("photo/job-1"))
         assertEquals(Route.Jobs, decodeRoute("photo/job-1/"))
         assertEquals(Route.Jobs, decodeRoute("photo/a/b/c"))
@@ -53,5 +55,11 @@ class NavigationTest {
         assertEquals(listOf(Route.Jobs, Route.JobDetail("new")), stack.entries.toList())
         assertTrue(stack.pop())
         assertEquals(Route.Jobs, stack.top)
+    }
+
+    @Test
+    fun restoredBackStack_dropsTheRecorder_soNothingStartsRecordingByItself() {
+        val restored = BackStack.Saver.restore(listOf("jobs", "job/a", "record/a"))!!
+        assertEquals(listOf(Route.Jobs, Route.JobDetail("a")), restored.entries.toList())
     }
 }

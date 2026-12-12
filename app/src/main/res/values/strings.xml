@@ -126,8 +126,8 @@
     <!-- Photos on the job screen (C-1) -->
     <string name="job_timeline_today">TODAY</string>
     <string name="job_timeline_yesterday">YESTERDAY</string>
-    <string name="job_timeline_capture_empty_body">Use Note, Photo or Measure below to record the first thing on site. Voice notes are coming next.</string>
-    <string name="job_timeline_readonly_body">Move the job back to active to add photos, notes and measurements.</string>
+    <string name="job_timeline_capture_empty_body">Use Voice, Note, Photo or Measure below to record the first thing on site.</string>
+    <string name="job_timeline_readonly_body">Move the job back to active to add photos, notes, voice notes and measurements.</string>
     <string name="photo_more">+%d</string>
 
     <!-- Photo viewer (C-1) -->
@@ -171,4 +171,49 @@
     <string name="entry_gone">This was deleted, or its job was, so the change wasn\'t saved.</string>
     <string name="entry_not_found">This note or measurement no longer exists.</string>
     <string name="entry_measurement_description">Measurement, %1$s: %2$s</string>
+
+    <!-- Voice notes (C-3) -->
+    <string name="dock_voice">Voice</string>
+    <string name="voice_record">Record voice note</string>
+    <string name="voice_recording">RECORDING</string>
+    <string name="voice_starting">Starting the microphone…</string>
+    <string name="voice_saving">Saving…</string>
+    <plurals name="voice_limit_hint">
+        <item quantity="one">Up to %d minute. Leaving the app saves the recording.</item>
+        <item quantity="other">Up to %d minutes. Leaving the app saves the recording.</item>
+    </plurals>
+    <string name="voice_stop_save">Stop and save</string>
+    <string name="voice_cancel">Cancel recording</string>
+    <string name="voice_discard_title">Discard this recording?</string>
+    <string name="voice_discard_body">It won\'t be added to the job.</string>
+    <string name="voice_discard_confirm">Discard</string>
+    <string name="voice_keep_recording">Keep recording</string>
+    <string name="voice_unavailable">The microphone can\'t be used. Close any app that\'s recording or on a call, then try again.</string>
+    <string name="voice_permission_title">Microphone access is off</string>
+    <string name="voice_permission_body">Siteproof needs the microphone to record voice notes. Recordings stay on this phone.</string>
+    <string name="voice_save_failed">That recording couldn\'t be saved. It may have been too short, or the phone may be full.</string>
+    <string name="voice_job_gone">This job was deleted, so the recording wasn\'t saved.</string>
+    <plurals name="voice_limit_reached">
+        <item quantity="one">Recording stopped at %d minute and was saved.</item>
+        <item quantity="other">Recording stopped at %d minutes and was saved.</item>
+    </plurals>
+    <string name="voice_level_description">Sound level</string>
+    <string name="voice_play">Play voice note, %1$s</string>
+    <string name="voice_pause">Pause voice note</string>
+    <string name="voice_failed">This recording can\'t be played.</string>
+    <string name="voice_options">Voice note options</string>
+    <string name="voice_note_title">Voice note</string>
+    <string name="voice_note_details">%1$s long · recorded %2$s</string>
+    <string name="voice_delete">Delete voice note</string>
+    <string name="voice_delete_title">Delete this voice note?</string>
+    <string name="voice_delete_body">The recording is removed from this job and from this phone. This can\'t be undone.</string>
+    <string name="voice_close">Close</string>
+    <plurals name="duration_minutes">
+        <item quantity="one">%d minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
+    <plurals name="duration_seconds">
+        <item quantity="one">%d second</item>
+        <item quantity="other">%d seconds</item>
+    </plurals>
 </resources>

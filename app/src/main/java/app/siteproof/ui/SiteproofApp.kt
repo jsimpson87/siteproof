@@ -30,11 +30,14 @@ import app.siteproof.ui.navigation.Route
 import app.siteproof.ui.navigation.SiteproofNavHost
 import app.siteproof.ui.navigation.rememberBackStack
 import app.siteproof.ui.photo.PhotoViewerRoute
+import app.siteproof.ui.voice.LocalVoicePlayer
+import app.siteproof.ui.voice.RecordRoute
 import kotlinx.coroutines.launch
 
 /**
  * Root composable: hosts navigation between Jobs, Job detail, the job editor,
- * the camera, the photo viewer and the note/measurement editor.
+ * the camera, the photo viewer, the note/measurement editor and the voice
+ * recorder.
  * One app-level snackbar host so "moved to Recently deleted · Undo" survives
  * leaving the deleted job's screen.
  */
@@ -46,7 +49,10 @@ fun SiteproofApp(container: AppContainer) {
     val deletedMessage = stringResource(R.string.jobs_deleted_snackbar)
     val undoLabel = stringResource(R.string.action_undo)
 
-    CompositionLocalProvider(LocalPhotoLoader provides container.photoLoader) {
+    CompositionLocalProvider(
+        LocalPhotoLoader provides container.photoLoader,
+        LocalVoicePlayer provides container.voicePlayer,
+    ) {
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Box(Modifier.fillMaxSize()) {
             SiteproofNavHost(backStack) { route ->
@@ -66,6 +72,7 @@ fun SiteproofApp(container: AppContainer) {
                         onOpenPhoto = { jobId, photoId -> backStack.push(Route.Photo(jobId, photoId)) },
                         onAddEntry = { jobId, kind -> backStack.push(Route.Entry(jobId, kind, null)) },
                         onOpenEntry = { jobId, entry -> backStack.push(Route.Entry(jobId, entry.kind, entry.id)) },
+                        onRecord = { backStack.push(Route.Record(it)) },
                         onDeleted = { id ->
                             backStack.pop()
                             scope.launch {
@@ -90,6 +97,11 @@ fun SiteproofApp(container: AppContainer) {
                         },
                     )
                     is Route.Camera -> CameraRoute(
+                        container = container,
+                        jobId = route.jobId,
+                        onClose = { backStack.pop() },
+                    )
+                    is Route.Record -> RecordRoute(
                         container = container,
                         jobId = route.jobId,
                         onClose = { backStack.pop() },

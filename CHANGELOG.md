@@ -24,6 +24,11 @@ All notable changes to Siteproof are documented here. Format based on
   the job screen. Notes and measurements (what was measured and the value
   with its unit) appear on the job's timeline in time order with the photos,
   and can be edited or deleted.
+- Voice notes: a **Voice** button on the job screen records a voice note
+  (asks for microphone access the first time) with a running time and sound
+  level meter. Voice notes appear on the job's timeline with play/pause and
+  can be deleted. Recordings stop at 10 minutes or when you leave the app,
+  and are saved.
 - Clients: choose a client for a job from the job editor, search clients by
   name, phone or email, add a new client (chosen straight away) or edit one.
   Clients have name, phone, email, address and notes.

@@ -30,6 +30,8 @@ sealed interface Route {
     /** [jobId] null means "create a new job". */
     data class JobEditor(val jobId: String?) : Route
     data class Camera(val jobId: String) : Route
+    /** Voice note recorder. */
+    data class Record(val jobId: String) : Route
     /** Full-screen photo viewer, opened at [photoId]. */
     data class Photo(val jobId: String, val photoId: String) : Route
     /** Note or measurement editor; [entryId] null means "add a new one". */
@@ -41,6 +43,7 @@ internal fun Route.encode(): String = when (this) {
     is Route.JobDetail -> "job/$jobId"
     is Route.JobEditor -> "edit/${jobId.orEmpty()}"
     is Route.Camera -> "camera/$jobId"
+    is Route.Record -> "record/$jobId"
     is Route.Photo -> "photo/$jobId/$photoId"
     is Route.Entry -> "entry/${kind.name}/$jobId/${entryId.orEmpty()}"
 }
@@ -49,6 +52,7 @@ internal fun decodeRoute(value: String): Route = when {
     value.startsWith("job/") && value.length > 4 -> Route.JobDetail(value.removePrefix("job/"))
     value.startsWith("edit/") -> Route.JobEditor(value.removePrefix("edit/").ifEmpty { null })
     value.startsWith("camera/") && value.length > 7 -> Route.Camera(value.removePrefix("camera/"))
+    value.startsWith("record/") && value.length > 7 -> Route.Record(value.removePrefix("record/"))
     value.startsWith("photo/") -> value.removePrefix("photo/").split('/').let { parts ->
         if (parts.size == 2 && parts.all { it.isNotEmpty() }) Route.Photo(parts[0], parts[1]) else Route.Jobs
     }
@@ -85,7 +89,8 @@ class BackStack internal constructor(val entries: SnapshotStateList<Route>) {
 
         internal val Saver = listSaver<BackStack, String>(
             save = { stack -> stack.entries.map { it.encode() } },
-            restore = { saved -> of(*saved.map(::decodeRoute).toTypedArray()) },
+            // The recorder is never restored: it would start recording without the user asking.
+            restore = { saved -> of(*saved.map(::decodeRoute).filterNot { it is Route.Record }.toTypedArray()) },
         )
     }
 }

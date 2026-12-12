@@ -7,6 +7,8 @@ import app.siteproof.domain.model.Note
 import app.siteproof.domain.model.Photo
 import app.siteproof.domain.model.PhotoBurst
 import app.siteproof.domain.model.TimelineItem
+import app.siteproof.domain.model.VoiceItem
+import app.siteproof.domain.model.VoiceNote
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.time.Instant
@@ -26,6 +28,7 @@ class JobTimelineTest {
         when (item) {
             is PhotoBurst -> item.photos.map { it.id }
             is EntryItem -> listOf(item.entry.id)
+            is VoiceItem -> listOf(item.voiceNote.id)
         }
     }
 
@@ -103,5 +106,20 @@ class JobTimelineTest {
         )
         assertEquals(listOf(LocalDate.of(2026, 12, 5), LocalDate.of(2026, 12, 6)), days.map { it.date })
         assertEquals(listOf(listOf(listOf("yesterday")), listOf(listOf("p"), listOf("same"))), days.map { shape(it.items) })
+    }
+
+    @Test
+    fun voiceNotes_takeTheirPlaceInTime_andSplitABurst() {
+        fun voice(id: String, at: String) = VoiceNote(id, "job", "voice/job/$id.m4a", 42_000, Instant.parse(at))
+        val days = JobTimeline.build(
+            photos = listOf(photo("p1", "2026-12-05T08:22:00Z"), photo("p2", "2026-12-05T08:24:00Z")),
+            entries = listOf(note("n", "2026-12-05T09:00:00Z")),
+            voiceNotes = listOf(voice("v1", "2026-12-05T08:23:00Z"), voice("v2", "2026-12-05T09:00:00Z")),
+            zone = ZoneOffset.UTC,
+        )
+        assertEquals(
+            listOf(listOf("p1"), listOf("v1"), listOf("p2"), listOf("n"), listOf("v2")),
+            shape(days.single().items),
+        )
     }
 }

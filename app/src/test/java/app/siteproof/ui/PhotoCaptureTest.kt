@@ -110,7 +110,7 @@ class PhotoCaptureTest {
     fun newJob_showsPhotoButtonAndInvitesFirstPhoto() {
         jobWithPhotos("Boiler swap", photos = 0)
         launchAndOpenJob("Boiler swap")
-        waitForText("Use Note, Photo or Measure below", substring = true)
+        waitForText("Use Voice, Note, Photo or Measure below", substring = true)
         compose.onNodeWithContentDescription("Take photo").assertIsDisplayed()
     }
 
@@ -221,7 +221,7 @@ class PhotoCaptureTest {
         // Deleting the last photo closes the viewer.
         compose.onNodeWithContentDescription("Delete photo").performClick()
         compose.onNode(hasText("Delete photo") and hasAnyAncestor(isDialog())).performClick()
-        waitForText("Use Note, Photo or Measure below", substring = true)
+        waitForText("Use Voice, Note, Photo or Measure below", substring = true)
     }
 
     @Test

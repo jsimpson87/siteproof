@@ -46,7 +46,13 @@ flagships only. See ROADMAP.md › Product summary.
   measurement cards on the timeline, editor with edit and delete. 128/128
   tests, lint and release build pass locally and in CI; not yet checked on
   a real phone.
-- **Not started:** C-3 onwards (see ROADMAP.md).
+- **C-3 Voice notes — Auto-tested locally** (2026-12-12) on the same branch,
+  on top of C-2: Voice in the capture dock, recording screen (MediaRecorder,
+  AAC), voice cards with play/pause (MediaPlayer), delete. 148/148 tests,
+  lint and release build pass locally; CI pending; not yet checked on a real
+  phone. The card shows a progress bar instead of the mockup's waveform (see
+  ROADMAP C-3).
+- **Not started:** T-1 polish, R-1 onwards (see ROADMAP.md).
 
 ## Decisions made (with owner approval)
 
@@ -80,7 +86,7 @@ target 36 / compile 37.2.
 2. Review Dependabot PRs #1–#4 (GitHub Actions major-version bumps).
 3. Merge J-2 Clients (PR #5), then C-1 photo capture (branch
    `claude/dazzling-mccarthy-zaiflm`, which now also holds C-2 notes and
-   measurements); then C-3 voice, T-1 timeline,
+   measurements and C-3 voice notes); then T-1 timeline,
    R-1 PDF report, B-1 backup/restore, D-1 recently deleted, S-1 settings,
    M-1 Pro unlock, A-1/L-1/P-1 release prep.
 4. V-1 feasibility spike (on-device speech recognition coverage) before

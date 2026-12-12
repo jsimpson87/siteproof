@@ -9,6 +9,7 @@ import androidx.room.Update
 import app.siteproof.data.db.entity.EntryEntity
 import app.siteproof.data.db.entity.MediaEntity
 import app.siteproof.data.db.model.PhotoRow
+import app.siteproof.data.db.model.VoiceRow
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -41,6 +42,16 @@ interface EntryDao {
             "ORDER BY entry.captured_at ASC, entry.created_at ASC, media.created_at ASC",
     )
     fun observePhotos(jobId: String): Flow<List<PhotoRow>>
+
+    /** A job's voice notes (one row per recording), oldest first. */
+    @Query(
+        "SELECT entry.id AS entry_id, entry.job_id, entry.body, entry.captured_at, " +
+            "media.relative_path, media.duration_ms " +
+            "FROM entry INNER JOIN media ON media.entry_id = entry.id " +
+            "WHERE entry.job_id = :jobId AND entry.type = 'VOICE' AND media.kind = 'AUDIO' " +
+            "ORDER BY entry.captured_at ASC, entry.created_at ASC, media.created_at ASC",
+    )
+    fun observeVoiceNotes(jobId: String): Flow<List<VoiceRow>>
 
     /** A job's notes and measurements, oldest first. */
     @Query(

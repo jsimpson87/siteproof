@@ -1,6 +1,21 @@
 package app.siteproof.ui.job
 
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.Canvas
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Size
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.siteproof.domain.model.VoiceNote
+import app.siteproof.ui.format.DurationLabels
+import app.siteproof.ui.voice.LocalVoicePlayer
+import app.siteproof.ui.voice.PlaybackState
+import app.siteproof.ui.voice.spokenDuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -36,6 +51,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -51,6 +67,7 @@ import app.siteproof.domain.model.Measurement
 import app.siteproof.domain.model.Note
 import app.siteproof.domain.model.Photo
 import app.siteproof.domain.model.PhotoBurst
+import app.siteproof.domain.model.VoiceItem
 import app.siteproof.ui.components.Overline
 import app.siteproof.ui.components.PhotoImage
 import app.siteproof.ui.format.TimeLabels
@@ -60,25 +77,40 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.util.Locale
 
+/** Everything on a job's timeline. */
+internal data class TimelineContent(
+    val photos: List<Photo>,
+    val entries: List<JobEntry>,
+    val voiceNotes: List<VoiceNote>,
+) {
+    val isEmpty: Boolean get() = photos.isEmpty() && entries.isEmpty() && voiceNotes.isEmpty()
+}
+
+/** What the timeline's cards can do. */
+internal data class TimelineActions(
+    val onOpenPhoto: (String) -> Unit,
+    val onOpenEntry: (JobEntry) -> Unit,
+    val onDeleteVoiceNote: (VoiceNote) -> Unit,
+)
+
 /**
  * The job's timeline as in the approved mockup: days ("TODAY"), then photo
- * bursts, notes and measurements in the order they were captured, each with
- * its time on the left.
+ * bursts, voice notes, notes and measurements in the order they were
+ * captured, each with its time on the left.
  */
 @Composable
 internal fun TimelineSection(
-    photos: List<Photo>,
-    entries: List<JobEntry>,
+    content: TimelineContent,
     now: Instant,
     zone: ZoneId,
     locale: Locale,
-    onOpenPhoto: (String) -> Unit,
-    onOpenEntry: (JobEntry) -> Unit,
+    actions: TimelineActions,
 ) {
     val colors = SiteproofTheme.colors
+    val photos = content.photos
     val position = photos.withIndex().associate { (i, p) -> p.id to i + 1 }
     val today = now.atZone(zone).toLocalDate()
-    val days = JobTimeline.build(photos, entries, zone)
+    val days = JobTimeline.build(photos, content.entries, zone, voiceNotes = content.voiceNotes)
     // One column width for every time label, wide enough for the longest ("10:05 AM"), so cards line up.
     val timeStyle = MaterialTheme.typography.labelLarge
     val measurer = rememberTextMeasurer()
@@ -88,6 +120,10 @@ internal fun TimelineSection(
         val widest = labels.maxOfOrNull { measurer.measure(it, timeStyle, softWrap = false).size.width } ?: 0
         maxOf(56.dp, widest.toDp() + 4.dp + 8.dp)
     }
+    val player = LocalVoicePlayer.current
+    val playback = player?.state?.collectAsStateWithLifecycle()?.value ?: PlaybackState()
+    var optionsFor by rememberSaveable { mutableStateOf<String?>(null) }
+    var confirmDeleteFor by rememberSaveable { mutableStateOf<String?>(null) }
     days.forEach { day ->
         Overline(dayLabel(day.date, today, locale), colors.meta, Modifier.padding(start = 8.dp, top = 6.dp))
         day.items.forEach { item ->
@@ -111,17 +147,146 @@ internal fun TimelineSection(
                                     TimeLabels.time(photo.capturedAt, zone, locale),
                                 )
                             },
-                            onOpenPhoto = onOpenPhoto,
+                            onOpenPhoto = actions.onOpenPhoto,
                             modifier = Modifier.padding(10.dp),
                         )
                     }
                     is EntryItem -> when (val entry = item.entry) {
-                        is Note -> NoteCard(entry, { onOpenEntry(entry) }, Modifier.weight(1f))
-                        is Measurement -> MeasurementCard(entry, { onOpenEntry(entry) }, Modifier.weight(1f))
+                        is Note -> NoteCard(entry, { actions.onOpenEntry(entry) }, Modifier.weight(1f))
+                        is Measurement -> MeasurementCard(entry, { actions.onOpenEntry(entry) }, Modifier.weight(1f))
                     }
+                    is VoiceItem -> VoiceCard(
+                        voiceNote = item.voiceNote,
+                        playback = playback,
+                        onToggle = { player?.toggle(item.voiceNote.relativePath) },
+                        onOptions = { optionsFor = item.voiceNote.id },
+                        modifier = Modifier.weight(1f),
+                    )
                 }
             }
         }
+    }
+    val options = content.voiceNotes.firstOrNull { it.id == optionsFor }
+    if (options != null) {
+        AlertDialog(
+            onDismissRequest = { optionsFor = null },
+            title = { Text(stringResource(R.string.voice_note_title)) },
+            text = {
+                Text(
+                    stringResource(
+                        R.string.voice_note_details,
+                        DurationLabels.clock(options.durationMs),
+                        TimeLabels.dayAndTime(options.capturedAt, now, zone, locale),
+                    ),
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    optionsFor = null
+                    confirmDeleteFor = options.id
+                }) { Text(stringResource(R.string.voice_delete), color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = {
+                TextButton(onClick = { optionsFor = null }) { Text(stringResource(R.string.voice_close)) }
+            },
+        )
+    }
+    val toDelete = content.voiceNotes.firstOrNull { it.id == confirmDeleteFor }
+    if (toDelete != null) {
+        AlertDialog(
+            onDismissRequest = { confirmDeleteFor = null },
+            title = { Text(stringResource(R.string.voice_delete_title)) },
+            text = { Text(stringResource(R.string.voice_delete_body)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmDeleteFor = null
+                    actions.onDeleteVoiceNote(toDelete)
+                }) { Text(stringResource(R.string.voice_delete), color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmDeleteFor = null }) { Text(stringResource(R.string.action_cancel)) }
+            },
+        )
+    }
+}
+
+/**
+ * A voice note as in the mockup: play/pause, how far through it is, and its
+ * length (or the position while playing). Tapping the card opens its options.
+ */
+@Composable
+private fun VoiceCard(
+    voiceNote: VoiceNote,
+    playback: PlaybackState,
+    onToggle: () -> Unit,
+    onOptions: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = SiteproofTheme.colors
+    val loaded = playback.path == voiceNote.relativePath
+    val playing = loaded && playback.playing
+    val failed = playback.failedPath == voiceNote.relativePath
+    val duration = voiceNote.durationMs.coerceAtLeast(1L)
+    val position = if (loaded) playback.positionMs.coerceIn(0L, duration) else 0L
+    TimelineCard(modifier, onClick = onOptions, onClickLabel = stringResource(R.string.voice_options)) {
+        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                val description = if (playing) {
+                    stringResource(R.string.voice_pause)
+                } else {
+                    stringResource(R.string.voice_play, spokenDuration(voiceNote.durationMs))
+                }
+                // Ink on the card: graphite in light theme, near-white in dark, so it always stands out.
+                Surface(
+                    onClick = onToggle,
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    contentColor = MaterialTheme.colorScheme.surface,
+                    modifier = Modifier.size(44.dp).semantics { contentDescription = description },
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            painterResource(if (playing) R.drawable.ic_pause else R.drawable.ic_play),
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                }
+                ProgressTrack(
+                    fraction = position.toFloat() / duration,
+                    modifier = Modifier.weight(1f).height(6.dp),
+                )
+                Text(
+                    DurationLabels.clock(if (loaded) position else voiceNote.durationMs),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.clearAndSetSemantics { },
+                )
+            }
+            if (!voiceNote.transcript.isNullOrBlank()) {
+                Text(voiceNote.transcript, style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 22.sp))
+            }
+            if (failed) {
+                Text(
+                    stringResource(R.string.voice_failed),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+        }
+    }
+}
+
+/** How far through a recording playback is. (The mockup's waveform needs stored levels; see ROADMAP C-3.) */
+@Composable
+private fun ProgressTrack(fraction: Float, modifier: Modifier = Modifier) {
+    val track = MaterialTheme.colorScheme.surfaceVariant
+    val fill = MaterialTheme.colorScheme.onSurface
+    Canvas(modifier.clearAndSetSemantics { }) {
+        val radius = CornerRadius(size.height / 2f)
+        drawRoundRect(color = track, cornerRadius = radius)
+        val width = size.width * fraction.coerceIn(0f, 1f)
+        if (width > 0f) drawRoundRect(color = fill, size = Size(width, size.height), cornerRadius = radius)
     }
 }
 
@@ -259,8 +424,8 @@ private val MEDIUM = 220.dp
 private val SMALL = 140.dp
 
 /**
- * The floating capture dock from the mockup: Note, Photo (the large amber
- * button) and Measure. Voice and Scan join it as C-3 and V-2 ship.
+ * The floating capture dock from the mockup: Voice, Note, Photo (the large
+ * amber button) and Measure. Scan joins it with V-2, which re-centres Photo.
  */
 @Composable
 internal fun CaptureDock(
@@ -268,6 +433,7 @@ internal fun CaptureDock(
     modifier: Modifier = Modifier,
     onAddNote: () -> Unit = {},
     onAddMeasurement: () -> Unit = {},
+    onRecord: () -> Unit = {},
 ) {
     val colors = SiteproofTheme.colors
     Surface(
@@ -280,6 +446,7 @@ internal fun CaptureDock(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            DockButton(R.drawable.ic_mic, stringResource(R.string.dock_voice), stringResource(R.string.voice_record), onRecord)
             DockButton(R.drawable.ic_note, stringResource(R.string.dock_note), stringResource(R.string.entry_add_note), onAddNote)
             Surface(
                 onClick = onTakePhoto,

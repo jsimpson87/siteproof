@@ -101,7 +101,7 @@ class NotesAndMeasurementsTest {
         compose.onNodeWithContentDescription("Add note").assertIsDisplayed()
         compose.onNodeWithContentDescription("Take photo").assertIsDisplayed()
         compose.onNodeWithContentDescription("Add measurement").assertIsDisplayed()
-        waitForText("Use Note, Photo or Measure below", substring = true)
+        waitForText("Use Voice, Note, Photo or Measure below", substring = true)
     }
 
     @Test
@@ -204,7 +204,7 @@ class NotesAndMeasurementsTest {
         waitForText("Discard changes?")
         compose.onNodeWithText("Discard").performClick()
 
-        waitForText("Use Note, Photo or Measure below", substring = true)
+        waitForText("Use Voice, Note, Photo or Measure below", substring = true)
         waitForNoText("Half a thought")
         assertEquals(0, entries(jobId).size)
     }

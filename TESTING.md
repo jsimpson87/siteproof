@@ -58,6 +58,11 @@ CI uploads them as the **reports** artifact on every run.
 | `RoomEntryRepositoryTest` (7) | Add note/measurement (normalised, timed, job count and order), invalid input saves nothing, missing/deleted job refused, edit keeps timeline time, wrong kind or unknown id refused, delete, entries hidden while the job is deleted |
 | `NotesAndMeasurementsTest` (8) | Dock shows Note/Photo/Measure; add note → timeline; add measurement → card; missing label refused; tap note → edit → saved; delete measurement after confirming; unsaved text asks before discarding; archived job shows notes without a dock |
 | `TimeLabelsTest.dayAndTime_…` | "Added" time with the date when not today |
+| `RoomVoiceRepositoryTest` (5) | Add voice note (file + rows with length, size, SHA-256; recorder file removed; job count and order), empty or zero-length refused and cleaned up, missing/deleted job refused, oldest first, delete removes rows and file |
+| `DurationLabelsTest` (2) | "0:42", "1:05", "1:02:03"; spoken minutes/seconds rounding |
+| `JobTimelineTest.voiceNotes_…` | Voice notes placed by time and splitting a photo burst |
+| `NavigationTest` record route | Encoding, malformed route, recorder never restored after process death |
+| `VoiceNotesTest` (11) | Dock has Voice; record → stop → card "Play voice note, 42 seconds"; cancel asks then discards; leaving the app saves; 10-minute limit saves and says so; microphone busy; no access → Open settings; play/pause; unplayable recording message; delete from options after confirming (file removed); archived job plays but cannot record |
 | `PhotoCaptureTest` (9) | Photo button and empty timeline; take 2 photos (fake camera) → timeline; camera failure message; camera unavailable; no permission → Open settings; flash cycles; viewer opens and deletes (last delete closes it); "+N" burst card; archived job has no Photo button |
 | `NavigationTest` camera/photo/entry routes | Encoding round-trip and malformed routes |
 | `SiteproofAppTest` (8) | Empty state in light, dark and 320×480 dp; create job → detail → back to list; title required; pick an earlier address; *Use current location* fills the address (fake location service) and explains when location is off |
@@ -68,6 +73,9 @@ Newest first. Record what was actually executed — not what was intended.
 
 | Date | Build | Check | Result |
 |---|---|---|---|
+| 2026-12-12 | C-3 local (branch `claude/dazzling-mccarthy-zaiflm`) | `assembleDebug`, `testDebugUnitTest` (148 tests), `lintDebug`, `assembleRelease` | ✅ Pass — 20 new tests. Two deliberate breakages (no save when leaving the app; no 10-minute limit) each failed exactly their test. Lint found two new plural candidates — fixed; no new warnings |
+| 2026-12-12 | C-3 local | `aapt2 dump badging` on the release APK | ✅ `RECORD_AUDIO` requested; `android.hardware.microphone` not required (camera and location still not required) |
+| 2026-12-12 | C-3 local | Screens rendered with Robolectric (light and dark, 390×844 dp) | ✅ Voice card (idle and playing), four-button dock, recording screen. Fixed: play button invisible in dark theme (same colour as the card). Real MediaRecorder/MediaPlayer **not** exercised (fakes) |
 | 2026-12-12 | C-2 CI run 48905414127 (`ea90a54`, workflow_dispatch) | `assembleDebug`, `testDebugUnitTest`, `lintDebug` | ✅ Pass — all 60 tasks executed (none from cache). Device check still needed |
 | 2026-12-12 | C-2 local (branch `claude/dazzling-mccarthy-zaiflm`) | `assembleDebug`, `testDebugUnitTest` (128 tests), `lintDebug`, `assembleRelease` | ✅ Pass — 23 new tests. Two deliberate breakages (edit not saving the text; Note button doing nothing) made 4 tests fail, as they should. No new lint warnings (one found and fixed: length message made a plural) |
 | 2026-12-12 | C-2 local | Screens rendered with Robolectric (light and dark, 390×844 dp) | ✅ Timeline with photo burst, note and measurement cards and the three-button dock match the mockup; new-measurement errors and edit-note screens look right |
@@ -118,3 +126,9 @@ Newest first. Record what was actually executed — not what was intended.
       text asks to discard; edit and delete from the timeline; the new card
       scrolls into view; TalkBack reads "Add note", "Add measurement" and
       "Measurement, <label>: <value>".
+- [ ] Voice notes (C-3): first tap on Voice asks for microphone access; deny →
+      dialog with Open settings; allow → recording starts, the level meter
+      moves with speech; Stop and save → card plays back clearly; play one
+      note then another (first stops); incoming call during recording and
+      during playback; Bluetooth headset; leave the app mid-recording (saved
+      on return); 10-minute limit; delete removes the card; TalkBack labels.

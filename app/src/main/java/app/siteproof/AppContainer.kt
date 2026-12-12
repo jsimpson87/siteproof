@@ -14,15 +14,21 @@ import app.siteproof.data.repository.PhotoRepository
 import app.siteproof.data.repository.RoomClientRepository
 import app.siteproof.data.repository.RoomJobRepository
 import app.siteproof.data.repository.RoomPhotoRepository
+import app.siteproof.data.repository.RoomVoiceRepository
+import app.siteproof.data.repository.VoiceRepository
 import app.siteproof.ui.camera.CameraXPhotoCamera
 import app.siteproof.ui.camera.PhotoCamera
+import app.siteproof.ui.voice.MediaPlayerVoicePlayer
+import app.siteproof.ui.voice.MediaRecorderVoiceRecorder
+import app.siteproof.ui.voice.VoicePlayer
+import app.siteproof.ui.voice.VoiceRecorder
 import java.io.File
 import java.time.Clock
 
 /**
  * Manual dependency container (see ARCHITECTURE.md). Tests pass an in-memory
  * database factory, a fixed clock, a fake address lookup, a temporary media
- * folder and a fake camera.
+ * folder, a fake camera and a fake voice recorder and player.
  */
 class AppContainer(
     context: Context,
@@ -32,6 +38,9 @@ class AppContainer(
     mediaRoot: File? = null,
     /** Makes the camera for one visit to the camera screen. */
     val cameraFactory: (Context) -> PhotoCamera = ::CameraXPhotoCamera,
+    /** Makes the recorder for one visit to the record screen. */
+    val voiceRecorderFactory: (Context) -> VoiceRecorder = ::MediaRecorderVoiceRecorder,
+    voicePlayerOverride: VoicePlayer? = null,
 ) {
     val appContext: Context = context.applicationContext
     val mediaStorage: MediaStorage by lazy { MediaStorage(mediaRoot ?: File(appContext.filesDir, "media")) }
@@ -39,11 +48,18 @@ class AppContainer(
     /** Where the camera writes a photo before it is stored with its job (cleared by the system if needed). */
     val captureDir: File by lazy { File(appContext.cacheDir, "capture") }
 
+    /** Where the recorder writes a voice note before it is stored with its job. */
+    val recordDir: File by lazy { File(appContext.cacheDir, "record") }
+
     val database: SiteproofDatabase by lazy { databaseFactory(appContext) }
     val jobRepository: JobRepository by lazy { RoomJobRepository(database, clock) }
     val clientRepository: ClientRepository by lazy { RoomClientRepository(database, clock) }
     val photoRepository: PhotoRepository by lazy { RoomPhotoRepository(database, mediaStorage, clock) }
     val entryRepository: EntryRepository by lazy { RoomEntryRepository(database, clock) }
+    val voiceRepository: VoiceRepository by lazy { RoomVoiceRepository(database, mediaStorage, clock) }
     val photoLoader: PhotoLoader by lazy { PhotoLoader(mediaStorage) }
+
+    /** One player for the whole app, so only one voice note plays at a time. */
+    val voicePlayer: VoicePlayer by lazy { voicePlayerOverride ?: MediaPlayerVoicePlayer(appContext, mediaStorage) }
     val addressLookup: AddressLookup by lazy { addressLookupOverride ?: PlatformAddressLookup(appContext) }
 }

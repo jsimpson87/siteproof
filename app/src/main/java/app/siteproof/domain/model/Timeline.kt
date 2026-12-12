@@ -22,12 +22,17 @@ data class EntryItem(val entry: JobEntry) : TimelineItem {
     override val at: Instant get() = entry.capturedAt
 }
 
+/** A voice note card. */
+data class VoiceItem(val voiceNote: VoiceNote) : TimelineItem {
+    override val at: Instant get() = voiceNote.capturedAt
+}
+
 /** One day of the timeline, oldest item first. */
 data class TimelineDay(val date: LocalDate, val items: List<TimelineItem>) {
     val bursts: List<PhotoBurst> get() = items.filterIsInstance<PhotoBurst>()
 }
 
-/** Builds a job's timeline from its photos, notes and measurements (pure, unit-tested). */
+/** Builds a job's timeline from its photos, notes, measurements and voice notes (pure, unit-tested). */
 object JobTimeline {
     /** Photos at most this far apart (each from the one before) form one burst. */
     val DEFAULT_BURST_GAP: Duration = Duration.ofMinutes(5)
@@ -35,18 +40,22 @@ object JobTimeline {
     /**
      * Sorts everything by capture time and splits it into local days in [zone],
      * oldest day first. Within a day, photos taken no more than [burstGap] after
-     * the previous photo share a card, unless a note or measurement was added
-     * between them: the timeline always reads in the order things happened.
-     * When a photo and an entry have the same time, the photo comes first.
+     * the previous photo share a card, unless a note, measurement or voice note
+     * was added between them: the timeline always reads in the order things
+     * happened. At the same instant: photos, then notes/measurements, then voice notes.
      */
     fun build(
         photos: List<Photo>,
         entries: List<JobEntry> = emptyList(),
         zone: ZoneId,
+        voiceNotes: List<VoiceNote> = emptyList(),
         burstGap: Duration = DEFAULT_BURST_GAP,
     ): List<TimelineDay> {
-        val events = (photos.map { TimelineEvent.Shot(it) } + entries.map { TimelineEvent.Typed(it) })
-            .sortedBy { it.at } // stable: photos before entries at the same instant
+        val events = (
+            photos.map { TimelineEvent.Shot(it) } +
+                entries.map { TimelineEvent.Typed(it) } +
+                voiceNotes.map { TimelineEvent.Recorded(it) }
+            ).sortedBy { it.at } // stable: keeps that order at the same instant
         return events
             .groupBy { it.at.atZone(zone).toLocalDate() }
             .map { (date, dayEvents) -> TimelineDay(date, items(dayEvents, burstGap)) }
@@ -59,6 +68,9 @@ object JobTimeline {
         }
         data class Typed(val entry: JobEntry) : TimelineEvent {
             override val at: Instant get() = entry.capturedAt
+        }
+        data class Recorded(val voiceNote: VoiceNote) : TimelineEvent {
+            override val at: Instant get() = voiceNote.capturedAt
         }
     }
 
@@ -83,6 +95,10 @@ object JobTimeline {
                 is TimelineEvent.Typed -> {
                     closeBurst()
                     result += EntryItem(event.entry)
+                }
+                is TimelineEvent.Recorded -> {
+                    closeBurst()
+                    result += VoiceItem(event.voiceNote)
                 }
             }
         }

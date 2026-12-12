@@ -8,10 +8,13 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import app.siteproof.data.repository.EntryRepository
 import app.siteproof.data.repository.JobRepository
 import app.siteproof.data.repository.PhotoRepository
+import app.siteproof.data.repository.VoiceRepository
 import app.siteproof.domain.model.Job
 import app.siteproof.domain.model.JobEntry
 import app.siteproof.domain.model.JobStatus
 import app.siteproof.domain.model.Photo
+import app.siteproof.domain.model.VoiceNote
+import app.siteproof.domain.model.VoiceNoteNotFoundException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -28,6 +31,8 @@ data class JobDetailUiState(
     val photos: List<Photo> = emptyList(),
     /** The job's notes and measurements, oldest first. */
     val entries: List<JobEntry> = emptyList(),
+    /** The job's voice notes, oldest first. */
+    val voiceNotes: List<VoiceNote> = emptyList(),
     val error: Boolean = false,
 ) {
     val notFound: Boolean get() = !loading && !error && job == null
@@ -44,13 +49,17 @@ class JobDetailViewModel(
     private val repository: JobRepository,
     photoRepository: PhotoRepository,
     entryRepository: EntryRepository,
+    private val voiceRepository: VoiceRepository,
 ) : ViewModel() {
 
     val state: StateFlow<JobDetailUiState> = combine(
         repository.observeJob(jobId),
         photoRepository.observePhotos(jobId),
         entryRepository.observeEntries(jobId),
-    ) { job, photos, entries -> JobDetailUiState(loading = false, job = job, photos = photos, entries = entries) }
+        voiceRepository.observeVoiceNotes(jobId),
+    ) { job, photos, entries, voiceNotes ->
+        JobDetailUiState(loading = false, job = job, photos = photos, entries = entries, voiceNotes = voiceNotes)
+    }
         .catch { emit(JobDetailUiState(loading = false, error = true)) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), JobDetailUiState())
 
@@ -72,6 +81,19 @@ class JobDetailViewModel(
         }
     }
 
+    fun deleteVoiceNote(id: String) {
+        viewModelScope.launch {
+            try {
+                voiceRepository.delete(id)
+            } catch (_: VoiceNoteNotFoundException) {
+                // Already gone: what the user wanted.
+            } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                _event.value = JobDetailEvent.ActionFailed
+            }
+        }
+    }
+
     fun eventHandled() {
         _event.value = null
     }
@@ -82,8 +104,9 @@ class JobDetailViewModel(
             repository: JobRepository,
             photos: PhotoRepository,
             entries: EntryRepository,
+            voice: VoiceRepository,
         ): ViewModelProvider.Factory = viewModelFactory {
-            initializer { JobDetailViewModel(jobId, repository, photos, entries) }
+            initializer { JobDetailViewModel(jobId, repository, photos, entries, voice) }
         }
     }
 }

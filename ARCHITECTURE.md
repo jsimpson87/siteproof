@@ -22,6 +22,7 @@
 | Persistence | Room 2.8 (SQLite) | Schema exported to `app/schemas` |
 | Settings | Jetpack DataStore | Added with S-1 |
 | Camera | CameraX 1.7 (core, camera2, lifecycle, compose) | Back camera, preview + still capture; behind `PhotoCamera` so tests use a fake |
+| Audio | `MediaRecorder` / `MediaPlayer` (platform) | AAC .m4a voice notes; behind `VoiceRecorder` / `VoicePlayer` so tests use fakes; no new dependency |
 | PDF | `android.graphics.pdf.PdfDocument` (platform) | No third-party PDF library |
 | Billing | Google Play Billing Library | Added with M-1 |
 | DI | Manual (`AppContainer`) | Revisit if it grows unwieldy |
@@ -39,11 +40,11 @@ data/
     entity/               Table definitions + stored enums
     dao/                  Queries
     model/                Query result rows (e.g. job + counts)
-  repository/             Job, Client, Photo and Entry (notes/measurements) repositories: entities <-> domain, validation
+  repository/             Job, Client, Photo, Voice and Entry (notes/measurements) repositories: entities <-> domain, validation
   location/               AddressLookup: one-off position + Geocoder (platform only)
   files/                  MediaStorage (safe paths, atomic store + SHA-256), PhotoLoader (downsampled, upright, cached)
-domain/model/             Job, JobInput (validation), AddressSuggestions, Photo, JobEntry (Note, Measurement) + EntryInput,
-                          JobTimeline (days; photo bursts, notes and measurements in time order)
+domain/model/             Job, JobInput (validation), AddressSuggestions, Photo, VoiceNote, JobEntry (Note, Measurement)
+                          + EntryInput, JobTimeline (days; photo bursts, notes, measurements, voice notes in time order)
 ui/
   SiteproofApp.kt         Root composable: navigation + app-level snackbar
   navigation/             Saveable back stack, one ViewModelStore per entry
@@ -53,6 +54,7 @@ ui/
   camera/                 PhotoCamera (CameraX impl), camera screen + ViewModel
   photo/                  Full-screen photo viewer
   entry/                  Note / measurement editor (add, edit, delete)
+  voice/                  VoiceRecorder (MediaRecorder impl), VoicePlayer (MediaPlayer impl, one per app), record screen
   theme/                  Colour, typography, theme
 ```
 
@@ -99,6 +101,12 @@ to `cacheDir/capture/` first; that file is always deleted afterwards.
 its text in `body`; MEASUREMENT keeps the label in `caption` and the value,
 as typed with its unit, in `body`. `captured_at` is set when first saved and
 never changes on edit (`updated_at` does). No schema change.
+
+**Voice notes (C-3):** `filesDir/media/voice/<job id>/<entry id>.m4a`, one
+`entry` (VOICE) + one `media` (AUDIO, `audio/mp4`, `duration_ms`) row each,
+stored like photos (temp file + rename + fsync, then one transaction). The
+recorder writes to `cacheDir/record/` first; that file is always deleted.
+`entry.body` is reserved for a transcript (V-1). No schema change.
 
 **Files:** media and reports live under app-private storage
 (`filesDir/media`, `filesDir/reports`), referenced by relative path so backups

@@ -48,8 +48,8 @@ Priorities: **P0** release blocker for v1.0 · **P1** major improvement ·
 | J-2 | Clients (create, pick, edit) | P0 | Auto-tested — CI green 2026-12-11 (run 48896876966); not yet checked on a device | 26 |
 | C-1 | Photo capture (CameraX), photos on the job timeline, viewer, delete | P0 | Auto-tested — CI green 2026-12-11 (run 48901132198); not yet checked on a device | 28 |
 | C-2 | Notes and measurements | P0 | Auto-tested — CI green 2026-12-12 (run 48905414127); not yet checked on a device | 23 |
-| C-3 | Voice notes (record/playback) | P0 | Not started | — |
-| T-1 | Job timeline (notes, voice, measurements alongside photos) | P0 | Partly done: photos (C-1), notes and measurements (C-2) by day; voice waits for C-3 | — |
+| C-3 | Voice notes (record/playback) | P0 | Auto-tested locally 2026-12-12; CI pending; not yet checked on a device | 20 |
+| T-1 | Job timeline (notes, voice, measurements alongside photos) | P0 | Partly done: photos (C-1), notes and measurements (C-2) and voice notes (C-3) in time order by day | — |
 | R-1 | PDF client report + share | P0 | Not started | — |
 | B-1 | Backup export / restore with validation | P0 | Not started | — |
 | D-1 | Recently deleted (30-day recovery) | P0 | Not started (schema ready) | — |
@@ -212,6 +212,51 @@ Priorities: **P0** release blocker for v1.0 · **P1** major improvement ·
   list, editing the time of an entry, captions on photos, undo after delete
   (comes with D-1 Recently deleted), whether measurements should count under
   "Notes & voice" or get their own count in the header.
+
+### C-3 Voice notes — Auto-tested
+
+- **Requirements:** **Voice** joins the capture dock (approved mockup v2:
+  Voice, Note, Photo, Measure; Scan follows with V-2). Microphone access is
+  asked for at that moment; if refused, the app explains and offers system
+  settings. A dark recording screen starts at once: RECORDING, a running
+  time, a live sound-level meter and a large **Stop and save** button.
+  Cancel (✕ or back) asks before discarding. Recordings stop and are saved at
+  10 minutes, and when the user leaves the app (Android cuts background apps
+  off the microphone). On the timeline a voice note is a card with play/pause,
+  progress and its length, in time order with everything else. Only one
+  plays at a time; playback stops when leaving the job or the app, and gives
+  way to calls and other audio. Tapping the card shows its length and time
+  with **Delete voice note** (after a confirmation). Archived jobs can play
+  their voice notes but not record.
+- **Acceptance criteria:**
+  - [x] Recording stored (AAC .m4a, mono, 64 kbit/s: about 0.5 MB a minute)
+        with its timeline entry and media row (length, size, SHA-256)
+        together; empty or zero-length recordings are refused; the temporary
+        file is always removed.
+  - [x] Recording counts under "Notes & voice" and moves the job to the top.
+  - [x] Microphone busy, job deleted while recording, and save failures each
+        show a clear message.
+  - [x] After process death the app never reopens the recorder (it would start
+        recording without being asked).
+  - [x] Camera and microphone both optional on Play (`aapt2 dump badging`).
+  - [x] TalkBack: "Record voice note", "Play voice note, 1 minute 5 seconds",
+        "Pause voice note", "Stop and save", "Cancel recording".
+  - [x] Unit, repository and UI tests pass locally (148 tests, fake recorder
+        and player); lint adds no warnings.
+  - [ ] CI green.
+  - [ ] Checked on a real phone: real recording and playback quality, the
+        level meter moving, permission prompt and denial, a phone call during
+        recording and during playback, Bluetooth headset, 10-minute limit,
+        leaving the app mid-recording, TalkBack.
+- **Differs from the mockup:** the card shows a progress bar where the mockup
+  draws a waveform. A true waveform needs the sound levels saved with each
+  recording (a schema change) or decoding the audio; proposed for later, needs
+  owner approval. The mockup's "Transcribed on this phone" text arrives with
+  V-1.
+- **Not in C-3 (proposed for later):** pause/resume while recording,
+  recording in the background (needs a foreground service and notification),
+  playback speed, seeking by dragging, captions/titles for voice notes, undo
+  after delete (D-1).
 
 ### J-1 … P-1
 

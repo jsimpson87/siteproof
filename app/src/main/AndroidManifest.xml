@@ -19,6 +19,8 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.CAMERA" />
+    <!-- Voice notes (C-3): asked for when the user first taps Voice on a job. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
     <!-- Location is optional: the app still installs on devices without GPS. -->
     <uses-feature android:name="android.hardware.location" android:required="false" />
@@ -32,6 +34,8 @@
     <uses-feature android:name="android.hardware.camera.any" android:required="false" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
+    <!-- RECORD_AUDIO alone would make Play require a microphone; the app works without one. -->
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
 
     <application
         android:name=".SiteproofApplication"

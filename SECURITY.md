@@ -34,7 +34,11 @@ SDKs**. Adding any of these requires owner approval and a Data safety update.
   - `CAMERA` (C-1): asked when the user first taps **Photo** on a job. If
     refused, the app explains and links to system settings; nothing else
     stops working. Camera hardware is declared optional.
-  - Planned: `RECORD_AUDIO` (C-3).
+  - `RECORD_AUDIO` (C-3): asked when the user first taps **Voice** on a job.
+    If refused, the app explains and links to system settings. The microphone
+    is only open while the recording screen is showing; leaving the app stops
+    and saves the recording (no background recording, no foreground service).
+    Microphone hardware is declared optional.
   - No `INTERNET`, storage or contacts permissions: photos are taken in-app,
     exports use the system file picker. Google Places (J-1b) will add
     `INTERNET` and send typed address text to Google; that needs a Data safety
@@ -44,6 +48,10 @@ SDKs**. Adding any of these requires owner approval and a Data safety update.
   and camera model. Stored paths are validated so a stored or restored path
   can never point outside `filesDir/media`. Deleting a photo removes its
   database rows first, then the file.
+- **Voice notes:** recorded in-app to the app's cache folder, then moved into
+  `filesDir/media/voice/` (same path checks as photos); the cache copy is
+  always deleted. Playback stops when the user leaves the job or the app.
+  Nothing is transcribed or sent anywhere (on-device transcription is V-1).
 - **Report privacy:** location metadata is stripped from images placed in
   client reports by default.
 - **Backups (B-1):** imports are validated before anything is written: archive

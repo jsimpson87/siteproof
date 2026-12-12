@@ -28,6 +28,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -45,6 +46,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.siteproof.AppContainer
@@ -53,7 +56,7 @@ import app.siteproof.domain.model.EntryKind
 import app.siteproof.domain.model.Job
 import app.siteproof.domain.model.JobEntry
 import app.siteproof.domain.model.JobStatus
-import app.siteproof.domain.model.Photo
+import app.siteproof.domain.model.VoiceNote
 import app.siteproof.ui.camera.hasCameraPermission
 import app.siteproof.ui.camera.openAppSettings
 import app.siteproof.ui.components.CircleIconButton
@@ -66,6 +69,7 @@ import app.siteproof.ui.components.StatusBarIcons
 import app.siteproof.ui.format.currentLocale
 import app.siteproof.ui.format.TimeLabels
 import app.siteproof.ui.theme.SiteproofTheme
+import app.siteproof.ui.voice.hasMicrophonePermission
 import java.time.Instant
 import java.time.ZoneId
 import java.util.Locale
@@ -81,9 +85,16 @@ fun JobDetailRoute(
     onOpenPhoto: (jobId: String, photoId: String) -> Unit,
     onAddEntry: (jobId: String, kind: EntryKind) -> Unit = { _, _ -> },
     onOpenEntry: (jobId: String, entry: JobEntry) -> Unit = { _, _ -> },
+    onRecord: (jobId: String) -> Unit = {},
 ) {
     val viewModel: JobDetailViewModel = viewModel(
-        factory = JobDetailViewModel.factory(jobId, container.jobRepository, container.photoRepository, container.entryRepository),
+        factory = JobDetailViewModel.factory(
+            jobId,
+            container.jobRepository,
+            container.photoRepository,
+            container.entryRepository,
+            container.voiceRepository,
+        ),
     )
     val state by viewModel.state.collectAsStateWithLifecycle()
     val event by viewModel.event.collectAsStateWithLifecycle()
@@ -94,6 +105,15 @@ fun JobDetailRoute(
     val cameraPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) onTakePhoto(jobId) else cameraDenied = true
     }
+    var microphoneDenied by rememberSaveable { mutableStateOf(false) }
+    // Microphone permission is asked for when the user taps Voice.
+    val microphonePermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) onRecord(jobId) else microphoneDenied = true
+    }
+    // Playback stops when leaving the job or the app.
+    val player = container.voicePlayer
+    DisposableEffect(player) { onDispose { player.stop() } }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { player.stop() }
 
     LaunchedEffect(event) {
         when (val e = event) {
@@ -118,7 +138,34 @@ fun JobDetailRoute(
         onOpenPhoto = { onOpenPhoto(jobId, it) },
         onAddEntry = { onAddEntry(jobId, it) },
         onOpenEntry = { onOpenEntry(jobId, it) },
+        onRecord = {
+            if (hasMicrophonePermission(context)) {
+                onRecord(jobId)
+            } else {
+                microphonePermission.launch(Manifest.permission.RECORD_AUDIO)
+            }
+        },
+        onDeleteVoiceNote = { note ->
+            if (player.state.value.path == note.relativePath) player.stop()
+            viewModel.deleteVoiceNote(note.id)
+        },
     )
+    if (microphoneDenied) {
+        AlertDialog(
+            onDismissRequest = { microphoneDenied = false },
+            title = { Text(stringResource(R.string.voice_permission_title)) },
+            text = { Text(stringResource(R.string.voice_permission_body)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    microphoneDenied = false
+                    openAppSettings(context)
+                }) { Text(stringResource(R.string.camera_open_settings)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { microphoneDenied = false }) { Text(stringResource(R.string.action_cancel)) }
+            },
+        )
+    }
     if (cameraDenied) {
         AlertDialog(
             onDismissRequest = { cameraDenied = false },
@@ -158,6 +205,8 @@ fun JobDetailScreen(
     onOpenPhoto: (String) -> Unit = {},
     onAddEntry: (EntryKind) -> Unit = {},
     onOpenEntry: (JobEntry) -> Unit = {},
+    onRecord: () -> Unit = {},
+    onDeleteVoiceNote: (VoiceNote) -> Unit = {},
 ) {
     val colors = SiteproofTheme.colors
     val locale = currentLocale()
@@ -165,7 +214,7 @@ fun JobDetailScreen(
     val scroll = rememberScrollState()
     // When something new lands on the timeline (it goes at the end), scroll it into view.
     var itemsSeen by rememberSaveable { mutableIntStateOf(-1) }
-    val itemCount = state.photos.size + state.entries.size
+    val itemCount = state.photos.size + state.entries.size + state.voiceNotes.size
     LaunchedEffect(state.loading, itemCount) {
         if (state.loading) return@LaunchedEffect
         if (itemsSeen in 0 until itemCount) {
@@ -205,7 +254,13 @@ fun JobDetailScreen(
                 state.notFound -> EmptyState(stringResource(R.string.job_not_found), "")
                 state.error -> EmptyState(stringResource(R.string.error_generic), "")
                 state.job != null -> JobBody(
-                    state.job, state.photos, state.entries, canCapture, now, zone, locale, onOpenPhoto, onOpenEntry,
+                    state.job,
+                    TimelineContent(state.photos, state.entries, state.voiceNotes),
+                    canCapture,
+                    now,
+                    zone,
+                    locale,
+                    TimelineActions(onOpenPhoto, onOpenEntry, onDeleteVoiceNote),
                 )
             }
         }
@@ -215,6 +270,7 @@ fun JobDetailScreen(
             onTakePhoto = onTakePhoto,
             onAddNote = { onAddEntry(EntryKind.NOTE) },
             onAddMeasurement = { onAddEntry(EntryKind.MEASUREMENT) },
+            onRecord = onRecord,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .navigationBarsPadding()
@@ -371,14 +427,12 @@ private fun HeroSummary(job: Job, now: Instant, zone: ZoneId, locale: Locale) {
 @Composable
 private fun JobBody(
     job: Job,
-    photos: List<Photo>,
-    entries: List<JobEntry>,
+    content: TimelineContent,
     canCapture: Boolean,
     now: Instant,
     zone: ZoneId,
     locale: Locale,
-    onOpenPhoto: (String) -> Unit,
-    onOpenEntry: (JobEntry) -> Unit,
+    actions: TimelineActions,
 ) {
     val colors = SiteproofTheme.colors
     if (!job.notes.isNullOrBlank()) {
@@ -387,7 +441,7 @@ private fun JobBody(
             Text(job.notes, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(16.dp))
         }
     }
-    if (photos.isEmpty() && entries.isEmpty()) {
+    if (content.isEmpty) {
         Overline(stringResource(R.string.job_timeline), colors.meta, Modifier.padding(start = 8.dp, top = 6.dp))
         Surface(shape = RoundedCornerShape(22.dp), color = colors.card, modifier = Modifier.fillMaxWidth()) {
             EmptyState(
@@ -398,6 +452,6 @@ private fun JobBody(
             )
         }
     } else {
-        TimelineSection(photos, entries, now, zone, locale, onOpenPhoto, onOpenEntry)
+        TimelineSection(content, now, zone, locale, actions)
     }
 }
