@@ -23,6 +23,7 @@ import app.siteproof.R
 import app.siteproof.ui.camera.CameraRoute
 import app.siteproof.ui.components.LocalPhotoLoader
 import app.siteproof.ui.editor.JobEditorRoute
+import app.siteproof.ui.entry.EntryEditorRoute
 import app.siteproof.ui.job.JobDetailRoute
 import app.siteproof.ui.jobs.JobsRoute
 import app.siteproof.ui.navigation.Route
@@ -32,8 +33,8 @@ import app.siteproof.ui.photo.PhotoViewerRoute
 import kotlinx.coroutines.launch
 
 /**
- * Root composable: hosts navigation between Jobs, Job detail, the editor, the
- * camera and the photo viewer.
+ * Root composable: hosts navigation between Jobs, Job detail, the job editor,
+ * the camera, the photo viewer and the note/measurement editor.
  * One app-level snackbar host so "moved to Recently deleted · Undo" survives
  * leaving the deleted job's screen.
  */
@@ -63,6 +64,8 @@ fun SiteproofApp(container: AppContainer) {
                         onEdit = { backStack.push(Route.JobEditor(it)) },
                         onTakePhoto = { backStack.push(Route.Camera(it)) },
                         onOpenPhoto = { jobId, photoId -> backStack.push(Route.Photo(jobId, photoId)) },
+                        onAddEntry = { jobId, kind -> backStack.push(Route.Entry(jobId, kind, null)) },
+                        onOpenEntry = { jobId, entry -> backStack.push(Route.Entry(jobId, entry.kind, entry.id)) },
                         onDeleted = { id ->
                             backStack.pop()
                             scope.launch {
@@ -89,6 +92,13 @@ fun SiteproofApp(container: AppContainer) {
                     is Route.Camera -> CameraRoute(
                         container = container,
                         jobId = route.jobId,
+                        onClose = { backStack.pop() },
+                    )
+                    is Route.Entry -> EntryEditorRoute(
+                        container = container,
+                        jobId = route.jobId,
+                        kind = route.kind,
+                        entryId = route.entryId,
                         onClose = { backStack.pop() },
                     )
                     is Route.Photo -> PhotoViewerRoute(

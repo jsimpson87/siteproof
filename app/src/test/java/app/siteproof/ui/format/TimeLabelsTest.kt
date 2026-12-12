@@ -62,4 +62,11 @@ class TimeLabelsTest {
         assertEquals("09:30", TimeLabels.timeOrDate(at("2026-12-05T09:30:00Z"), now, zone, uk))
         assertEquals("28 Nov", TimeLabels.timeOrDate(at("2026-11-28T09:30:00Z"), now, zone, uk))
     }
+
+    @Test
+    fun dayAndTime_addsTheDateWhenNotToday() {
+        assertEquals("09:30", TimeLabels.dayAndTime(at("2026-12-05T09:30:00Z"), now, zone, uk))
+        assertEquals("28 Nov, 09:30", TimeLabels.dayAndTime(at("2026-11-28T09:30:00Z"), now, zone, uk))
+        assertEquals("28 Nov 2025, 09:30", TimeLabels.dayAndTime(at("2025-11-28T09:30:00Z"), now, zone, uk))
+    }
 }

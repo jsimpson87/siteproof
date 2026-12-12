@@ -5,9 +5,11 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import app.siteproof.data.repository.EntryRepository
 import app.siteproof.data.repository.JobRepository
 import app.siteproof.data.repository.PhotoRepository
 import app.siteproof.domain.model.Job
+import app.siteproof.domain.model.JobEntry
 import app.siteproof.domain.model.JobStatus
 import app.siteproof.domain.model.Photo
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,6 +26,8 @@ data class JobDetailUiState(
     val job: Job? = null,
     /** The job's photos, oldest first. */
     val photos: List<Photo> = emptyList(),
+    /** The job's notes and measurements, oldest first. */
+    val entries: List<JobEntry> = emptyList(),
     val error: Boolean = false,
 ) {
     val notFound: Boolean get() = !loading && !error && job == null
@@ -39,12 +43,14 @@ class JobDetailViewModel(
     private val jobId: String,
     private val repository: JobRepository,
     photoRepository: PhotoRepository,
+    entryRepository: EntryRepository,
 ) : ViewModel() {
 
     val state: StateFlow<JobDetailUiState> = combine(
         repository.observeJob(jobId),
         photoRepository.observePhotos(jobId),
-    ) { job, photos -> JobDetailUiState(loading = false, job = job, photos = photos) }
+        entryRepository.observeEntries(jobId),
+    ) { job, photos, entries -> JobDetailUiState(loading = false, job = job, photos = photos, entries = entries) }
         .catch { emit(JobDetailUiState(loading = false, error = true)) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), JobDetailUiState())
 
@@ -71,8 +77,13 @@ class JobDetailViewModel(
     }
 
     companion object {
-        fun factory(jobId: String, repository: JobRepository, photos: PhotoRepository): ViewModelProvider.Factory = viewModelFactory {
-            initializer { JobDetailViewModel(jobId, repository, photos) }
+        fun factory(
+            jobId: String,
+            repository: JobRepository,
+            photos: PhotoRepository,
+            entries: EntryRepository,
+        ): ViewModelProvider.Factory = viewModelFactory {
+            initializer { JobDetailViewModel(jobId, repository, photos, entries) }
         }
     }
 }

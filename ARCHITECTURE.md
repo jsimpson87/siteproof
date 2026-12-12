@@ -39,10 +39,11 @@ data/
     entity/               Table definitions + stored enums
     dao/                  Queries
     model/                Query result rows (e.g. job + counts)
-  repository/             JobRepository: entities <-> domain, validation
+  repository/             Job, Client, Photo and Entry (notes/measurements) repositories: entities <-> domain, validation
   location/               AddressLookup: one-off position + Geocoder (platform only)
   files/                  MediaStorage (safe paths, atomic store + SHA-256), PhotoLoader (downsampled, upright, cached)
-domain/model/             Job, JobInput (validation), AddressSuggestions, Photo + PhotoTimeline (days, bursts)
+domain/model/             Job, JobInput (validation), AddressSuggestions, Photo, JobEntry (Note, Measurement) + EntryInput,
+                          JobTimeline (days; photo bursts, notes and measurements in time order)
 ui/
   SiteproofApp.kt         Root composable: navigation + app-level snackbar
   navigation/             Saveable back stack, one ViewModelStore per entry
@@ -51,6 +52,7 @@ ui/
   jobs/ job/ editor/      Screen + ViewModel per feature
   camera/                 PhotoCamera (CameraX impl), camera screen + ViewModel
   photo/                  Full-screen photo viewer
+  entry/                  Note / measurement editor (add, edit, delete)
   theme/                  Colour, typography, theme
 ```
 
@@ -92,6 +94,11 @@ files in the same operation.
 after the file is safely on disk (temp file + rename + fsync). `width_px` /
 `height_px` are the displayed size (EXIF rotation applied). The camera writes
 to `cacheDir/capture/` first; that file is always deleted afterwards.
+
+**Notes and measurements (C-2):** one `entry` row each, no media. NOTE keeps
+its text in `body`; MEASUREMENT keeps the label in `caption` and the value,
+as typed with its unit, in `body`. `captured_at` is set when first saved and
+never changes on edit (`updated_at` does). No schema change.
 
 **Files:** media and reports live under app-private storage
 (`filesDir/media`, `filesDir/reports`), referenced by relative path so backups

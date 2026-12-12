@@ -20,6 +20,10 @@ All notable changes to Siteproof are documented here. Format based on
   for camera access the first time). Take several photos in a row with flash
   off/auto/on. Photos appear on the job's timeline by day and in bursts, open
   full screen (swipe between them) and can be deleted.
+- Notes and measurements: **Note** and **Measure** buttons beside Photo on
+  the job screen. Notes and measurements (what was measured and the value
+  with its unit) appear on the job's timeline in time order with the photos,
+  and can be edited or deleted.
 - Clients: choose a client for a job from the job editor, search clients by
   name, phone or email, add a new client (chosen straight away) or edit one.
   Clients have name, phone, email, address and notes.

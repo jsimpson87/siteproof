@@ -42,6 +42,13 @@ interface EntryDao {
     )
     fun observePhotos(jobId: String): Flow<List<PhotoRow>>
 
+    /** A job's notes and measurements, oldest first. */
+    @Query(
+        "SELECT * FROM entry WHERE job_id = :jobId AND type IN ('NOTE', 'MEASUREMENT') " +
+            "ORDER BY captured_at ASC, created_at ASC",
+    )
+    fun observeTyped(jobId: String): Flow<List<EntryEntity>>
+
     @Query("SELECT * FROM entry WHERE id = :id")
     suspend fun getById(id: String): EntryEntity?
 

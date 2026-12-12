@@ -21,6 +21,7 @@ import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
+import app.siteproof.domain.model.EntryKind
 
 /** Every screen in the app. Encoded as text so the back stack survives process death. */
 sealed interface Route {
@@ -31,6 +32,8 @@ sealed interface Route {
     data class Camera(val jobId: String) : Route
     /** Full-screen photo viewer, opened at [photoId]. */
     data class Photo(val jobId: String, val photoId: String) : Route
+    /** Note or measurement editor; [entryId] null means "add a new one". */
+    data class Entry(val jobId: String, val kind: EntryKind, val entryId: String?) : Route
 }
 
 internal fun Route.encode(): String = when (this) {
@@ -39,6 +42,7 @@ internal fun Route.encode(): String = when (this) {
     is Route.JobEditor -> "edit/${jobId.orEmpty()}"
     is Route.Camera -> "camera/$jobId"
     is Route.Photo -> "photo/$jobId/$photoId"
+    is Route.Entry -> "entry/${kind.name}/$jobId/${entryId.orEmpty()}"
 }
 
 internal fun decodeRoute(value: String): Route = when {
@@ -47,6 +51,10 @@ internal fun decodeRoute(value: String): Route = when {
     value.startsWith("camera/") && value.length > 7 -> Route.Camera(value.removePrefix("camera/"))
     value.startsWith("photo/") -> value.removePrefix("photo/").split('/').let { parts ->
         if (parts.size == 2 && parts.all { it.isNotEmpty() }) Route.Photo(parts[0], parts[1]) else Route.Jobs
+    }
+    value.startsWith("entry/") -> value.removePrefix("entry/").split('/').let { parts ->
+        val kind = parts.getOrNull(0)?.let { name -> EntryKind.entries.firstOrNull { it.name == name } }
+        if (parts.size == 3 && kind != null && parts[1].isNotEmpty()) Route.Entry(parts[1], kind, parts[2].ifEmpty { null }) else Route.Jobs
     }
     else -> Route.Jobs
 }

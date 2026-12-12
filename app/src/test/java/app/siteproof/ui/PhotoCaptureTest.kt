@@ -110,7 +110,7 @@ class PhotoCaptureTest {
     fun newJob_showsPhotoButtonAndInvitesFirstPhoto() {
         jobWithPhotos("Boiler swap", photos = 0)
         launchAndOpenJob("Boiler swap")
-        waitForText("Tap Photo to take the first one", substring = true)
+        waitForText("Use Note, Photo or Measure below", substring = true)
         compose.onNodeWithContentDescription("Take photo").assertIsDisplayed()
     }
 
@@ -221,7 +221,7 @@ class PhotoCaptureTest {
         // Deleting the last photo closes the viewer.
         compose.onNodeWithContentDescription("Delete photo").performClick()
         compose.onNode(hasText("Delete photo") and hasAnyAncestor(isDialog())).performClick()
-        waitForText("Tap Photo to take the first one", substring = true)
+        waitForText("Use Note, Photo or Measure below", substring = true)
     }
 
     @Test
@@ -240,7 +240,7 @@ class PhotoCaptureTest {
         compose.onAllNodesWithText("Archived", substring = true).onFirst().performClick()
         waitForText("Old job")
         compose.onNodeWithText("Old job").performClick()
-        waitForText("Move the job back to active to add photos.")
+        waitForText("Move the job back to active to add photos", substring = true)
         compose.onAllNodes(hasContentDescription("Take photo")).fetchSemanticsNodes().let { assertEquals(0, it.size) }
     }
 }

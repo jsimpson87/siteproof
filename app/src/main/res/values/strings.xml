@@ -126,8 +126,8 @@
     <!-- Photos on the job screen (C-1) -->
     <string name="job_timeline_today">TODAY</string>
     <string name="job_timeline_yesterday">YESTERDAY</string>
-    <string name="job_timeline_photos_empty_body">Tap Photo to take the first one. Notes, voice notes and measurements are coming next.</string>
-    <string name="job_timeline_readonly_body">Move the job back to active to add photos.</string>
+    <string name="job_timeline_capture_empty_body">Use Note, Photo or Measure below to record the first thing on site. Voice notes are coming next.</string>
+    <string name="job_timeline_readonly_body">Move the job back to active to add photos, notes and measurements.</string>
     <string name="photo_more">+%d</string>
 
     <!-- Photo viewer (C-1) -->
@@ -137,4 +137,38 @@
     <string name="photo_delete_title">Delete this photo?</string>
     <string name="photo_delete_body">It is removed from this job and won\'t appear in reports. This can\'t be undone.</string>
     <string name="photo_description">Photo %1$d of %2$d, taken %3$s</string>
+
+    <!-- Notes and measurements (C-2) -->
+    <string name="dock_note">Note</string>
+    <string name="dock_measure">Measure</string>
+    <string name="entry_add_note">Add note</string>
+    <string name="entry_add_measurement">Add measurement</string>
+    <string name="entry_edit_note">Edit note</string>
+    <string name="entry_edit_measurement">Edit measurement</string>
+    <string name="entry_new_note_title">New note</string>
+    <string name="entry_new_measurement_title">New measurement</string>
+    <string name="entry_note_label">Note</string>
+    <string name="entry_note_hint">What did you find or do?</string>
+    <string name="entry_measurement_heading">Measurement</string>
+    <string name="entry_label_field">What you measured</string>
+    <string name="entry_label_hint">e.g. Service drop clearance</string>
+    <string name="entry_value_field">Value</string>
+    <string name="entry_value_hint">e.g. 3.2 m</string>
+    <string name="entry_value_help">Include the unit: mm, cm, m, in, ft…</string>
+    <string name="entry_error_text_required">Write something, or close without saving</string>
+    <string name="entry_error_label_required">Say what you measured</string>
+    <string name="entry_error_value_required">Enter the measurement</string>
+    <plurals name="entry_error_too_long">
+        <item quantity="one">Keep this under %d character</item>
+        <item quantity="other">Keep this under %d characters</item>
+    </plurals>
+    <string name="entry_added_at">Added %1$s</string>
+    <string name="entry_delete_note">Delete note</string>
+    <string name="entry_delete_measurement">Delete measurement</string>
+    <string name="entry_delete_note_title">Delete this note?</string>
+    <string name="entry_delete_measurement_title">Delete this measurement?</string>
+    <string name="entry_delete_body">It is removed from this job and won\'t appear in reports. This can\'t be undone.</string>
+    <string name="entry_gone">This was deleted, or its job was, so the change wasn\'t saved.</string>
+    <string name="entry_not_found">This note or measurement no longer exists.</string>
+    <string name="entry_measurement_description">Measurement, %1$s: %2$s</string>
 </resources>

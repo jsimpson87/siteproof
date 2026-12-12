@@ -1,5 +1,6 @@
 package app.siteproof.ui.navigation
 
+import app.siteproof.domain.model.EntryKind
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -16,6 +17,8 @@ class NavigationTest {
             Route.JobEditor("abc"),
             Route.Camera("job-1"),
             Route.Photo("job-1", "photo-9"),
+            Route.Entry("job-1", EntryKind.NOTE, null),
+            Route.Entry("job-1", EntryKind.MEASUREMENT, "entry-4"),
         ).forEach { assertEquals(it, decodeRoute(it.encode())) }
     }
 
@@ -28,6 +31,10 @@ class NavigationTest {
         assertEquals(Route.Jobs, decodeRoute("photo/job-1"))
         assertEquals(Route.Jobs, decodeRoute("photo/job-1/"))
         assertEquals(Route.Jobs, decodeRoute("photo/a/b/c"))
+        assertEquals(Route.Jobs, decodeRoute("entry/NOTE/job-1"))
+        assertEquals(Route.Jobs, decodeRoute("entry/NOTE//"))
+        assertEquals(Route.Jobs, decodeRoute("entry/VOICE/job-1/"))
+        assertEquals(Route.Jobs, decodeRoute("entry/NOTE/a/b/c"))
     }
 
     @Test

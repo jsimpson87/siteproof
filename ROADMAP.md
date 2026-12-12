@@ -47,9 +47,9 @@ Priorities: **P0** release blocker for v1.0 · **P1** major improvement ·
 | J-1b | Address type-ahead from Google Places (approved 2026-12-05) | P1 | Blocked — needs owner's Google Cloud project, billing + restricted API key | — |
 | J-2 | Clients (create, pick, edit) | P0 | Auto-tested — CI green 2026-12-11 (run 48896876966); not yet checked on a device | 26 |
 | C-1 | Photo capture (CameraX), photos on the job timeline, viewer, delete | P0 | Auto-tested — CI green 2026-12-11 (run 48901132198); not yet checked on a device | 28 |
-| C-2 | Notes and measurements | P0 | Not started | — |
+| C-2 | Notes and measurements | P0 | Auto-tested locally 2026-12-12; CI pending; not yet checked on a device | 23 |
 | C-3 | Voice notes (record/playback) | P0 | Not started | — |
-| T-1 | Job timeline (notes, voice, measurements alongside photos) | P0 | Partly done with C-1: photos by day and burst | — |
+| T-1 | Job timeline (notes, voice, measurements alongside photos) | P0 | Partly done: photos (C-1), notes and measurements (C-2) by day; voice waits for C-3 | — |
 | R-1 | PDF client report + share | P0 | Not started | — |
 | B-1 | Backup export / restore with validation | P0 | Not started | — |
 | D-1 | Recently deleted (30-day recovery) | P0 | Not started (schema ready) | — |
@@ -176,6 +176,42 @@ Priorities: **P0** release blocker for v1.0 · **P1** major improvement ·
   report (`include_in_report` exists; R-1), removing photo files when a job is
   permanently purged (with D-1). Photos are kept at full camera resolution;
   reports will use scaled copies (R-1).
+
+### C-2 Notes and measurements — Auto-tested
+
+- **Requirements:** the capture dock (approved mockup v2) gains **Note** and
+  **Measure** either side of the copper Photo button; Voice and Scan follow
+  with C-3 and V-2. Note opens an editor with one large text box. Measure asks
+  for *what you measured* ("Service drop clearance") and the *value* with its
+  unit as typed ("3.2 m", "6' 2\""). Both are timed when saved and take their
+  place on the job's timeline among the photos: a note is a text card, a
+  measurement a card with the label on the left and the value large on the
+  right, as in the mockup. A note or measurement added between photos splits
+  their burst so the timeline reads in the order things happened. Tapping a
+  card opens it for editing (its timeline time stays) or deleting (after a
+  confirmation). Leaving with unsaved text asks first. Archived jobs show
+  their notes but have no dock.
+- **Acceptance criteria:**
+  - [x] Text is trimmed (single-line fields also collapse spaces); empty
+        notes, measurements without a label or value, and over-long text
+        (note 4,000, label 80, value 40 characters) are refused with a reason.
+  - [x] Saving, editing or deleting updates the job's "Notes & voice" count
+        and moves it to the top of the jobs list.
+  - [x] Adding to or editing an entry of a deleted job is refused with a
+        clear message; nothing half-saved.
+  - [x] The new card scrolls into view when you come back to the job.
+  - [x] TalkBack: dock buttons read "Add note" / "Add measurement";
+        a measurement card reads "Measurement, <label>: <value>".
+  - [x] Unit, repository and UI tests pass locally (128 tests); lint adds no
+        warnings.
+  - [ ] CI green.
+  - [ ] Checked on a real phone: keyboard (Next/Done), long notes, TalkBack,
+        largest font size, dark theme.
+- **Not in C-2 (proposed for later):** structured numbers and unit
+  conversion (values are kept as typed), choosing a measurement unit from a
+  list, editing the time of an entry, captions on photos, undo after delete
+  (comes with D-1 Recently deleted), whether measurements should count under
+  "Notes & voice" or get their own count in the header.
 
 ### J-1 … P-1
 

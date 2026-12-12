@@ -30,10 +30,12 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -47,7 +49,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.siteproof.AppContainer
 import app.siteproof.R
+import app.siteproof.domain.model.EntryKind
 import app.siteproof.domain.model.Job
+import app.siteproof.domain.model.JobEntry
 import app.siteproof.domain.model.JobStatus
 import app.siteproof.domain.model.Photo
 import app.siteproof.ui.camera.hasCameraPermission
@@ -75,9 +79,11 @@ fun JobDetailRoute(
     onDeleted: (String) -> Unit,
     onTakePhoto: (String) -> Unit,
     onOpenPhoto: (jobId: String, photoId: String) -> Unit,
+    onAddEntry: (jobId: String, kind: EntryKind) -> Unit = { _, _ -> },
+    onOpenEntry: (jobId: String, entry: JobEntry) -> Unit = { _, _ -> },
 ) {
     val viewModel: JobDetailViewModel = viewModel(
-        factory = JobDetailViewModel.factory(jobId, container.jobRepository, container.photoRepository),
+        factory = JobDetailViewModel.factory(jobId, container.jobRepository, container.photoRepository, container.entryRepository),
     )
     val state by viewModel.state.collectAsStateWithLifecycle()
     val event by viewModel.event.collectAsStateWithLifecycle()
@@ -110,6 +116,8 @@ fun JobDetailRoute(
             if (hasCameraPermission(context)) onTakePhoto(jobId) else cameraPermission.launch(Manifest.permission.CAMERA)
         },
         onOpenPhoto = { onOpenPhoto(jobId, it) },
+        onAddEntry = { onAddEntry(jobId, it) },
+        onOpenEntry = { onOpenEntry(jobId, it) },
     )
     if (cameraDenied) {
         AlertDialog(
@@ -148,10 +156,24 @@ fun JobDetailScreen(
     modifier: Modifier = Modifier,
     onTakePhoto: () -> Unit = {},
     onOpenPhoto: (String) -> Unit = {},
+    onAddEntry: (EntryKind) -> Unit = {},
+    onOpenEntry: (JobEntry) -> Unit = {},
 ) {
     val colors = SiteproofTheme.colors
     val locale = currentLocale()
     val canCapture = state.job != null && state.job.status != JobStatus.ARCHIVED
+    val scroll = rememberScrollState()
+    // When something new lands on the timeline (it goes at the end), scroll it into view.
+    var itemsSeen by rememberSaveable { mutableIntStateOf(-1) }
+    val itemCount = state.photos.size + state.entries.size
+    LaunchedEffect(state.loading, itemCount) {
+        if (state.loading) return@LaunchedEffect
+        if (itemsSeen in 0 until itemCount) {
+            withFrameNanos { } // let the new card be laid out first
+            scroll.animateScrollTo(scroll.maxValue)
+        }
+        itemsSeen = itemCount
+    }
     StatusBarIcons(light = true)
     Box(modifier.fillMaxSize()) {
     Column(
@@ -174,7 +196,7 @@ fun JobDetailScreen(
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
                 .background(MaterialTheme.colorScheme.background)
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scroll)
                 .navigationBarsPadding()
                 .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = if (canCapture) DOCK_CLEARANCE else 16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -182,13 +204,17 @@ fun JobDetailScreen(
             when {
                 state.notFound -> EmptyState(stringResource(R.string.job_not_found), "")
                 state.error -> EmptyState(stringResource(R.string.error_generic), "")
-                state.job != null -> JobBody(state.job, state.photos, canCapture, now, zone, locale, onOpenPhoto)
+                state.job != null -> JobBody(
+                    state.job, state.photos, state.entries, canCapture, now, zone, locale, onOpenPhoto, onOpenEntry,
+                )
             }
         }
     }
     if (canCapture) {
         CaptureDock(
             onTakePhoto = onTakePhoto,
+            onAddNote = { onAddEntry(EntryKind.NOTE) },
+            onAddMeasurement = { onAddEntry(EntryKind.MEASUREMENT) },
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .navigationBarsPadding()
@@ -346,11 +372,13 @@ private fun HeroSummary(job: Job, now: Instant, zone: ZoneId, locale: Locale) {
 private fun JobBody(
     job: Job,
     photos: List<Photo>,
+    entries: List<JobEntry>,
     canCapture: Boolean,
     now: Instant,
     zone: ZoneId,
     locale: Locale,
     onOpenPhoto: (String) -> Unit,
+    onOpenEntry: (JobEntry) -> Unit,
 ) {
     val colors = SiteproofTheme.colors
     if (!job.notes.isNullOrBlank()) {
@@ -359,17 +387,17 @@ private fun JobBody(
             Text(job.notes, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(16.dp))
         }
     }
-    if (photos.isEmpty()) {
+    if (photos.isEmpty() && entries.isEmpty()) {
         Overline(stringResource(R.string.job_timeline), colors.meta, Modifier.padding(start = 8.dp, top = 6.dp))
         Surface(shape = RoundedCornerShape(22.dp), color = colors.card, modifier = Modifier.fillMaxWidth()) {
             EmptyState(
                 title = stringResource(R.string.job_timeline_empty_title),
                 body = stringResource(
-                    if (canCapture) R.string.job_timeline_photos_empty_body else R.string.job_timeline_readonly_body,
+                    if (canCapture) R.string.job_timeline_capture_empty_body else R.string.job_timeline_readonly_body,
                 ),
             )
         }
     } else {
-        PhotoTimelineSection(photos, now, zone, locale, onOpenPhoto)
+        TimelineSection(photos, entries, now, zone, locale, onOpenPhoto, onOpenEntry)
     }
 }

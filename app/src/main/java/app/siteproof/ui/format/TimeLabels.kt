@@ -46,4 +46,16 @@ object TimeLabels {
         return if (sameDay) time(instant, zone, locale)
         else DateTimeFormatter.ofPattern("d MMM", locale).format(instant.atZone(zone))
     }
+
+    /** "08:15" today, "28 Nov, 08:15" earlier this year, else "28 Nov 2025, 08:15". */
+    fun dayAndTime(instant: Instant, now: Instant, zone: ZoneId, locale: Locale): String {
+        val at = instant.atZone(zone)
+        val today = now.atZone(zone).toLocalDate()
+        val time = time(instant, zone, locale)
+        return when {
+            at.toLocalDate() == today -> time
+            at.year == today.year -> DateTimeFormatter.ofPattern("d MMM", locale).format(at) + ", " + time
+            else -> DateTimeFormatter.ofPattern("d MMM yyyy", locale).format(at) + ", " + time
+        }
+    }
 }

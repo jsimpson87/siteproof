@@ -7,6 +7,8 @@ import app.siteproof.data.files.PhotoLoader
 import app.siteproof.data.location.AddressLookup
 import app.siteproof.data.location.PlatformAddressLookup
 import app.siteproof.data.repository.ClientRepository
+import app.siteproof.data.repository.EntryRepository
+import app.siteproof.data.repository.RoomEntryRepository
 import app.siteproof.data.repository.JobRepository
 import app.siteproof.data.repository.PhotoRepository
 import app.siteproof.data.repository.RoomClientRepository
@@ -41,6 +43,7 @@ class AppContainer(
     val jobRepository: JobRepository by lazy { RoomJobRepository(database, clock) }
     val clientRepository: ClientRepository by lazy { RoomClientRepository(database, clock) }
     val photoRepository: PhotoRepository by lazy { RoomPhotoRepository(database, mediaStorage, clock) }
+    val entryRepository: EntryRepository by lazy { RoomEntryRepository(database, clock) }
     val photoLoader: PhotoLoader by lazy { PhotoLoader(mediaStorage) }
     val addressLookup: AddressLookup by lazy { addressLookupOverride ?: PlatformAddressLookup(appContext) }
 }

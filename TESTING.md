@@ -53,9 +53,13 @@ CI uploads them as the **reports** artifact on every run.
 | `SiteproofAppTest` client tests (3) | New client from the job editor is chosen and shown on the job; search and choose an existing client, then remove it; client name required |
 | `MediaStorageTest` (7) | Path safety (no `..`, absolute or hidden paths), store with SHA-256 and no temp file left, never overwrite, EXIF-rotated size, non-images refused, decode sample size |
 | `RoomPhotoRepositoryTest` (8) | Add photo (file + rows, camera file removed), job count and ordering, oldest-first, deleted job refused, non-image refused, database failure removes the stored file, delete removes rows and file, unknown photo |
-| `PhotoTimelineTest` (4) | Days in local time, bursts within 5 minutes, input order, no burst across midnight |
+| `JobTimelineTest` (6) | Days in local time, bursts within 5 minutes, input order, no burst across midnight; notes/measurements placed by time and splitting a burst; photo first at equal times (was `PhotoTimelineTest`) |
+| `EntryInputTest` (5) | Note and measurement normalising (line breaks kept, spaces collapsed) and validation limits |
+| `RoomEntryRepositoryTest` (7) | Add note/measurement (normalised, timed, job count and order), invalid input saves nothing, missing/deleted job refused, edit keeps timeline time, wrong kind or unknown id refused, delete, entries hidden while the job is deleted |
+| `NotesAndMeasurementsTest` (8) | Dock shows Note/Photo/Measure; add note → timeline; add measurement → card; missing label refused; tap note → edit → saved; delete measurement after confirming; unsaved text asks before discarding; archived job shows notes without a dock |
+| `TimeLabelsTest.dayAndTime_…` | "Added" time with the date when not today |
 | `PhotoCaptureTest` (9) | Photo button and empty timeline; take 2 photos (fake camera) → timeline; camera failure message; camera unavailable; no permission → Open settings; flash cycles; viewer opens and deletes (last delete closes it); "+N" burst card; archived job has no Photo button |
-| `NavigationTest` camera/photo routes | Encoding round-trip and malformed routes |
+| `NavigationTest` camera/photo/entry routes | Encoding round-trip and malformed routes |
 | `SiteproofAppTest` (8) | Empty state in light, dark and 320×480 dp; create job → detail → back to list; title required; pick an earlier address; *Use current location* fills the address (fake location service) and explains when location is off |
 
 ## Verification log
@@ -64,6 +68,8 @@ Newest first. Record what was actually executed — not what was intended.
 
 | Date | Build | Check | Result |
 |---|---|---|---|
+| 2026-12-12 | C-2 local (branch `claude/dazzling-mccarthy-zaiflm`) | `assembleDebug`, `testDebugUnitTest` (128 tests), `lintDebug`, `assembleRelease` | ✅ Pass — 23 new tests. Two deliberate breakages (edit not saving the text; Note button doing nothing) made 4 tests fail, as they should. No new lint warnings (one found and fixed: length message made a plural) |
+| 2026-12-12 | C-2 local | Screens rendered with Robolectric (light and dark, 390×844 dp) | ✅ Timeline with photo burst, note and measurement cards and the three-button dock match the mockup; new-measurement errors and edit-note screens look right |
 | 2026-12-11 | C-1 CI run 48901132198 (`1ac2d8a`, workflow_dispatch) | `assembleDebug`, `testDebugUnitTest`, `lintDebug` | ✅ Pass — first run; all 60 tasks executed (none from cache). Device check still needed |
 | 2026-12-11 | C-1 local (branch `claude/dazzling-mccarthy-zaiflm`) | `assembleDebug`, `testDebugUnitTest` (105 tests), `lintDebug`, `assembleRelease` | ✅ Pass — first time this repo's full suite ran in a dev container (Android SDK installed in the session). 28 new tests; two deliberately wrong expectations were checked to fail. No new lint warnings |
 | 2026-12-11 | C-1 local | `aapt2 dump badging` on the release APK | ✅ `CAMERA` permission; `android.hardware.camera`, `.camera.any`, `.camera.autofocus` not required (first build showed `camera` as required — fixed) |
@@ -105,3 +111,9 @@ Newest first. Record what was actually executed — not what was intended.
       in portrait and landscape show upright on the timeline and in the
       viewer; flash off/auto/on works; another app holding the camera shows
       "The camera can't open"; photos survive closing and reopening the app.
+- [ ] Notes and measurements (C-2): Note opens with the keyboard up; a long
+      note (several paragraphs) saves and shows its first 8 lines on the
+      timeline; Measure → Next moves to Value → Done saves; back with unsaved
+      text asks to discard; edit and delete from the timeline; the new card
+      scrolls into view; TalkBack reads "Add note", "Add measurement" and
+      "Measurement, <label>: <value>".
