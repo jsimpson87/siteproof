@@ -79,6 +79,7 @@ Newest first. Record what was actually executed — not what was intended.
 
 | Date | Build | Check | Result |
 |---|---|---|---|
+| 2026-12-12 | R-1 CI run 48973077134 on `245ef10` | Android CI: build, unit + Robolectric tests, lint, release build | ✅ Pass — 60 actionable tasks, 60 executed (none from cache); debug APK uploaded as `siteproof-debug-apk` |
 | 2026-12-12 | R-1 local (branch `claude/dazzling-mccarthy-zaiflm`) | `assembleDebug`, `testDebugUnitTest` (185 tests), `lintDebug`, `assembleRelease` | ✅ Pass — 37 new tests. Two deliberate breakages (photos switch ignored; no room kept for a day heading) each made tests fail; the second first slipped through, so a new test was added that catches it. Lint found four new warnings — fixed; none added |
 | 2026-12-12 | R-1 local | `aapt2` on the release APK | ✅ FileProvider `app.siteproof.files` not exported, read grants only; no new permissions (camera, location, microphone still optional) |
 | 2026-12-12 | R-1 local | Report screen and PDF pages rendered with Robolectric (light and dark, 390×844 dp) | ✅ Preview, switches, buttons; PDF pages (header, photo rows, day headings, measurement, footer). Fixed: job notes indented as if timed; save button invisible in dark theme. The platform PDF writer itself is **not** exercised locally (native code) |

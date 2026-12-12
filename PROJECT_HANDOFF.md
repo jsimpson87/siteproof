@@ -55,7 +55,7 @@ flagships only. See ROADMAP.md › Product summary.
 - **R-1 PDF client report — Auto-tested locally** (2026-12-12) on the same
   branch: Report button on the job header, report screen with preview,
   options, share and save; PDF made with the platform PdfDocument. 185/185
-  tests, lint and release build pass locally; CI pending. The real PDF file
+  tests, lint and release build pass locally and in CI (run 48973077134). The real PDF file
   has not been produced yet (native code, not runnable in local tests):
   check it on a phone first. No business branding until S-1.
 - **Not started:** T-1 polish, B-1 onwards (see ROADMAP.md).

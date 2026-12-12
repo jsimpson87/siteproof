@@ -53,7 +53,7 @@ Priorities: **P0** release blocker for v1.0 · **P1** major improvement ·
 | C-2 | Notes and measurements | P0 | Auto-tested — CI green 2026-12-12 (run 48905414127); not yet checked on a device | 23 |
 | C-3 | Voice notes (record/playback) | P0 | Auto-tested 2026-12-12 (CI run 48921664282); not yet checked on a device | 20 |
 | T-1 | Job timeline (notes, voice, measurements alongside photos) | P0 | Partly done: photos (C-1), notes and measurements (C-2) and voice notes (C-3) in time order by day | — |
-| R-1 | PDF client report + share | P0 | Auto-tested locally 2026-12-12; CI pending; PDF output not yet checked on a device | 37 |
+| R-1 | PDF client report + share | P0 | Auto-tested 2026-12-12 (CI run 48973077134); PDF output not yet checked on a device | 37 |
 | B-1 | Backup export / restore with validation | P0 | Not started | — |
 | D-1 | Recently deleted (30-day recovery) | P0 | Not started (schema ready) | — |
 | S-1 | Business profile & settings | P0 | Not started | — |
@@ -379,7 +379,7 @@ one to work. What that does and does not settle:
         (with Try again) all handled; buttons disabled while it is being made.
   - [x] Unit, generator and UI tests pass locally (185 tests); lint adds no
         warnings (four new ones found and fixed).
-  - [ ] CI green.
+  - [x] CI green (run 48973077134, 60/60 tasks executed).
   - [ ] Checked on a real phone: the actual PDF (the platform PDF writer is
         native code and does not run in local tests: a stand-in draws the
         same pages into images), opened in a PDF viewer, printed, emailed;
