@@ -31,6 +31,7 @@ import app.siteproof.ui.navigation.SiteproofNavHost
 import app.siteproof.ui.navigation.rememberBackStack
 import app.siteproof.ui.photo.PhotoViewerRoute
 import app.siteproof.ui.voice.LocalVoicePlayer
+import app.siteproof.ui.report.ReportRoute
 import app.siteproof.ui.voice.RecordRoute
 import kotlinx.coroutines.launch
 
@@ -73,6 +74,7 @@ fun SiteproofApp(container: AppContainer) {
                         onAddEntry = { jobId, kind -> backStack.push(Route.Entry(jobId, kind, null)) },
                         onOpenEntry = { jobId, entry -> backStack.push(Route.Entry(jobId, entry.kind, entry.id)) },
                         onRecord = { backStack.push(Route.Record(it)) },
+                        onReport = { backStack.push(Route.Report(it)) },
                         onDeleted = { id ->
                             backStack.pop()
                             scope.launch {
@@ -105,6 +107,11 @@ fun SiteproofApp(container: AppContainer) {
                         container = container,
                         jobId = route.jobId,
                         onClose = { backStack.pop() },
+                    )
+                    is Route.Report -> ReportRoute(
+                        container = container,
+                        jobId = route.jobId,
+                        onBack = { backStack.pop() },
                     )
                     is Route.Entry -> EntryEditorRoute(
                         container = container,

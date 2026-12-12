@@ -20,6 +20,11 @@ All notable changes to Siteproof are documented here. Format based on
   for camera access the first time). Take several photos in a row with flash
   off/auto/on. Photos appear on the job's timeline by day and in bursts, open
   full screen (swipe between them) and can be deleted.
+- Client report: a **Report** button on the job screen makes a PDF of the
+  job (photos, notes, measurements and job notes, by day and time) with a
+  preview. Photos and times can be left out. **Share with client** sends it
+  with any app; **Save PDF to this phone** saves a copy. Photos go in without
+  their location data.
 - Notes and measurements: **Note** and **Measure** buttons beside Photo on
   the job screen. Notes and measurements (what was measured and the value
   with its unit) appear on the job's timeline in time order with the photos,

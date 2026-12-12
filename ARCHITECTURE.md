@@ -23,7 +23,7 @@
 | Settings | Jetpack DataStore | Added with S-1 |
 | Camera | CameraX 1.7 (core, camera2, lifecycle, compose) | Back camera, preview + still capture; behind `PhotoCamera` so tests use a fake |
 | Audio | `MediaRecorder` / `MediaPlayer` (platform) | AAC .m4a voice notes; behind `VoiceRecorder` / `VoicePlayer` so tests use fakes; no new dependency |
-| PDF | `android.graphics.pdf.PdfDocument` (platform) | No third-party PDF library |
+| PDF | `android.graphics.pdf.PdfDocument` (platform) | No third-party PDF library; behind `PdfOutput` because it is native code that local tests cannot run (a stand-in draws the same pages into images) |
 | Billing | Google Play Billing Library | Added with M-1 |
 | DI | Manual (`AppContainer`) | Revisit if it grows unwieldy |
 | Build | Gradle 9.9 (wrapper, checksum-pinned), AGP 9.5, version catalog | |
@@ -42,9 +42,13 @@ data/
     model/                Query result rows (e.g. job + counts)
   repository/             Job, Client, Photo, Voice and Entry (notes/measurements) repositories: entities <-> domain, validation
   location/               AddressLookup: one-off position + Geocoder (platform only)
+  report/                 ReportStyle (fonts, sizes, text measuring), ReportPainter (draws a page on a Canvas),
+                          PdfOutput (platform PdfDocument behind an interface), ReportGenerator (cache, preview)
   files/                  MediaStorage (safe paths, atomic store + SHA-256), PhotoLoader (downsampled, upright, cached)
 domain/model/             Job, JobInput (validation), AddressSuggestions, Photo, VoiceNote, JobEntry (Note, Measurement)
                           + EntryInput, JobTimeline (days; photo bursts, notes, measurements, voice notes in time order)
+domain/report/            ReportBuilder (job → report content in words), ReportLayout (content → positioned pages;
+                          pure, measures text through an interface), ReportFileName
 ui/
   SiteproofApp.kt         Root composable: navigation + app-level snackbar
   navigation/             Saveable back stack, one ViewModelStore per entry
@@ -54,6 +58,7 @@ ui/
   camera/                 PhotoCamera (CameraX impl), camera screen + ViewModel
   photo/                  Full-screen photo viewer
   entry/                  Note / measurement editor (add, edit, delete)
+  report/                 Client report screen (preview, options, share, save)
   voice/                  VoiceRecorder (MediaRecorder impl), VoicePlayer (MediaPlayer impl, one per app), record screen
   theme/                  Colour, typography, theme
 ```
@@ -107,6 +112,13 @@ never changes on edit (`updated_at` does). No schema change.
 stored like photos (temp file + rename + fsync, then one transaction). The
 recorder writes to `cacheDir/record/` first; that file is always deleted.
 `entry.body` is reserved for a transcript (V-1). No schema change.
+
+**Client reports (R-1):** made on demand into `cacheDir/reports/<random>/`
+and shared from there through a FileProvider (`res/xml/shared_files.xml`
+exposes only that folder); reports older than a day are removed each time a
+new one is made. Nothing is written to the `report` table yet (no report
+history UI); `include_in_report` is not yet used (every item goes in).
+Photos are drawn from scaled copies (about 115 dpi), never the originals.
 
 **Files:** media and reports live under app-private storage
 (`filesDir/media`, `filesDir/reports`), referenced by relative path so backups

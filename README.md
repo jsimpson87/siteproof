@@ -9,8 +9,8 @@ signal, keeps client data on the phone, and is sold as a one-time Pro unlock
 rather than a subscription.
 
 > **Status: early development (v0.1.0, unreleased).** Jobs, clients, job
-> photos, notes, measurements and voice notes work (not yet checked on a
-> real phone); reports, backup and Pro are still to come. See
+> photos, notes, measurements, voice notes and PDF client reports work (not
+> yet checked on a real phone); backup and Pro are still to come. See
 > [ROADMAP.md](ROADMAP.md) for what is planned and what is done.
 
 | Document | Purpose |

@@ -32,6 +32,8 @@ sealed interface Route {
     data class Camera(val jobId: String) : Route
     /** Voice note recorder. */
     data class Record(val jobId: String) : Route
+    /** The client report for a job (R-1). */
+    data class Report(val jobId: String) : Route
     /** Full-screen photo viewer, opened at [photoId]. */
     data class Photo(val jobId: String, val photoId: String) : Route
     /** Note or measurement editor; [entryId] null means "add a new one". */
@@ -44,6 +46,7 @@ internal fun Route.encode(): String = when (this) {
     is Route.JobEditor -> "edit/${jobId.orEmpty()}"
     is Route.Camera -> "camera/$jobId"
     is Route.Record -> "record/$jobId"
+    is Route.Report -> "report/$jobId"
     is Route.Photo -> "photo/$jobId/$photoId"
     is Route.Entry -> "entry/${kind.name}/$jobId/${entryId.orEmpty()}"
 }
@@ -53,6 +56,7 @@ internal fun decodeRoute(value: String): Route = when {
     value.startsWith("edit/") -> Route.JobEditor(value.removePrefix("edit/").ifEmpty { null })
     value.startsWith("camera/") && value.length > 7 -> Route.Camera(value.removePrefix("camera/"))
     value.startsWith("record/") && value.length > 7 -> Route.Record(value.removePrefix("record/"))
+    value.startsWith("report/") && value.length > 7 -> Route.Report(value.removePrefix("report/"))
     value.startsWith("photo/") -> value.removePrefix("photo/").split('/').let { parts ->
         if (parts.size == 2 && parts.all { it.isNotEmpty() }) Route.Photo(parts[0], parts[1]) else Route.Jobs
     }

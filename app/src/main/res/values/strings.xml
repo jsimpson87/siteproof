@@ -216,4 +216,55 @@
         <item quantity="one">%d second</item>
         <item quantity="other">%d seconds</item>
     </plurals>
+
+    <!-- R-1 Client report: screen -->
+    <string name="report_action">Report</string>
+    <string name="report_title">Client report</string>
+    <string name="report_preparing">Preparing report…</string>
+    <string name="report_failed_title">Couldn’t make the report</string>
+    <string name="report_failed_body">Something went wrong while making the PDF.</string>
+    <string name="report_try_again">Try again</string>
+    <string name="report_preview_description">Report preview, page %1$d of %2$d</string>
+    <plurals name="report_pages">
+        <item quantity="one">%d page</item>
+        <item quantity="other">%d pages</item>
+    </plurals>
+    <string name="report_option_photos">Include photos</string>
+    <plurals name="report_option_photos_hint">
+        <item quantity="one">%d photo</item>
+        <item quantity="other">%d photos</item>
+    </plurals>
+    <string name="report_option_photos_none">No photos on this job yet</string>
+    <string name="report_option_times">Show capture times</string>
+    <string name="report_option_times_hint">Time beside each item</string>
+    <string name="report_privacy_note">Photos go in without their location data. Voice recordings are not included.</string>
+    <string name="report_save">Save PDF to this phone</string>
+    <string name="report_share">Share with client</string>
+    <string name="report_share_chooser">Share report</string>
+    <string name="report_share_subject">%1$s – work report</string>
+    <string name="report_saved">Report saved</string>
+    <string name="report_save_failed">Couldn’t save the report. Try again or pick another place.</string>
+    <string name="report_no_app">No app on this phone can share the report.</string>
+    <string name="report_file_suffix">work report</string>
+
+    <!-- R-1 Client report: words inside the PDF -->
+    <string name="report_pdf_overline">WORK REPORT</string>
+    <string name="report_pdf_job_notes">Job notes</string>
+    <string name="report_pdf_completed">Completed</string>
+    <string name="report_pdf_empty">Nothing has been recorded on this job yet.</string>
+    <plurals name="report_pdf_photos">
+        <item quantity="one">%d photo</item>
+        <item quantity="other">%d photos</item>
+    </plurals>
+    <plurals name="report_pdf_notes">
+        <item quantity="one">%d note</item>
+        <item quantity="other">%d notes</item>
+    </plurals>
+    <plurals name="report_pdf_measurements">
+        <item quantity="one">%d measurement</item>
+        <item quantity="other">%d measurements</item>
+    </plurals>
+    <string name="report_pdf_prepared">Prepared %1$s</string>
+    <string name="report_pdf_page">Page %1$d of %2$d</string>
+    <string name="report_pdf_photo_missing">Photo unavailable</string>
 </resources>

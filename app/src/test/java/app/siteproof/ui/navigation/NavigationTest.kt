@@ -17,6 +17,7 @@ class NavigationTest {
             Route.JobEditor("abc"),
             Route.Camera("job-1"),
             Route.Record("job-1"),
+            Route.Report("job-1"),
             Route.Photo("job-1", "photo-9"),
             Route.Entry("job-1", EntryKind.NOTE, null),
             Route.Entry("job-1", EntryKind.MEASUREMENT, "entry-4"),
@@ -30,6 +31,7 @@ class NavigationTest {
         assertEquals(Route.Jobs, decodeRoute("settings"))
         assertEquals(Route.Jobs, decodeRoute("camera/"))
         assertEquals(Route.Jobs, decodeRoute("record/"))
+        assertEquals(Route.Jobs, decodeRoute("report/"))
         assertEquals(Route.Jobs, decodeRoute("photo/job-1"))
         assertEquals(Route.Jobs, decodeRoute("photo/job-1/"))
         assertEquals(Route.Jobs, decodeRoute("photo/a/b/c"))

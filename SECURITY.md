@@ -52,14 +52,20 @@ SDKs**. Adding any of these requires owner approval and a Data safety update.
   `filesDir/media/voice/` (same path checks as photos); the cache copy is
   always deleted. Playback stops when the user leaves the job or the app.
   Nothing is transcribed or sent anywhere (on-device transcription is V-1).
-- **Report privacy:** location metadata is stripped from images placed in
-  client reports by default.
+- **Report privacy:** photos are drawn into the PDF as pixels, so no EXIF
+  data (location, camera, time) is carried into a report. The report shows
+  what the user recorded: job title, client name and site address, notes and
+  measurements; client phone and email are not included. Reports are made
+  in the app's cache and leave the phone only when the user shares or saves
+  one.
 - **Backups (B-1):** imports are validated before anything is written: archive
   structure, manifest version, path traversal (`..`, absolute paths), file
   sizes, SHA-256 of every file, and schema compatibility. Restore is
   all-or-nothing.
 - **Sharing:** files are shared via `FileProvider` content URIs with
-  temporary read grants, never `file://` paths.
+  temporary read grants, never `file://` paths. The provider is not exported
+  and exposes only `cacheDir/reports/` (R-1). Saving uses the system
+  document picker, so the app needs no storage permission.
 - **Release builds:** R8 shrinking/obfuscation; debuggable off; cleartext
   traffic is off by default on target 28+.
 

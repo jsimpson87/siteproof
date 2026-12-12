@@ -62,6 +62,12 @@ CI uploads them as the **reports** artifact on every run.
 | `DurationLabelsTest` (2) | "0:42", "1:05", "1:02:03"; spoken minutes/seconds rounding |
 | `JobTimelineTest.voiceNotes_…` | Voice notes placed by time and splitting a photo burst |
 | `NavigationTest` record route | Encoding, malformed route, recorder never restored after process death |
+| `ReportBuilderTest` (6) | Report content: days in time order, job notes first, photos/times switches, client/address/"Completed", empty job, photo shapes |
+| `ReportLayoutTest` (11) | Pages: header, footers "Page x of y", nothing in the footer, photos keep shape, headings never stranded, long notes split with no words lost, paragraphs, time column, measurement values right-aligned, empty report, A4 vs Letter |
+| `ReportFileNameTest` (4) | Safe file names: punctuation dropped, other languages kept, fallback, length limit |
+| `ReportGeneratorTest` (7) | Real fonts and text measuring (Robolectric), file written atomically, missing photo placeholder, failed write leaves nothing, day-old reports cleared, preview size and pixels, discard |
+| `ClientReportTest` (9) | Report button → report screen with preview; photos/times switches remake it; no photos → switch disabled; share hands a FileProvider link to the chooser (and it reads back); save copies the PDF and says so; save failure; cancelled picker; failed report → Try again |
+| `NavigationTest` report route | Encoding, malformed route |
 | `VoiceNotesTest` (11) | Dock has Voice; record → stop → card "Play voice note, 42 seconds"; cancel asks then discards; leaving the app saves; 10-minute limit saves and says so; microphone busy; no access → Open settings; play/pause; unplayable recording message; delete from options after confirming (file removed); archived job plays but cannot record |
 | `PhotoCaptureTest` (9) | Photo button and empty timeline; take 2 photos (fake camera) → timeline; camera failure message; camera unavailable; no permission → Open settings; flash cycles; viewer opens and deletes (last delete closes it); "+N" burst card; archived job has no Photo button |
 | `NavigationTest` camera/photo/entry routes | Encoding round-trip and malformed routes |
@@ -73,6 +79,9 @@ Newest first. Record what was actually executed — not what was intended.
 
 | Date | Build | Check | Result |
 |---|---|---|---|
+| 2026-12-12 | R-1 local (branch `claude/dazzling-mccarthy-zaiflm`) | `assembleDebug`, `testDebugUnitTest` (185 tests), `lintDebug`, `assembleRelease` | ✅ Pass — 37 new tests. Two deliberate breakages (photos switch ignored; no room kept for a day heading) each made tests fail; the second first slipped through, so a new test was added that catches it. Lint found four new warnings — fixed; none added |
+| 2026-12-12 | R-1 local | `aapt2` on the release APK | ✅ FileProvider `app.siteproof.files` not exported, read grants only; no new permissions (camera, location, microphone still optional) |
+| 2026-12-12 | R-1 local | Report screen and PDF pages rendered with Robolectric (light and dark, 390×844 dp) | ✅ Preview, switches, buttons; PDF pages (header, photo rows, day headings, measurement, footer). Fixed: job notes indented as if timed; save button invisible in dark theme. The platform PDF writer itself is **not** exercised locally (native code) |
 | 2026-12-12 | C-3 CI run 48921664282 on `0f6b4a3` | Android CI: build, unit + Robolectric tests, lint, release build | ✅ Pass — 60 actionable tasks, 60 executed (none from cache); debug APK uploaded as `siteproof-debug-apk` |
 | 2026-12-12 | C-3 local (branch `claude/dazzling-mccarthy-zaiflm`) | `assembleDebug`, `testDebugUnitTest` (148 tests), `lintDebug`, `assembleRelease` | ✅ Pass — 20 new tests. Two deliberate breakages (no save when leaving the app; no 10-minute limit) each failed exactly their test. Lint found two new plural candidates — fixed; no new warnings |
 | 2026-12-12 | C-3 local | `aapt2 dump badging` on the release APK | ✅ `RECORD_AUDIO` requested; `android.hardware.microphone` not required (camera and location still not required) |
@@ -133,3 +142,9 @@ Newest first. Record what was actually executed — not what was intended.
       note then another (first stops); incoming call during recording and
       during playback; Bluetooth headset; leave the app mid-recording (saved
       on return); 10-minute limit; delete removes the card; TalkBack labels.
+- [ ] Client report (R-1): Report opens the preview; swipe pages; switches
+      remake it; Share with client → Gmail/Outlook/WhatsApp attach the PDF;
+      Save → Downloads and Drive; open the PDF in a viewer (text selectable,
+      photos sharp and upright, no cut-off text); print one page; note the
+      file size with 5 and with 20+ photos; Letter (US phone) vs A4; TalkBack
+      reads the switches and buttons.

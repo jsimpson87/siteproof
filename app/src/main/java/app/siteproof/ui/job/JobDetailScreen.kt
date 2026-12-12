@@ -1,6 +1,7 @@
 package app.siteproof.ui.job
 
 import android.Manifest
+import androidx.annotation.DrawableRes
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -86,6 +88,7 @@ fun JobDetailRoute(
     onAddEntry: (jobId: String, kind: EntryKind) -> Unit = { _, _ -> },
     onOpenEntry: (jobId: String, entry: JobEntry) -> Unit = { _, _ -> },
     onRecord: (jobId: String) -> Unit = {},
+    onReport: (jobId: String) -> Unit = {},
 ) {
     val viewModel: JobDetailViewModel = viewModel(
         factory = JobDetailViewModel.factory(
@@ -138,6 +141,7 @@ fun JobDetailRoute(
         onOpenPhoto = { onOpenPhoto(jobId, it) },
         onAddEntry = { onAddEntry(jobId, it) },
         onOpenEntry = { onOpenEntry(jobId, it) },
+        onReport = { onReport(jobId) },
         onRecord = {
             if (hasMicrophonePermission(context)) {
                 onRecord(jobId)
@@ -207,6 +211,7 @@ fun JobDetailScreen(
     onOpenEntry: (JobEntry) -> Unit = {},
     onRecord: () -> Unit = {},
     onDeleteVoiceNote: (VoiceNote) -> Unit = {},
+    onReport: () -> Unit = {},
 ) {
     val colors = SiteproofTheme.colors
     val locale = currentLocale()
@@ -236,7 +241,7 @@ fun JobDetailScreen(
                 .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 26.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            HeaderActions(job = state.job, onBack = onBack, onEdit = onEdit, onSetStatus = onSetStatus, onDelete = onDelete)
+            HeaderActions(job = state.job, onBack = onBack, onReport = onReport, onEdit = onEdit, onSetStatus = onSetStatus, onDelete = onDelete)
             state.job?.let { job -> HeroSummary(job, now, zone, locale) }
         }
         Column(
@@ -287,6 +292,7 @@ private val DOCK_CLEARANCE = 120.dp
 private fun HeaderActions(
     job: Job?,
     onBack: () -> Unit,
+    onReport: () -> Unit,
     onEdit: () -> Unit,
     onSetStatus: (JobStatus) -> Unit,
     onDelete: () -> Unit,
@@ -304,22 +310,9 @@ private fun HeaderActions(
         )
         Spacer(Modifier.weight(1f))
         if (job != null) {
-            Surface(
-                onClick = onEdit,
-                shape = RoundedCornerShape(22.dp),
-                color = colors.heroRaised,
-                contentColor = colors.onHero,
-                modifier = Modifier.height(44.dp),
-            ) {
-                Row(
-                    Modifier.padding(horizontal = 16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Icon(painterResource(R.drawable.ic_edit), contentDescription = null, modifier = Modifier.size(18.dp))
-                    Text(stringResource(R.string.job_edit), style = MaterialTheme.typography.labelLarge)
-                }
-            }
+            HeaderPill(R.drawable.ic_report, stringResource(R.string.report_action), onReport)
+            Spacer(Modifier.width(6.dp))
+            HeaderPill(R.drawable.ic_edit, stringResource(R.string.job_edit), onEdit)
             Box {
                 CircleIconButton(
                     icon = R.drawable.ic_more,
@@ -369,6 +362,28 @@ private fun HeaderActions(
                 TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.action_cancel)) }
             },
         )
+    }
+}
+
+/** A labelled 44 dp pill on the dark job header (Report, Edit). */
+@Composable
+private fun HeaderPill(@DrawableRes icon: Int, label: String, onClick: () -> Unit) {
+    val colors = SiteproofTheme.colors
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(22.dp),
+        color = colors.heroRaised,
+        contentColor = colors.onHero,
+        modifier = Modifier.height(44.dp),
+    ) {
+        Row(
+            Modifier.padding(horizontal = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(18.dp))
+            Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+        }
     }
 }
 

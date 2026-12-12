@@ -53,7 +53,7 @@ Priorities: **P0** release blocker for v1.0 · **P1** major improvement ·
 | C-2 | Notes and measurements | P0 | Auto-tested — CI green 2026-12-12 (run 48905414127); not yet checked on a device | 23 |
 | C-3 | Voice notes (record/playback) | P0 | Auto-tested 2026-12-12 (CI run 48921664282); not yet checked on a device | 20 |
 | T-1 | Job timeline (notes, voice, measurements alongside photos) | P0 | Partly done: photos (C-1), notes and measurements (C-2) and voice notes (C-3) in time order by day | — |
-| R-1 | PDF client report + share | P0 | Not started | — |
+| R-1 | PDF client report + share | P0 | Auto-tested locally 2026-12-12; CI pending; PDF output not yet checked on a device | 37 |
 | B-1 | Backup export / restore with validation | P0 | Not started | — |
 | D-1 | Recently deleted (30-day recovery) | P0 | Not started (schema ready) | — |
 | S-1 | Business profile & settings | P0 | Not started | — |
@@ -190,9 +190,9 @@ Priorities: **P0** release blocker for v1.0 · **P1** major improvement ·
         prompt and denial, photo orientation, TalkBack labels, low storage.
 - **Not in C-1 (proposed for later):** captions, pinch-to-zoom in the viewer,
   front camera, importing from the gallery, choosing which photos go in the
-  report (`include_in_report` exists; R-1), removing photo files when a job is
-  permanently purged (with D-1). Photos are kept at full camera resolution;
-  reports will use scaled copies (R-1).
+  report (`include_in_report` exists; see R-1), removing photo files when a
+  job is permanently purged (with D-1). Photos are kept at full camera
+  resolution; reports use scaled copies (R-1).
 
 ### C-2 Notes and measurements — Auto-tested
 
@@ -349,6 +349,57 @@ one to work. What that does and does not settle:
 - **Y-4 Integrations.** QuickBooks, Xero, card payments: external services,
   fees and compliance.
 - **Y-5 Web viewer.** Only possible with Y-1 or Y-3.
+
+### R-1 PDF client report — Auto-tested
+
+- **Requirements:** a **Report** button on the job header (approved mockup
+  v2; Edit stays beside it) opens the client report screen: a live preview of
+  the PDF (swipe between pages), **Include photos** and **Show capture times**
+  switches, **Share with client** (any app: email, messaging, Drive) and
+  **Save PDF to this phone** (the system "Save to" picker, no storage
+  permission). The PDF: "WORK REPORT", job title, client and site address,
+  dates, a count of photos/notes/measurements, the job notes, then each day in
+  time order with photos (never cropped, two per row), notes and
+  measurements, and "Prepared <date> · Page x of y" on every page. A4, or US
+  Letter in the US, Canada, Mexico and parts of Latin America and the
+  Philippines. Words follow the phone's language.
+- **Acceptance criteria:**
+  - [x] Content in time order by day; job notes first; photos optional;
+        times optional; empty job says so; completed jobs say "Completed".
+  - [x] Pages: day headings never left at the foot of a page, nothing runs
+        into the footer, long notes continue on the next page with no words
+        lost, photos keep their shape.
+  - [x] Photos placed as pixels only, so no location or other photo metadata
+        goes into the PDF; missing photo files show "Photo unavailable"
+        instead of failing.
+  - [x] Shared through a FileProvider link (read-only, only to the chosen
+        app); file named "<job title> - work report.pdf" with unsafe
+        characters removed.
+  - [x] Save, save failure, cancelled picker, a report that cannot be made
+        (with Try again) all handled; buttons disabled while it is being made.
+  - [x] Unit, generator and UI tests pass locally (185 tests); lint adds no
+        warnings (four new ones found and fixed).
+  - [ ] CI green.
+  - [ ] Checked on a real phone: the actual PDF (the platform PDF writer is
+        native code and does not run in local tests: a stand-in draws the
+        same pages into images), opened in a PDF viewer, printed, emailed;
+        file size with 20+ photos; share sheet targets; save to Downloads and
+        Drive; Letter vs A4; TalkBack.
+- **Differs from the mockup:** no business logo, name or licence number yet
+  (they come from S-1 Business profile); no **Include voice transcripts**
+  switch until V-1 exists (voice recordings are never in the PDF); the
+  **Remove photo location** switch is replaced by a sentence, because the PDF
+  never contains photo location data in the first place.
+- **Known risks:** PDF file size is only known on a device. Photos are drawn
+  at about 115 dpi; Android's PDF writer may compress them less well than a
+  JPEG, so a report with many photos could be several MB. If so, the fix is
+  to lower the resolution or move to a PDF library (owner approval needed for
+  a new dependency).
+- **Not in R-1 (proposed for later):** choosing individual photos/notes to
+  leave out (`include_in_report` exists in the schema), a list of reports
+  already sent (the `report` table exists; reports are cached for a day and
+  remade on demand), business branding (S-1), client signature (K-6),
+  templates (G-4/K-5), voice transcripts (V-1).
 
 ### J-1 … P-1
 

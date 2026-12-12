@@ -6,6 +6,10 @@ import app.siteproof.data.files.MediaStorage
 import app.siteproof.data.files.PhotoLoader
 import app.siteproof.data.location.AddressLookup
 import app.siteproof.data.location.PlatformAddressLookup
+import app.siteproof.data.report.AndroidPdfOutput
+import app.siteproof.data.report.PdfOutput
+import app.siteproof.data.report.ReportGenerator
+import app.siteproof.data.report.ReportStyle
 import app.siteproof.data.repository.ClientRepository
 import app.siteproof.data.repository.EntryRepository
 import app.siteproof.data.repository.RoomEntryRepository
@@ -28,7 +32,8 @@ import java.time.Clock
 /**
  * Manual dependency container (see ARCHITECTURE.md). Tests pass an in-memory
  * database factory, a fixed clock, a fake address lookup, a temporary media
- * folder, a fake camera and a fake voice recorder and player.
+ * folder, a fake camera, a fake voice recorder and player, and a PDF stand-in
+ * (the platform PDF writer does not run in local tests).
  */
 class AppContainer(
     context: Context,
@@ -41,6 +46,7 @@ class AppContainer(
     /** Makes the recorder for one visit to the record screen. */
     val voiceRecorderFactory: (Context) -> VoiceRecorder = ::MediaRecorderVoiceRecorder,
     voicePlayerOverride: VoicePlayer? = null,
+    private val pdfOutput: PdfOutput = AndroidPdfOutput,
 ) {
     val appContext: Context = context.applicationContext
     val mediaStorage: MediaStorage by lazy { MediaStorage(mediaRoot ?: File(appContext.filesDir, "media")) }
@@ -61,5 +67,10 @@ class AppContainer(
 
     /** One player for the whole app, so only one voice note plays at a time. */
     val voicePlayer: VoicePlayer by lazy { voicePlayerOverride ?: MediaPlayerVoicePlayer(appContext, mediaStorage) }
+    /** Cached client reports; shared from here through the FileProvider (res/xml/shared_files.xml). */
+    val reportDir: File by lazy { File(appContext.cacheDir, "reports") }
+    val reportGenerator: ReportGenerator by lazy {
+        ReportGenerator(ReportStyle(appContext), photoLoader, pdfOutput, reportDir, clock)
+    }
     val addressLookup: AddressLookup by lazy { addressLookupOverride ?: PlatformAddressLookup(appContext) }
 }

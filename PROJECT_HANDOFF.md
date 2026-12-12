@@ -52,7 +52,13 @@ flagships only. See ROADMAP.md › Product summary.
   lint and release build pass locally and in CI (run 48921664282); not yet
   checked on a real phone. The card shows a progress bar instead of the mockup's waveform (see
   ROADMAP C-3).
-- **Not started:** T-1 polish, R-1 onwards (see ROADMAP.md).
+- **R-1 PDF client report — Auto-tested locally** (2026-12-12) on the same
+  branch: Report button on the job header, report screen with preview,
+  options, share and save; PDF made with the platform PdfDocument. 185/185
+  tests, lint and release build pass locally; CI pending. The real PDF file
+  has not been produced yet (native code, not runnable in local tests):
+  check it on a phone first. No business branding until S-1.
+- **Not started:** T-1 polish, B-1 onwards (see ROADMAP.md).
 
 ## Decisions made (with owner approval)
 
@@ -87,8 +93,8 @@ target 36 / compile 37.2.
 2. Review Dependabot PRs #1–#4 (GitHub Actions major-version bumps).
 3. Merge J-2 Clients (PR #5), then C-1 photo capture (branch
    `claude/dazzling-mccarthy-zaiflm`, which now also holds C-2 notes and
-   measurements and C-3 voice notes); then T-1 timeline,
-   R-1 PDF report, B-1 backup/restore, D-1 recently deleted, S-1 settings,
+   measurements, C-3 voice notes and R-1 PDF report); then T-1 timeline,
+   B-1 backup/restore, D-1 recently deleted, S-1 settings,
    M-1 Pro unlock, A-1/L-1/P-1 release prep.
 4. Competitor-gap items (ROADMAP K-1…K-9, Y-1…Y-5) were proposed on
    2026-12-12; build the K items after the P0 list, one at a time. The Y items
