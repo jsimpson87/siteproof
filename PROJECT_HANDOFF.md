@@ -65,6 +65,7 @@ flagships only. See ROADMAP.md › Product summary.
 | Working name | Siteproof (trademark check pending, RB-2) |
 | Application ID | `app.siteproof` (provisional, RB-1) |
 | Min SDK | 26 (Android 8.0) |
+| Outside services | 2026-12-12: owner approved using outside services wherever a feature needs one to work (ROADMAP K-3 network time, Y-1…Y-5). Not covered by this approval, so each still comes back to the owner: the account, billing and API keys (only the owner can create them), the monthly cost once known, and the privacy-policy and Play data-safety wording. The offline core stays free of any account or server. |
 | UI design | Mockups v2 (premium) approved 2026-12-05, incl. Scan in capture dock and bundled Inter/Inter Tight |
 | Address entry | 2026-12-05: step 1 free (current location via platform Geocoder + earlier addresses); step 2 Google Places autocomplete, using the owner's Google Cloud billing with a daily cap and a key restricted to the app |
 

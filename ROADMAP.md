@@ -30,7 +30,10 @@ Priorities: **P0** release blocker for v1.0 · **P1** major improvement ·
 - **Proposition:** capture everything about a job offline, produce a clean
   client report in under a minute, keep data on the device, pay once.
 - **Business model:** free tier + one-time **Pro** unlock via Google Play
-  Billing. No accounts, servers, ads or tracking.
+  Billing. No accounts, servers, ads or tracking in the core app. Since
+  2026-12-12 the owner has approved outside services for the optional
+  features that cannot work without one (Y-1…Y-5, K-3 network time); the
+  core stays fully offline and usable with no account.
 - **AI positioning:** features that run on every supported phone
   (document/receipt scanning, serial-plate OCR) come first; on-device
   speech-to-text where the device supports it; Gemini Nano summaries are a
@@ -73,18 +76,18 @@ Priorities: **P0** release blocker for v1.0 · **P1** major improvement ·
 | Z-2 | Wear OS quick capture | P3 | Not started | — |
 | K-1 | Photo markup: draw, arrows, text on a photo (original kept) | P1 | Proposed — not started | — |
 | K-2 | Photo tags (room, trade, stage) and filtering | P1 | Proposed — needs schema change approval | — |
-| K-3 | Stamped photos: date, time, address and GPS burned in (optional) | P1 | Proposed — see note on "verified" | — |
+| K-3 | Stamped photos: date, time, address and GPS burned in (optional) | P1 | Proposed — network time source approved 2026-12-12 | — |
 | K-4 | Floor-plan / site-plan pinning: drop pins on an imported plan, link photos | P2 | Proposed — not started | — |
 | K-5 | Checklists and inspection forms with templates (absorbs G-4) | P1 | Proposed — needs schema change approval | — |
 | K-6 | Client sign-off: signature on a report or form | P2 | Proposed — after R-1 / K-5 | — |
 | K-7 | Quotes and invoices (offline, PDF, numbering, tax) | P1 | Proposed — needs schema change approval | — |
 | K-8 | Job scheduling: date/time, calendar view, reminders | P1 | Proposed — needs schema change approval | — |
 | K-9 | Data export: CSV and an accounting-friendly file (offline stand-in for integrations) | P2 | Proposed — not started | — |
-| Y-1 | Cloud backup and sync to a second device | P3 | Blocked — owner decision (server, account, cost) | — |
-| Y-2 | Online share link / client gallery | P3 | Blocked — owner decision (hosting, cost, privacy) | — |
-| Y-3 | Team: shared jobs, assignments, comments, permissions (was Z-1) | P3 | Blocked — owner decision (server, accounts, cost) | — |
-| Y-4 | Accounting (QuickBooks, Xero) and payment integrations (was part of Z-3) | P3 | Blocked — owner decision (external services, fees) | — |
-| Y-5 | Web / desktop viewer | P3 | Blocked — needs Y-1 or Y-3 | — |
+| Y-1 | Cloud backup and sync to a second device | P2 | Services approved 2026-12-12 — needs design, owner's accounts/keys, cost check | — |
+| Y-2 | Online share link / client gallery | P2 | Services approved 2026-12-12 — needs Y-1 foundation, hosting account, cost check | — |
+| Y-3 | Team: shared jobs, assignments, comments, permissions (was Z-1) | P3 | Services approved 2026-12-12 — needs Y-1 first, then a design and a cost check | — |
+| Y-4 | Accounting (QuickBooks, Xero) and payment integrations (was part of Z-3) | P3 | Services approved 2026-12-12 — needs K-7 first, developer accounts and keys | — |
+| Y-5 | Web / desktop viewer | P3 | Not started — needs Y-1 or Y-3 | — |
 | Z-3 | _Split: offline quotes and invoices are K-7; accounting and payment integrations are Y-4_ | — | — | — |
 | Z-4 | Additional languages | P3 | Not started | — |
 
@@ -298,8 +301,9 @@ tested migration.
   picture. Honest limit: a phone clock can be changed, so an on-device stamp
   is _tamper-evident at best_ (we already store a SHA-256 of every photo), not
   proof. Time that competitors call "verified" comes from a network time
-  source; using one is an external-service decision for the owner. The app
-  would record whether a network time check was possible.
+  source. Approved 2026-12-12: a public network time server (for example
+  Android's own `time.android.com`), which receives no job data. The app
+  records whether a check was possible, and the stamp says so.
 - **K-4 Floor-plan pinning.** Import a plan (image, later PDF), place pins,
   link each pin to photos and notes.
 - **K-5 Checklists and forms.** Reusable templates (inspection, commissioning,
@@ -317,12 +321,23 @@ tested migration.
 - **K-9 Export.** CSV of jobs, materials and invoices, and a file accountants
   can import. This is the no-server substitute for Y-4.
 
-**Y items (change the product promise: "no accounts, servers, tracking")**
+**Y items (add optional services to a product that was "no accounts, no
+servers")**
 
-Each needs an explicit owner decision on cost, privacy policy changes and who
-runs it. Options that avoid our own server exist for some (for example
-backup to the user's own Google Drive, like J-1b needing a Google Cloud
-project); they are listed so they can be chosen, not assumed.
+On 2026-12-12 the owner approved outside services wherever a feature needs
+one to work. What that does and does not settle:
+
+- Approved: choosing and integrating the service for each item; keeping the
+  free offline core working with no account.
+- Still comes back to the owner before it goes live: creating the accounts,
+  billing and keys (only the owner can; keys go in GitHub secrets, never the
+  repo); the expected monthly cost, once known, since some services bill by
+  use; and the privacy policy and Play data-safety wording (RB-5), which must
+  describe any data that leaves the phone.
+- Each item is still built one at a time with its own requirements, mockup
+  (for UI) and tests. Cheaper designs that avoid running our own server are
+  preferred where they work, for example backup to the user's own Google
+  Drive.
 
 - **Y-1 Cloud backup and sync.** Free local backup (B-1) stays. Options: the
   user's own Google Drive, or our own service.
