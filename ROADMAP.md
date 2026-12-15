@@ -54,7 +54,7 @@ Priorities: **P0** release blocker for v1.0 · **P1** major improvement ·
 | C-3 | Voice notes (record/playback) | P0 | Auto-tested 2026-12-12 (CI run 48921664282); not yet checked on a device | 20 |
 | T-1 | Job timeline (notes, voice, measurements alongside photos) | P0 | Partly done: photos (C-1), notes and measurements (C-2) and voice notes (C-3) in time order by day | — |
 | R-1 | PDF client report + share | P0 | Auto-tested 2026-12-12 (CI run 48973077134); PDF output not yet checked on a device | 37 |
-| B-1 | Backup export / restore with validation | P0 | Not started | — |
+| B-1 | Backup export / restore with validation | P0 | Auto-tested locally 2026-12-15; CI pending; not yet checked on a phone | 36 |
 | D-1 | Recently deleted (30-day recovery) | P0 | Not started (schema ready) | — |
 | S-1 | Business profile & settings | P0 | Not started | — |
 | M-1 | Pro unlock (Play Billing) | P0 | Not started | — |
@@ -400,6 +400,65 @@ one to work. What that does and does not settle:
   already sent (the `report` table exists; reports are cached for a day and
   remade on demand), business branding (S-1), client signature (K-6),
   templates (G-4/K-5), voice transcripts (V-1).
+
+### B-1 Backup and restore — Auto-tested
+
+- **Requirements:** a **Backup and restore** button on the Jobs screen opens
+  a screen with **Back up now** (the system "Save to" picker; suggested name
+  "Siteproof backup <date>.zip") and **Choose backup file** (the system file
+  picker). It shows what is on the phone (jobs, clients, photos, voice notes,
+  total size) and when the last backup was made. Backups are free (never
+  Pro-gated) and need no account or storage permission.
+- **Format:** one zip: `media/<path>` for every photo and voice note,
+  `data.json` (every client, job, entry and media row, deleted ones too) and
+  `manifest.json` (format version 1, database schema version, time, app
+  version, size and SHA-256 of `data.json` and of every file). Generated PDF
+  reports are not included; they can be made again.
+- **Restore only adds** (decision taken in this change, to be confirmed by
+  the owner): anything in the backup whose id is not on the phone is added
+  with its files; nothing already on the phone is changed or removed, so
+  restoring the same backup twice adds nothing. A job deleted on this phone
+  after the backup was made comes back. The alternative, "replace
+  everything", was not built because it destroys data.
+- **Acceptance criteria:**
+  - [x] Backup then restore on an empty phone reproduces every row and every
+        file byte for byte (deleted jobs come back deleted).
+  - [x] The whole file is checked before anything is written: not a zip or
+        not a Siteproof backup; cut off; made by a newer app (format or
+        schema); a file or `data.json` that fails its SHA-256; files the
+        manifest does not list; paths that leave the media folder (`..`,
+        absolute, hidden); duplicate ids; rows pointing at missing jobs,
+        clients or entries; wrong field types; unknown status values.
+        Each gives its own message, and nothing changes.
+  - [x] All or nothing: files are written (temporary file, fsync, rename),
+        then all rows go in one transaction; if anything fails, the files
+        written so far are removed. Once started, a restore cannot be
+        stopped half-way. Not enough free space is caught first (needs the
+        files' size plus 50 MB, as Android's StorageManager counts it).
+  - [x] A different file already at a backup file's path is a conflict and
+        is left alone; the same file is reused.
+  - [x] Photos or voice notes missing from the phone when backing up are
+        counted and reported; their rows are still backed up. Files whose
+        checksum no longer matches are backed up as they are and reported.
+  - [x] Asks before restoring ("Made <date>. It adds 2 jobs, … N jobs
+        already on this phone stay as they are."); a backup with nothing new
+        says so. Progress shown for backing up, checking and restoring; the
+        result stays on screen until dismissed and is scrolled into view.
+  - [x] A failed backup deletes the half-written file.
+  - [x] Unit and UI tests pass locally (36 new tests); four deliberate
+        breakages (no file checksum compare, no clean-up, overwriting rows,
+        no reference check) were each caught.
+  - [ ] CI green.
+  - [ ] Checked on a real phone: back up to Downloads, Drive and a USB
+        drive; uninstall, reinstall, restore; restore onto a second phone;
+        a backup with hundreds of photos (time, size, progress); low storage;
+        TalkBack.
+- **Not in B-1 (later):** password-protected backups (X-2; until then the
+  screen says backups are not password-protected); automatic or scheduled
+  backups and a reminder when none was made recently; cloud backup (Y-1).
+  Restoring a backup from an older database schema: there is only schema
+  v1 so far; the first schema change must add a conversion in
+  `BackupJson.readData` (there is a check that refuses unknown versions).
 
 ### J-1 … P-1
 

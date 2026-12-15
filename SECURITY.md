@@ -60,8 +60,12 @@ SDKs**. Adding any of these requires owner approval and a Data safety update.
   one.
 - **Backups (B-1):** imports are validated before anything is written: archive
   structure, manifest version, path traversal (`..`, absolute paths), file
-  sizes, SHA-256 of every file, and schema compatibility. Restore is
-  all-or-nothing.
+  sizes, SHA-256 of every file, and schema compatibility; also duplicate
+  ids, rows pointing at nothing and field types. Size limits (64 MB of JSON,
+  2 GB per file, 500,000 entries) stop a hostile file exhausting memory.
+  Restore is all-or-nothing and only adds rows; it never overwrites. Backup
+  files are **not encrypted** (password protection is X-2); the backup
+  screen says so. They leave the phone only where the user saves them.
 - **Sharing:** files are shared via `FileProvider` content URIs with
   temporary read grants, never `file://` paths. The provider is not exported
   and exposes only `cacheDir/reports/` (R-1). Saving uses the system

@@ -33,9 +33,9 @@ flagships only. See ROADMAP.md › Product summary.
 - **J-1 Jobs — Auto-tested:** list with tabs and current-job card, job screen,
   editor, complete/reopen/archive/delete with Undo. All 41 tests and lint
   pass in CI; not yet checked on a real device.
-- **J-2 Clients — Auto-tested** (CI green 2026-12-11), PR #5 from
-  `feature/j-2-clients`: client picker, search, create and edit from the job
-  editor. Not yet checked on a real phone.
+- **J-2 Clients — Auto-tested** (CI green 2026-12-11), merged into `main`
+  via PR #5 on 2026-12-15: client picker, search, create and edit from the
+  job editor. Not yet checked on a real phone.
 - **C-1 Photo capture — Auto-tested** (CI green 2026-12-11) on branch
   `claude/dazzling-mccarthy-zaiflm` (built on top of J-2): Photo button,
   CameraX camera screen, photos on the timeline, full-screen viewer, delete.
@@ -58,7 +58,13 @@ flagships only. See ROADMAP.md › Product summary.
   tests, lint and release build pass locally and in CI (run 48973077134). The real PDF file
   has not been produced yet (native code, not runnable in local tests):
   check it on a phone first. No business branding until S-1.
-- **Not started:** T-1 polish, B-1 onwards (see ROADMAP.md).
+- **B-1 Backup and restore — Auto-tested locally** (2026-12-15) on the same
+  branch: Backup and restore screen from the Jobs header; zip backup with a
+  checked manifest; restore checks everything first, only adds, and is
+  all-or-nothing. 221 tests, lint and release build pass locally; CI
+  pending. Not yet checked on a real phone. Owner to confirm the add-only
+  restore rule (ROADMAP B-1).
+- **Not started:** T-1 polish, D-1 onwards (see ROADMAP.md).
 
 ## Decisions made (with owner approval)
 
@@ -91,10 +97,10 @@ target 36 / compile 37.2.
 
 1. Owner installs the debug APK (CI artifact) and checks J-1 on a phone.
 2. Review Dependabot PRs #1–#4 (GitHub Actions major-version bumps).
-3. Merge J-2 Clients (PR #5), then C-1 photo capture (branch
-   `claude/dazzling-mccarthy-zaiflm`, which now also holds C-2 notes and
-   measurements, C-3 voice notes and R-1 PDF report); then T-1 timeline,
-   B-1 backup/restore, D-1 recently deleted, S-1 settings,
+3. Merge branch `claude/dazzling-mccarthy-zaiflm` into `main` (C-1 photo
+   capture, C-2 notes and measurements, C-3 voice notes, R-1 PDF report,
+   B-1 backup and restore; J-2 is already in `main`); then T-1 timeline,
+   D-1 recently deleted, S-1 settings,
    M-1 Pro unlock, A-1/L-1/P-1 release prep.
 4. Competitor-gap items (ROADMAP K-1…K-9, Y-1…Y-5) were proposed on
    2026-12-12; build the K items after the P0 list, one at a time. The Y items

@@ -48,6 +48,26 @@ class MediaStorageTest {
     }
 
     @Test
+    fun storeFromAStream_matchesStoreFromAFile() {
+        val bytes = ByteArray(70_000) { (it % 251).toByte() }
+        val source = temp.newFile("shot.jpg").apply { writeBytes(bytes) }
+        val fromFile = storage.store(source, "photos/job-1/a.jpg")
+        val fromStream = storage.store(bytes.inputStream(), "photos/job-1/b.jpg", maxBytes = 70_000)
+
+        assertEquals(fromFile.sizeBytes, fromStream.sizeBytes)
+        assertEquals(fromFile.sha256, fromStream.sha256)
+        assertEquals(fromFile.sha256, MediaStorage.sha256(bytes.inputStream()))
+    }
+
+    @Test
+    fun storeFromAStream_longerThanAllowed_leavesNothingBehind() {
+        val result = runCatching { storage.store(ByteArray(1001).inputStream(), "voice/job-1/v.m4a", maxBytes = 1000) }
+
+        assertTrue(result.isFailure)
+        assertEquals(emptyList<String>(), storage.root.walkTopDown().filter { it.isFile }.toList().map { it.name })
+    }
+
+    @Test
     fun store_neverOverwritesAnExistingFile() {
         val first = temp.newFile("a.jpg").apply { writeText("first") }
         val second = temp.newFile("b.jpg").apply { writeText("second") }

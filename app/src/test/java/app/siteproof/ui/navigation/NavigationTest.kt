@@ -12,6 +12,7 @@ class NavigationTest {
     fun routes_roundTripThroughEncoding() {
         listOf(
             Route.Jobs,
+            Route.Backup,
             Route.JobDetail("0f8c0a6e-1111-4c2b-9d3e-2a6f1b7c9d00"),
             Route.JobEditor(null),
             Route.JobEditor("abc"),
@@ -32,6 +33,7 @@ class NavigationTest {
         assertEquals(Route.Jobs, decodeRoute("camera/"))
         assertEquals(Route.Jobs, decodeRoute("record/"))
         assertEquals(Route.Jobs, decodeRoute("report/"))
+        assertEquals(Route.Jobs, decodeRoute("backup/"))
         assertEquals(Route.Jobs, decodeRoute("photo/job-1"))
         assertEquals(Route.Jobs, decodeRoute("photo/job-1/"))
         assertEquals(Route.Jobs, decodeRoute("photo/a/b/c"))

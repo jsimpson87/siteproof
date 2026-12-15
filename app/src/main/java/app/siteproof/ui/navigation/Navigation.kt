@@ -26,6 +26,8 @@ import app.siteproof.domain.model.EntryKind
 /** Every screen in the app. Encoded as text so the back stack survives process death. */
 sealed interface Route {
     data object Jobs : Route
+    /** Backup and restore (B-1). */
+    data object Backup : Route
     data class JobDetail(val jobId: String) : Route
     /** [jobId] null means "create a new job". */
     data class JobEditor(val jobId: String?) : Route
@@ -42,6 +44,7 @@ sealed interface Route {
 
 internal fun Route.encode(): String = when (this) {
     Route.Jobs -> "jobs"
+    Route.Backup -> "backup"
     is Route.JobDetail -> "job/$jobId"
     is Route.JobEditor -> "edit/${jobId.orEmpty()}"
     is Route.Camera -> "camera/$jobId"
@@ -52,6 +55,7 @@ internal fun Route.encode(): String = when (this) {
 }
 
 internal fun decodeRoute(value: String): Route = when {
+    value == "backup" -> Route.Backup
     value.startsWith("job/") && value.length > 4 -> Route.JobDetail(value.removePrefix("job/"))
     value.startsWith("edit/") -> Route.JobEditor(value.removePrefix("edit/").ifEmpty { null })
     value.startsWith("camera/") && value.length > 7 -> Route.Camera(value.removePrefix("camera/"))

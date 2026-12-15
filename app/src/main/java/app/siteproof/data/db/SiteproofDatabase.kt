@@ -5,6 +5,7 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
+import app.siteproof.data.db.dao.BackupDao
 import app.siteproof.data.db.dao.ClientDao
 import app.siteproof.data.db.dao.EntryDao
 import app.siteproof.data.db.dao.JobDao
@@ -38,6 +39,7 @@ abstract class SiteproofDatabase : RoomDatabase() {
     abstract fun clientDao(): ClientDao
     abstract fun jobDao(): JobDao
     abstract fun entryDao(): EntryDao
+    abstract fun backupDao(): BackupDao
 
     companion object {
         const val FILE_NAME = "siteproof.db"

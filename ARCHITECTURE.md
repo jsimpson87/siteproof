@@ -45,6 +45,7 @@ data/
   report/                 ReportStyle (fonts, sizes, text measuring), ReportPainter (draws a page on a Canvas),
                           PdfOutput (platform PdfDocument behind an interface), ReportGenerator (cache, preview)
   files/                  MediaStorage (safe paths, atomic store + SHA-256), PhotoLoader (downsampled, upright, cached)
+  backup/                 BackupFormat (zip layout, strict JSON), BackupManager (export, check, add-only restore)
 domain/model/             Job, JobInput (validation), AddressSuggestions, Photo, VoiceNote, JobEntry (Note, Measurement)
                           + EntryInput, JobTimeline (days; photo bursts, notes, measurements, voice notes in time order)
 domain/report/            ReportBuilder (job → report content in words), ReportLayout (content → positioned pages;
@@ -59,6 +60,7 @@ ui/
   photo/                  Full-screen photo viewer
   entry/                  Note / measurement editor (add, edit, delete)
   report/                 Client report screen (preview, options, share, save)
+  backup/                 Backup and restore screen, BackupFiles (system picker documents)
   voice/                  VoiceRecorder (MediaRecorder impl), VoicePlayer (MediaPlayer impl, one per app), record screen
   theme/                  Colour, typography, theme
 ```
@@ -66,7 +68,6 @@ ui/
 Planned as features arrive:
 
 ```
-data/files/               Backup archive I/O (B-1)
 ui/<feature>/             Screen + ViewModel + UI state per feature
 ```
 
@@ -119,6 +120,16 @@ exposes only that folder); reports older than a day are removed each time a
 new one is made. Nothing is written to the `report` table yet (no report
 history UI); `include_in_report` is not yet used (every item goes in).
 Photos are drawn from scaled copies (about 115 dpi), never the originals.
+
+**Backups (B-1):** a zip of `media/<path>` files, `data.json` (all rows of
+`client`, `job`, `entry`, `media`; column names as keys) and `manifest.json`
+(written last: format and schema versions, size and SHA-256 of everything).
+Export streams straight to the document the user picked and reads the rows
+in one transaction. Restore reads the file twice: first to check everything
+without writing (no temporary copy, so no double disk space), then to write
+the new files; then one transaction inserts the new rows (`BackupDao`, no
+schema change). Restore only adds rows whose ids are new. The last backup
+time is kept in SharedPreferences (`backup`).
 
 **Files:** media and reports live under app-private storage
 (`filesDir/media`, `filesDir/reports`), referenced by relative path so backups

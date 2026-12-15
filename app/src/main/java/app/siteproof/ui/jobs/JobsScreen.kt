@@ -57,6 +57,7 @@ import app.siteproof.ui.components.LiveDot
 import app.siteproof.ui.components.MonogramTile
 import app.siteproof.ui.format.currentLocale
 import app.siteproof.ui.format.RelativeLabel
+import app.siteproof.ui.components.CircleIconButton
 import app.siteproof.ui.format.TimeLabels
 import app.siteproof.ui.theme.SiteproofTheme
 import java.time.Instant
@@ -69,6 +70,7 @@ fun JobsRoute(
     snackbarHostState: SnackbarHostState,
     onOpenJob: (String) -> Unit,
     onNewJob: () -> Unit,
+    onBackup: () -> Unit,
 ) {
     val viewModel: JobsViewModel = viewModel(factory = JobsViewModel.factory(container.jobRepository))
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -81,6 +83,7 @@ fun JobsRoute(
         onSelectTab = viewModel::select,
         onOpenJob = onOpenJob,
         onNewJob = onNewJob,
+        onBackup = onBackup,
     )
 }
 
@@ -93,6 +96,7 @@ fun JobsScreen(
     onSelectTab: (JobStatus) -> Unit,
     onOpenJob: (String) -> Unit,
     onNewJob: () -> Unit,
+    onBackup: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val locale = currentLocale()
@@ -121,16 +125,28 @@ fun JobsScreen(
             ),
         ) {
             item(key = "header") {
-                Column(Modifier.padding(start = 24.dp, end = 20.dp, top = 18.dp)) {
-                    Text(
-                        TimeLabels.headerDate(now.atZone(zone).toLocalDate(), locale),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = SiteproofTheme.colors.meta,
-                    )
-                    Text(
-                        stringResource(R.string.jobs_title),
-                        style = MaterialTheme.typography.headlineLarge,
-                        modifier = Modifier.semantics { heading() },
+                Row(
+                    Modifier.padding(start = 24.dp, end = 16.dp, top = 18.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            TimeLabels.headerDate(now.atZone(zone).toLocalDate(), locale),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = SiteproofTheme.colors.meta,
+                        )
+                        Text(
+                            stringResource(R.string.jobs_title),
+                            style = MaterialTheme.typography.headlineLarge,
+                            modifier = Modifier.semantics { heading() },
+                        )
+                    }
+                    CircleIconButton(
+                        icon = R.drawable.ic_backup,
+                        contentDescription = stringResource(R.string.backup_action),
+                        onClick = onBackup,
+                        containerColor = SiteproofTheme.colors.card,
+                        contentColor = MaterialTheme.colorScheme.onSurface,
                     )
                 }
             }

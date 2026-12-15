@@ -1,6 +1,10 @@
 package app.siteproof
 
 import android.content.Context
+import app.siteproof.data.backup.BackupManager
+import app.siteproof.data.backup.LastBackupStore
+import app.siteproof.data.backup.SharedPrefsLastBackupStore
+import app.siteproof.data.backup.allocatableBytes
 import app.siteproof.data.db.SiteproofDatabase
 import app.siteproof.data.files.MediaStorage
 import app.siteproof.data.files.PhotoLoader
@@ -20,6 +24,8 @@ import app.siteproof.data.repository.RoomJobRepository
 import app.siteproof.data.repository.RoomPhotoRepository
 import app.siteproof.data.repository.RoomVoiceRepository
 import app.siteproof.data.repository.VoiceRepository
+import app.siteproof.ui.backup.BackupFiles
+import app.siteproof.ui.backup.ContentResolverBackupFiles
 import app.siteproof.ui.camera.CameraXPhotoCamera
 import app.siteproof.ui.camera.PhotoCamera
 import app.siteproof.ui.voice.MediaPlayerVoicePlayer
@@ -47,6 +53,9 @@ class AppContainer(
     val voiceRecorderFactory: (Context) -> VoiceRecorder = ::MediaRecorderVoiceRecorder,
     voicePlayerOverride: VoicePlayer? = null,
     private val pdfOutput: PdfOutput = AndroidPdfOutput,
+    lastBackupStoreOverride: LastBackupStore? = null,
+    backupFilesOverride: BackupFiles? = null,
+    freeBytesOverride: ((File) -> Long)? = null,
 ) {
     val appContext: Context = context.applicationContext
     val mediaStorage: MediaStorage by lazy { MediaStorage(mediaRoot ?: File(appContext.filesDir, "media")) }
@@ -72,5 +81,17 @@ class AppContainer(
     val reportGenerator: ReportGenerator by lazy {
         ReportGenerator(ReportStyle(appContext), photoLoader, pdfOutput, reportDir, clock)
     }
+    val backupManager: BackupManager by lazy {
+        BackupManager(
+            db = database,
+            storage = mediaStorage,
+            clock = clock,
+            appVersion = BuildConfig.VERSION_NAME,
+            lastBackup = lastBackupStoreOverride ?: SharedPrefsLastBackupStore(appContext),
+            freeBytes = freeBytesOverride ?: { folder -> allocatableBytes(appContext, folder) },
+        )
+    }
+    /** Opens the files the system pickers return for backup and restore. */
+    val backupFiles: BackupFiles by lazy { backupFilesOverride ?: ContentResolverBackupFiles(appContext.contentResolver) }
     val addressLookup: AddressLookup by lazy { addressLookupOverride ?: PlatformAddressLookup(appContext) }
 }

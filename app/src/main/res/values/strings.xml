@@ -267,4 +267,68 @@
     <string name="report_pdf_prepared">Prepared %1$s</string>
     <string name="report_pdf_page">Page %1$d of %2$d</string>
     <string name="report_pdf_photo_missing">Photo unavailable</string>
+
+    <!-- Backup and restore (B-1) -->
+    <string name="backup_action">Backup and restore</string>
+    <string name="backup_title">Backup and restore</string>
+    <string name="backup_last">Last backup %1$s</string>
+    <string name="backup_never">Never backed up</string>
+    <string name="backup_section_title">Back up</string>
+    <string name="backup_section_body">Saves every job, client, photo, note and voice note on this phone into one file.</string>
+    <string name="backup_where">Keep it off this phone: on a computer, a USB drive or your own cloud storage. If the phone is lost or broken, that file is how you get your work back.</string>
+    <string name="backup_size">about %1$s</string>
+    <string name="backup_nothing_yet">Nothing to back up yet.</string>
+    <string name="backup_button">Back up now</string>
+    <string name="backup_working">Backing up…</string>
+    <string name="backup_working_percent">Backing up… %1$d%%</string>
+    <string name="restore_section_title">Restore</string>
+    <string name="restore_section_body">Adds the jobs, clients, photos and notes from a backup file. Nothing already on this phone is changed or removed.</string>
+    <string name="restore_button">Choose backup file</string>
+    <string name="restore_checking">Checking backup…</string>
+    <string name="restore_checking_percent">Checking backup… %1$d%%</string>
+    <string name="restore_working">Restoring…</string>
+    <string name="restore_working_percent">Restoring… %1$d%%</string>
+    <string name="backup_privacy_note">Backup files aren’t password-protected. Anyone who has the file can see your jobs, clients and photos, so keep it somewhere safe.</string>
+    <string name="restore_confirm_title">Restore this backup?</string>
+    <string name="restore_confirm_made">Made %1$s.</string>
+    <string name="restore_confirm_adds">It adds %1$s.</string>
+    <plurals name="restore_confirm_kept">
+        <item quantity="one">%d job already on this phone stays as it is.</item>
+        <item quantity="other">%d jobs already on this phone stay as they are.</item>
+    </plurals>
+    <string name="restore_confirm_button">Restore</string>
+    <string name="backup_done">Backup saved (%1$s)</string>
+    <plurals name="backup_done_missing">
+        <item quantity="one">%d photo or voice note was missing from this phone, so it isn’t in the backup.</item>
+        <item quantity="other">%d photos or voice notes were missing from this phone, so they aren’t in the backup.</item>
+    </plurals>
+    <plurals name="backup_done_damaged">
+        <item quantity="one">%d file may be damaged on this phone. It was backed up as it is.</item>
+        <item quantity="other">%d files may be damaged on this phone. They were backed up as they are.</item>
+    </plurals>
+    <string name="backup_failed">Backup not saved. Check there’s space where you chose to save it, then try again.</string>
+    <string name="restore_done">Restored %1$s</string>
+    <string name="restore_done_plain">Backup restored</string>
+    <string name="restore_nothing_new">Everything in this backup is already on this phone.</string>
+    <string name="restore_failed_title">Nothing was restored</string>
+    <string name="restore_failed_not_backup">That file isn’t a Siteproof backup.</string>
+    <string name="restore_failed_too_new">This backup was made by a newer version of Siteproof. Update the app, then try again.</string>
+    <string name="restore_failed_damaged">This backup is damaged or incomplete, so it can’t be restored. Try another copy of it.</string>
+    <string name="restore_failed_conflict">A file on this phone clashes with one in the backup, so it can’t be restored safely.</string>
+    <string name="restore_failed_space">Not enough free space. Restoring needs %1$s and %2$s is free.</string>
+    <string name="restore_failed_unreadable">Couldn’t read that file. If it’s in cloud storage, check you’re online, then try again.</string>
+    <string name="restore_failed_other">Something went wrong. Nothing on this phone was changed.</string>
+    <string name="backup_dismiss">Dismiss</string>
+    <plurals name="count_jobs">
+        <item quantity="one">%d job</item>
+        <item quantity="other">%d jobs</item>
+    </plurals>
+    <plurals name="count_clients">
+        <item quantity="one">%d client</item>
+        <item quantity="other">%d clients</item>
+    </plurals>
+    <plurals name="count_voice_notes">
+        <item quantity="one">%d voice note</item>
+        <item quantity="other">%d voice notes</item>
+    </plurals>
 </resources>

@@ -68,6 +68,10 @@ CI uploads them as the **reports** artifact on every run.
 | `ReportGeneratorTest` (7) | Real fonts and text measuring (Robolectric), file written atomically, missing photo placeholder, failed write leaves nothing, day-old reports cleared, preview size and pixels, discard |
 | `ClientReportTest` (9) | Report button → report screen with preview; photos/times switches remake it; no photos → switch disabled; share hands a FileProvider link to the chooser (and it reads back); save copies the PDF and says so; save failure; cancelled picker; failed report → Try again |
 | `NavigationTest` report route | Encoding, malformed route |
+| `BackupManagerTest` (24) | Backup → restore on an empty phone reproduces every row and file; archive order; export result and last-backup time; check changes nothing and counts what is new; restore only adds; restoring twice adds nothing; missing and damaged files reported; same orphan file reused; progress; refusals (not a zip, other zip, cut off, changed photo, changed data, extra file, unsafe paths, newer format/schema, broken references, wrong types, file in the way, file changed between check and restore rolls back, not enough space, unreadable); totals |
+| `MediaStorageTest` stream store (2) | Storing from a stream matches storing a file; too long leaves nothing |
+| `BackupRestoreTest` (10) | Jobs → Backup and restore with totals; empty phone; Back up now saves with the dated name and records the time; failed write deletes the file; cancelled pickers; restore asks first then adds the job (shown in the list); cancel restores nothing; same backup again; not a backup (message in view, dismiss); cut-off backup refused |
+| `NavigationTest` backup route | Encoding, malformed route |
 | `VoiceNotesTest` (11) | Dock has Voice; record → stop → card "Play voice note, 42 seconds"; cancel asks then discards; leaving the app saves; 10-minute limit saves and says so; microphone busy; no access → Open settings; play/pause; unplayable recording message; delete from options after confirming (file removed); archived job plays but cannot record |
 | `PhotoCaptureTest` (9) | Photo button and empty timeline; take 2 photos (fake camera) → timeline; camera failure message; camera unavailable; no permission → Open settings; flash cycles; viewer opens and deletes (last delete closes it); "+N" burst card; archived job has no Photo button |
 | `NavigationTest` camera/photo/entry routes | Encoding round-trip and malformed routes |
@@ -79,6 +83,8 @@ Newest first. Record what was actually executed — not what was intended.
 
 | Date | Build | Check | Result |
 |---|---|---|---|
+| 2026-12-15 | B-1 local (branch `claude/dazzling-mccarthy-zaiflm`) | `assembleDebug`, `testDebugUnitTest` (221 tests), `lintDebug`, `assembleRelease` | ✅ Pass — 36 new tests. Four deliberate breakages (no file checksum compare; no clean-up of written files; overwriting rows already on the phone; no reference check) were each caught. Lint found one new warning (`UsableSpace`): free space now comes from StorageManager, which counts clearable cache; none added |
+| 2026-12-15 | B-1 local | Backup screens rendered with Robolectric (light and dark, 411×891 dp) | ✅ Jobs header button, backup screen, confirm dialog, restored and refused messages. Fixed: the result appeared above the visible area after choosing a file (now scrolled into view) |
 | 2026-12-12 | R-1 CI run 48973077134 on `245ef10` | Android CI: build, unit + Robolectric tests, lint, release build | ✅ Pass — 60 actionable tasks, 60 executed (none from cache); debug APK uploaded as `siteproof-debug-apk` |
 | 2026-12-12 | R-1 local (branch `claude/dazzling-mccarthy-zaiflm`) | `assembleDebug`, `testDebugUnitTest` (185 tests), `lintDebug`, `assembleRelease` | ✅ Pass — 37 new tests. Two deliberate breakages (photos switch ignored; no room kept for a day heading) each made tests fail; the second first slipped through, so a new test was added that catches it. Lint found four new warnings — fixed; none added |
 | 2026-12-12 | R-1 local | `aapt2` on the release APK | ✅ FileProvider `app.siteproof.files` not exported, read grants only; no new permissions (camera, location, microphone still optional) |
@@ -149,3 +155,10 @@ Newest first. Record what was actually executed — not what was intended.
       photos sharp and upright, no cut-off text); print one page; note the
       file size with 5 and with 20+ photos; Letter (US phone) vs A4; TalkBack
       reads the switches and buttons.
+- [ ] Backup and restore (B-1): Back up now → Downloads, Drive and a USB
+      drive (OTG); the file opens as a zip on a computer; uninstall,
+      reinstall, Choose backup file → confirm → every job, photo, note and
+      voice note is back and plays; restore the same file again (nothing
+      new); restore onto a second phone that has its own jobs (both kept);
+      a backup with 300+ photos (time, progress, file size); a file that is
+      not a backup; storage nearly full; TalkBack reads progress and results.

@@ -20,6 +20,11 @@ All notable changes to Siteproof are documented here. Format based on
   for camera access the first time). Take several photos in a row with flash
   off/auto/on. Photos appear on the job's timeline by day and in bursts, open
   full screen (swipe between them) and can be deleted.
+- Backup and restore: a **Backup and restore** button on the Jobs screen
+  saves every job, client, photo, note and voice note into one file wherever
+  you choose (Downloads, Drive, a USB drive…), and restores from one. A backup
+  is fully checked before anything is restored; restoring only adds what is
+  missing and never changes or removes what is already on the phone.
 - Client report: a **Report** button on the job screen makes a PDF of the
   job (photos, notes, measurements and job notes, by day and time) with a
   preview. Photos and times can be left out. **Share with client** sends it
