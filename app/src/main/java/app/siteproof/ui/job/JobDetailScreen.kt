@@ -45,9 +45,15 @@ import app.siteproof.AppContainer
 import app.siteproof.R
 import app.siteproof.domain.model.Job
 import app.siteproof.domain.model.JobStatus
+import app.siteproof.domain.model.EntryKind
 import app.siteproof.domain.model.Photo
 import app.siteproof.domain.model.TimelineEntry
 import app.siteproof.ui.components.CircleIconButton
+import app.siteproof.ui.entry.EntryEditing
+import app.siteproof.ui.entry.EntryEditorViewModel
+import app.siteproof.ui.entry.EntrySaveState
+import app.siteproof.ui.entry.MeasurementEditor
+import app.siteproof.ui.entry.NoteEditor
 import app.siteproof.ui.components.EmptyState
 import app.siteproof.ui.components.HeroStat
 import app.siteproof.ui.components.IconText
@@ -76,6 +82,9 @@ fun JobDetailRoute(
     )
     val state by viewModel.state.collectAsStateWithLifecycle()
     val timeline by viewModel.timeline.collectAsStateWithLifecycle()
+    val entryEditor: EntryEditorViewModel = viewModel(factory = EntryEditorViewModel.factory(jobId, container.entryRepository))
+    val entrySave by entryEditor.save.collectAsStateWithLifecycle()
+    val recentLabels by entryEditor.recentLabels.collectAsStateWithLifecycle()
     val event by viewModel.event.collectAsStateWithLifecycle()
     var actionFailed by remember { mutableStateOf<Int?>(null) }
 
@@ -101,6 +110,10 @@ fun JobDetailRoute(
         fileFor = viewModel::fileFor,
         onTakePhoto = { onTakePhoto(jobId) },
         onDeletePhoto = viewModel::deletePhoto,
+        onEditorOpened = entryEditor::reset,
+        entryEditorContent = { key, onClose ->
+            EntryEditorHost(key, timeline, recentLabels, entrySave, entryEditor, onClose)
+        },
     )
     actionFailed?.let { message ->
         AlertDialog(
@@ -125,10 +138,18 @@ fun JobDetailScreen(
     fileFor: (Photo) -> File = { File(it.relativePath) },
     onTakePhoto: () -> Unit = {},
     onDeletePhoto: (Photo) -> Unit = {},
+    onEditorOpened: () -> Unit = {},
+    /** Shows the note or measurement editor for an [EntryEditing] key. */
+    entryEditorContent: @Composable (key: String, onClose: () -> Unit) -> Unit = { _, _ -> },
 ) {
     val colors = SiteproofTheme.colors
     val locale = currentLocale()
     var viewingPhotoId by rememberSaveable { mutableStateOf<String?>(null) }
+    var editing by rememberSaveable { mutableStateOf<String?>(null) }
+    val openEditor: (String) -> Unit = {
+        onEditorOpened()
+        editing = it
+    }
     StatusBarIcons(light = true)
     Box(modifier.fillMaxSize()) {
         Column(
@@ -167,6 +188,13 @@ fun JobDetailScreen(
                         locale = locale,
                         fileFor = fileFor,
                         onOpenPhoto = { viewingPhotoId = it.id },
+                        onOpenEntry = { entry ->
+                            when (entry.kind) {
+                                EntryKind.NOTE -> openEditor(EntryEditing.note(entry.id))
+                                EntryKind.MEASUREMENT -> openEditor(EntryEditing.measurement(entry.id))
+                                else -> Unit
+                            }
+                        },
                     )
                 }
             }
@@ -174,6 +202,8 @@ fun JobDetailScreen(
         if (state.job != null) {
             CaptureDock(
                 onTakePhoto = onTakePhoto,
+                onAddNote = { openEditor(EntryEditing.newNote()) },
+                onAddMeasurement = { openEditor(EntryEditing.newMeasurement()) },
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .navigationBarsPadding()
@@ -183,6 +213,7 @@ fun JobDetailScreen(
     }
     // Same order as on screen: newest day first, then as taken.
     val allPhotos = groupByDay(timeline.orEmpty(), zone).flatMap { (_, entries) -> entries.flatMap { it.photos } }
+    editing?.let { key -> entryEditorContent(key) { editing = null } }
     viewingPhotoId?.let { startId ->
         PhotoViewer(
             photos = allPhotos,
@@ -344,6 +375,7 @@ private fun JobBody(
     locale: Locale,
     fileFor: (Photo) -> File,
     onOpenPhoto: (Photo) -> Unit,
+    onOpenEntry: (TimelineEntry) -> Unit,
 ) {
     val colors = SiteproofTheme.colors
     if (!job.notes.isNullOrBlank()) {
@@ -363,6 +395,48 @@ private fun JobBody(
                 )
             }
         }
-        else -> TimelineSection(timeline, now, zone, locale, fileFor, onOpenPhoto)
+        else -> TimelineSection(timeline, now, zone, locale, fileFor, onOpenPhoto, onOpenEntry)
+    }
+}
+
+/** Opens the editor named by [key] (see [EntryEditing]) with the entry's current text. */
+@Composable
+private fun EntryEditorHost(
+    key: String,
+    timeline: List<TimelineEntry>?,
+    recentLabels: List<String>,
+    save: EntrySaveState,
+    editor: EntryEditorViewModel,
+    onClose: () -> Unit,
+) {
+    val (isMeasurement, entryId) = EntryEditing.parse(key) ?: return
+    val existing = entryId?.let { id -> timeline?.firstOrNull { it.id == id } }
+    if (entryId != null && existing == null) {
+        // Deleted meanwhile (or still loading): close once the timeline has loaded.
+        LaunchedEffect(timeline) { if (timeline != null) onClose() }
+        return
+    }
+    if (isMeasurement) {
+        MeasurementEditor(
+            entryId = entryId,
+            initialLabel = existing?.caption.orEmpty(),
+            initialValue = existing?.body.orEmpty(),
+            recentLabels = recentLabels,
+            save = save,
+            onSave = editor::saveMeasurement,
+            onDelete = editor::delete,
+            onReset = editor::reset,
+            onClose = onClose,
+        )
+    } else {
+        NoteEditor(
+            entryId = entryId,
+            initialBody = existing?.body.orEmpty(),
+            save = save,
+            onSave = editor::saveNote,
+            onDelete = editor::delete,
+            onReset = editor::reset,
+            onClose = onClose,
+        )
     }
 }

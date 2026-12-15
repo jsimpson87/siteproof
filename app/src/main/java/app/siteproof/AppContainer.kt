@@ -6,9 +6,11 @@ import app.siteproof.data.files.MediaFiles
 import app.siteproof.data.location.AddressLookup
 import app.siteproof.data.location.PlatformAddressLookup
 import app.siteproof.data.repository.ClientRepository
+import app.siteproof.data.repository.EntryRepository
 import app.siteproof.data.repository.JobRepository
 import app.siteproof.data.repository.PhotoRepository
 import app.siteproof.data.repository.RoomClientRepository
+import app.siteproof.data.repository.RoomEntryRepository
 import app.siteproof.data.repository.RoomJobRepository
 import app.siteproof.data.repository.RoomPhotoRepository
 import kotlinx.coroutines.CoroutineScope
@@ -34,6 +36,7 @@ class AppContainer(
     val clientRepository: ClientRepository by lazy { RoomClientRepository(database, clock) }
     val mediaFiles: MediaFiles by lazy { MediaFiles(mediaRoot ?: File(appContext.filesDir, "media")) }
     val photoRepository: PhotoRepository by lazy { RoomPhotoRepository(database, mediaFiles, clock) }
+    val entryRepository: EntryRepository by lazy { RoomEntryRepository(database, mediaFiles, clock) }
 
     /**
      * Work that must finish even if the user leaves the screen that started it,

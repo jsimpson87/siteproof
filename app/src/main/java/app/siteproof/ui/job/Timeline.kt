@@ -40,12 +40,14 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import app.siteproof.R
+import app.siteproof.domain.model.EntryKind
 import app.siteproof.domain.model.Photo
 import app.siteproof.domain.model.TimelineEntry
 import app.siteproof.ui.components.CircleIconButton
@@ -75,6 +77,7 @@ internal fun TimelineSection(
     locale: Locale,
     fileFor: (Photo) -> File,
     onOpenPhoto: (Photo) -> Unit,
+    onOpenEntry: (TimelineEntry) -> Unit = {},
 ) {
     val colors = SiteproofTheme.colors
     val today = now.atZone(zone).toLocalDate()
@@ -101,8 +104,11 @@ internal fun TimelineSection(
                         .width(60.dp)
                         .padding(start = 8.dp, top = 14.dp),
                 )
-                if (entry.photos.isNotEmpty()) {
-                    PhotoCard(entry, fileFor, onOpenPhoto, Modifier.weight(1f))
+                when {
+                    entry.photos.isNotEmpty() -> PhotoCard(entry, fileFor, onOpenPhoto, Modifier.weight(1f))
+                    entry.kind == EntryKind.NOTE -> NoteCard(entry, { onOpenEntry(entry) }, Modifier.weight(1f))
+                    entry.kind == EntryKind.MEASUREMENT -> MeasurementCard(entry, { onOpenEntry(entry) }, Modifier.weight(1f))
+                    else -> Spacer(Modifier.weight(1f))
                 }
             }
         }
@@ -182,9 +188,59 @@ private fun Thumb(
     )
 }
 
-/** The floating capture bar from the approved mockup. Only Photo exists so far (C-2/C-3 add the rest). */
 @Composable
-internal fun CaptureDock(onTakePhoto: () -> Unit, modifier: Modifier = Modifier) {
+private fun NoteCard(entry: TimelineEntry, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(22.dp),
+        color = SiteproofTheme.colors.card,
+        modifier = modifier,
+    ) {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(
+                stringResource(R.string.timeline_note),
+                style = MaterialTheme.typography.labelMedium,
+                color = SiteproofTheme.colors.meta,
+            )
+            Text(entry.body.orEmpty(), style = MaterialTheme.typography.bodyLarge)
+        }
+    }
+}
+
+@Composable
+private fun MeasurementCard(entry: TimelineEntry, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(22.dp),
+        color = SiteproofTheme.colors.card,
+        modifier = modifier,
+    ) {
+        Row(
+            Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    stringResource(R.string.timeline_measurement),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = SiteproofTheme.colors.meta,
+                )
+                Text(entry.caption.orEmpty(), style = MaterialTheme.typography.titleMedium)
+            }
+            Text(entry.body.orEmpty(), style = MaterialTheme.typography.headlineSmall)
+        }
+    }
+}
+
+/** The floating capture bar from the approved mockup. Voice and Scan come with C-3 and a later item. */
+@Composable
+internal fun CaptureDock(
+    onTakePhoto: () -> Unit,
+    modifier: Modifier = Modifier,
+    onAddNote: () -> Unit = {},
+    onAddMeasurement: () -> Unit = {},
+) {
     val colors = SiteproofTheme.colors
     Surface(
         shape = RoundedCornerShape(38.dp),
@@ -195,10 +251,11 @@ internal fun CaptureDock(onTakePhoto: () -> Unit, modifier: Modifier = Modifier)
         Row(
             Modifier
                 .height(76.dp)
-                .padding(start = 6.dp, end = 22.dp),
+                .padding(horizontal = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            DockAction(R.drawable.ic_note, stringResource(R.string.dock_note), stringResource(R.string.dock_note_description), onAddNote)
             Surface(
                 onClick = onTakePhoto,
                 shape = CircleShape,
@@ -214,7 +271,36 @@ internal fun CaptureDock(onTakePhoto: () -> Unit, modifier: Modifier = Modifier)
                     )
                 }
             }
-            Text(stringResource(R.string.timeline_take_photos), style = MaterialTheme.typography.titleMedium, color = colors.onHero)
+            DockAction(
+                R.drawable.ic_measure,
+                stringResource(R.string.dock_measure),
+                stringResource(R.string.dock_measure_description),
+                onAddMeasurement,
+            )
+        }
+    }
+}
+
+@Composable
+private fun DockAction(icon: Int, label: String, description: String, onClick: () -> Unit) {
+    val colors = SiteproofTheme.colors
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(28.dp),
+        color = Color.Transparent,
+        contentColor = colors.onHero,
+        modifier = Modifier
+            .width(76.dp)
+            .height(64.dp)
+            .semantics(mergeDescendants = true) { contentDescription = description },
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(22.dp))
+            Spacer(Modifier.height(4.dp))
+            Text(label, style = MaterialTheme.typography.labelSmall, color = colors.onHeroMuted)
         }
     }
 }
