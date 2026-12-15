@@ -46,7 +46,7 @@ Priorities: **P0** release blocker for v1.0 · **P1** major improvement ·
 | J-1a | Address entry: "Use current location" + earlier addresses | P1 | Auto-tested — CI green 2026-12-05 (run 47559746539); location not yet tried on a device | 10 |
 | J-1b | Address type-ahead from Google Places (approved 2026-12-05) | P1 | Blocked — needs owner's Google Cloud project, billing + restricted API key | — |
 | J-2 | Clients (create, pick, edit) | P0 | Auto-tested — CI green 2026-12-11 (run 48896876966); not yet checked on a device | 26 |
-| C-1 | Photo capture (CameraX) | P0 | Not started | — |
+| C-1 | Photo capture (CameraX) | P0 | Implemented — awaiting CI; camera not yet tried on a device | 26 |
 | C-2 | Notes and measurements | P0 | Not started | — |
 | C-3 | Voice notes (record/playback) | P0 | Not started | — |
 | T-1 | Job timeline | P0 | Not started | — |
@@ -143,6 +143,28 @@ Priorities: **P0** release blocker for v1.0 · **P1** major improvement ·
 - **Not in J-2:** a separate Clients list screen, deleting clients (belongs
   with D-1 Recently deleted), calling or emailing a client from the job
   screen, contact-book import. Proposed for later, needs owner approval.
+
+### C-1 Photo capture — Implemented (awaiting CI)
+
+- **Requirements:** a capture bar on the job screen (approved mockup; Photo
+  only for now) opens an in-app camera. Several shots per visit; each visit
+  is one timeline entry. Flash auto/on/off. Photos stored upright, long side
+  at most 3000 px, JPEG quality 88, no EXIF. Timeline groups entries by day
+  with times; tapping a photo opens a full-screen viewer that swipes through
+  the job's photos and can delete one (with confirmation, file removed too).
+- **Acceptance criteria:**
+  - [x] Camera permission asked on opening the camera; denial explained with
+        *Allow camera* and *Open settings*; no camera → clear message.
+  - [x] A photo taken just before leaving the camera is still saved.
+  - [x] File written atomically before its database row; a failed database
+        write removes the file. Size and SHA-256 recorded for backups.
+  - [x] Photo counts on the Jobs list and job screen count photos.
+  - [ ] Unit, repository and UI tests pass in CI.
+  - [ ] Tried on a real phone: shutter speed, rotation in portrait and
+        landscape, flash, low storage.
+- **Not in C-1:** importing from the gallery, captions, include/exclude in
+  the report, pinch-zoom in the viewer, orphan-file clean-up (with B-1/D-1),
+  Voice/Note/Measure/Scan buttons (C-2, C-3, later items).
 
 ### J-1 … P-1
 

@@ -31,7 +31,10 @@ SDKs**. Adding any of these requires owner approval and a Data safety update.
   - `ACCESS_FINE_LOCATION` / `ACCESS_COARSE_LOCATION` (J-1a): asked when the
     user taps *Use current location*. Approximate-only is accepted and flagged
     as such. Foreground only; never background location.
-  - Planned: `CAMERA` (C-1), `RECORD_AUDIO` (C-3).
+  - `CAMERA` (C-1): asked for when the in-app camera opens. Photos are
+    re-encoded from pixels, so stored files carry no EXIF (no GPS position,
+    no device details), and are written to `filesDir/media/photos/`.
+  - Planned: `RECORD_AUDIO` (C-3).
   - No `INTERNET`, storage or contacts permissions: photos are taken in-app,
     exports use the system file picker. Google Places (J-1b) will add
     `INTERNET` and send typed address text to Google; that needs a Data safety

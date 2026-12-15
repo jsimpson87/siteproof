@@ -4,6 +4,7 @@
 
 | Layer | Tool | Runs where | What it covers |
 |---|---|---|---|
+| 2026-12-15 | C-1 CI run 49601065784 (`1ed42e7`) | Compile + existing tests and lint, before C-1 tests were added | ✅ Pass |
 | Unit (JVM) | JUnit 4 | CI + local | Domain logic, mappers, validation (as features arrive) |
 | Database | Room in-memory + Robolectric | CI + local | DAO queries, constraints, cascades, transactions |
 | Migrations | Room `MigrationTestHelper` | CI + local | Every schema upgrade path (from schema v2 onward) |
@@ -50,6 +51,13 @@ CI uploads them as the **reports** artifact on every run.
 | `ClientSearchTest` (5) | Picker search: name, email, phone ignoring separators, every word must match |
 | `RoomClientRepositoryTest` (6) | Create/update/not-found/deleted, A–Z ordering without deleted clients |
 | `RoomJobRepositoryTest` client tests (3) | Job with client shows its name; change and remove client; deleted or unknown client refused |
+| `MediaFilesTest` (5) | Atomic write, size and SHA-256, delete, unsafe path rejection |
+| `PhotoEncoderTest` (3) | Output size for rotations and scaling; rotated, scaled JPEG with no EXIF |
+| `RoomPhotoRepositoryTest` (7) | New entry and file; same visit joins entry; photo count; job bumped; other-job/deleted entry starts new; deleted job leaves no file; delete photo and empty entry |
+| `CameraViewModelTest` (3) | Shots share one entry; save failure shown and cleared; deleted job closes the camera |
+| `CameraScreenTest` (6) | Shutter with a fake camera; flash cycle applied; saved count; failure message; no permission; no camera |
+| `TimelineGroupingTest` (1) | Group by local day, newest day first, entries oldest first |
+| `SiteproofAppTest` photo tests (2) | Photo on timeline opens in viewer and deletes; capture bar opens the camera, which asks for permission |
 | `SiteproofAppTest` client tests (3) | New client from the job editor is chosen and shown on the job; search and choose an existing client, then remove it; client name required |
 | `SiteproofAppTest` (8) | Empty state in light, dark and 320×480 dp; create job → detail → back to list; title required; pick an earlier address; *Use current location* fills the address (fake location service) and explains when location is off |
 
