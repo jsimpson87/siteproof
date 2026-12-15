@@ -86,6 +86,7 @@ Newest first. Record what was actually executed — not what was intended.
 
 | Date | Build | Check | Result |
 |---|---|---|---|
+| 2026-12-15 | D-1 CI run 49599109192 on `422de62` | Android CI: build, unit + Robolectric tests, lint, release build | ✅ Pass — 60 actionable tasks, 60 executed (none from cache); debug APK uploaded as `siteproof-debug-apk` |
 | 2026-12-15 | D-1 local (branch `claude/dazzling-mccarthy-zaiflm`) | `assembleDebug`, `testDebugUnitTest` (236 tests), `lintDebug`, `assembleRelease` | ✅ Pass — 15 new tests. Three deliberate breakages (live jobs deletable forever; purge ignoring the 30 days; files left behind) were each caught. One new UI test was flaky (2 of 3 runs failed: it tapped the job menu before the job screen loaded); fixed, then 4 clean runs. Lint found one new warning (`ModifierParameter`), fixed; none added |
 | 2026-12-15 | D-1 local | Screens rendered with Robolectric (light and dark, 411×891 dp) | ✅ Jobs list link, Recently deleted list (red when 2 days left), confirm dialog |
 | 2026-12-15 | B-1 CI run 49588938249 on `98dd997` | Android CI: build, unit + Robolectric tests, lint, release build | ✅ Pass — 60 actionable tasks, 60 executed (none from cache); debug APK uploaded as `siteproof-debug-apk` |

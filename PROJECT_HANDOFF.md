@@ -67,7 +67,7 @@ flagships only. See ROADMAP.md › Product summary.
 - **D-1 Recently deleted — Auto-tested locally** (2026-12-15) on the same
   branch: link under the jobs list, screen with restore, delete forever and
   delete all; jobs and their files removed after 30 days. 236 tests, lint and
-  release build pass locally; CI pending. Not yet checked on a real phone.
+  release build pass locally and in CI (run 49599109192). Not yet checked on a real phone.
 - **Not started:** T-1 polish, S-1 onwards (see ROADMAP.md).
 
 ## Decisions made (with owner approval)
