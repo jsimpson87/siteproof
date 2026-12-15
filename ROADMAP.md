@@ -54,7 +54,7 @@ Priorities: **P0** release blocker for v1.0 · **P1** major improvement ·
 | C-3 | Voice notes (record/playback) | P0 | Auto-tested 2026-12-12 (CI run 48921664282); not yet checked on a device | 20 |
 | T-1 | Job timeline (notes, voice, measurements alongside photos) | P0 | Partly done: photos (C-1), notes and measurements (C-2) and voice notes (C-3) in time order by day | — |
 | R-1 | PDF client report + share | P0 | Auto-tested 2026-12-12 (CI run 48973077134); PDF output not yet checked on a device | 37 |
-| B-1 | Backup export / restore with validation | P0 | Auto-tested locally 2026-12-15; CI pending; not yet checked on a phone | 36 |
+| B-1 | Backup export / restore with validation | P0 | Auto-tested 2026-12-15 (CI run 49588938249); not yet checked on a phone | 36 |
 | D-1 | Recently deleted (30-day recovery) | P0 | Not started (schema ready) | — |
 | S-1 | Business profile & settings | P0 | Not started | — |
 | M-1 | Pro unlock (Play Billing) | P0 | Not started | — |
@@ -448,7 +448,7 @@ one to work. What that does and does not settle:
   - [x] Unit and UI tests pass locally (36 new tests); four deliberate
         breakages (no file checksum compare, no clean-up, overwriting rows,
         no reference check) were each caught.
-  - [ ] CI green.
+  - [x] CI green (run 49588938249, 60/60 tasks executed).
   - [ ] Checked on a real phone: back up to Downloads, Drive and a USB
         drive; uninstall, reinstall, restore; restore onto a second phone;
         a backup with hundreds of photos (time, size, progress); low storage;

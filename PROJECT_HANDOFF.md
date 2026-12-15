@@ -61,8 +61,8 @@ flagships only. See ROADMAP.md › Product summary.
 - **B-1 Backup and restore — Auto-tested locally** (2026-12-15) on the same
   branch: Backup and restore screen from the Jobs header; zip backup with a
   checked manifest; restore checks everything first, only adds, and is
-  all-or-nothing. 221 tests, lint and release build pass locally; CI
-  pending. Not yet checked on a real phone. Owner to confirm the add-only
+  all-or-nothing. 221 tests, lint and release build pass locally and in CI
+  (run 49588938249). Not yet checked on a real phone. Owner to confirm the add-only
   restore rule (ROADMAP B-1).
 - **Not started:** T-1 polish, D-1 onwards (see ROADMAP.md).
 

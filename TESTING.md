@@ -83,6 +83,7 @@ Newest first. Record what was actually executed — not what was intended.
 
 | Date | Build | Check | Result |
 |---|---|---|---|
+| 2026-12-15 | B-1 CI run 49588938249 on `98dd997` | Android CI: build, unit + Robolectric tests, lint, release build | ✅ Pass — 60 actionable tasks, 60 executed (none from cache); debug APK uploaded as `siteproof-debug-apk` |
 | 2026-12-15 | B-1 local (branch `claude/dazzling-mccarthy-zaiflm`) | `assembleDebug`, `testDebugUnitTest` (221 tests), `lintDebug`, `assembleRelease` | ✅ Pass — 36 new tests. Four deliberate breakages (no file checksum compare; no clean-up of written files; overwriting rows already on the phone; no reference check) were each caught. Lint found one new warning (`UsableSpace`): free space now comes from StorageManager, which counts clearable cache; none added |
 | 2026-12-15 | B-1 local | Backup screens rendered with Robolectric (light and dark, 411×891 dp) | ✅ Jobs header button, backup screen, confirm dialog, restored and refused messages. Fixed: the result appeared above the visible area after choosing a file (now scrolled into view) |
 | 2026-12-12 | R-1 CI run 48973077134 on `245ef10` | Android CI: build, unit + Robolectric tests, lint, release build | ✅ Pass — 60 actionable tasks, 60 executed (none from cache); debug APK uploaded as `siteproof-debug-apk` |
