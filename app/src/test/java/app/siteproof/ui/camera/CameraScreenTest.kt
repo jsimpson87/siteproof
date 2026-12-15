@@ -29,14 +29,14 @@ class CameraScreenTest {
 
     private class FakeShutter : ShutterControl {
         var shots = 0
-        var flashMode = -1
+        var appliedFlash = -1
         override fun takePicture(onFrame: (Bitmap, Int) -> Unit, onFailed: () -> Unit) {
             shots++
             onFrame(Bitmap.createBitmap(4, 3, Bitmap.Config.ARGB_8888), 90)
         }
 
         override fun setFlashMode(mode: Int) {
-            flashMode = mode
+            appliedFlash = mode
         }
     }
 
@@ -86,18 +86,18 @@ class CameraScreenTest {
         val shutter = FakeShutter()
         show(shutter = shutter)
         compose.waitForIdle()
-        assertEquals(ImageCapture.FLASH_MODE_AUTO, shutter.flashMode)
+        assertEquals(ImageCapture.FLASH_MODE_AUTO, shutter.appliedFlash)
 
         compose.onNodeWithContentDescription("Flash: auto. Tap to change").performClick()
         compose.waitForIdle()
-        assertEquals(ImageCapture.FLASH_MODE_ON, shutter.flashMode)
+        assertEquals(ImageCapture.FLASH_MODE_ON, shutter.appliedFlash)
 
         compose.onNodeWithContentDescription("Flash: on. Tap to change").performClick()
         compose.waitForIdle()
-        assertEquals(ImageCapture.FLASH_MODE_OFF, shutter.flashMode)
+        assertEquals(ImageCapture.FLASH_MODE_OFF, shutter.appliedFlash)
         compose.onNodeWithContentDescription("Flash: off. Tap to change").performClick()
         compose.waitForIdle()
-        assertEquals(ImageCapture.FLASH_MODE_AUTO, shutter.flashMode)
+        assertEquals(ImageCapture.FLASH_MODE_AUTO, shutter.appliedFlash)
     }
 
     @Test
