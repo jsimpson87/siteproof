@@ -61,6 +61,13 @@ interface EntryDao {
     @Query("UPDATE entry SET updated_at = :updatedAt WHERE id = :id")
     suspend fun touch(id: String, updatedAt: Long): Int
 
+    /** Distinct measurement labels, most recently used first. */
+    @Query(
+        "SELECT caption FROM entry WHERE type = 'MEASUREMENT' AND caption IS NOT NULL AND caption != '' " +
+            "GROUP BY caption ORDER BY MAX(updated_at) DESC LIMIT :limit",
+    )
+    suspend fun recentMeasurementLabels(limit: Int): List<String>
+
     @Query("DELETE FROM entry WHERE id = :id")
     suspend fun delete(id: String): Int
 }

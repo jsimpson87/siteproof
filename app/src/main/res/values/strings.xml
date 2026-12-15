@@ -47,7 +47,7 @@
     <string name="job_stat_started">Started</string>
     <string name="job_timeline">TIMELINE</string>
     <string name="job_timeline_empty_title">Nothing captured yet</string>
-    <string name="job_timeline_empty_body">Tap the camera button to add photos. Voice notes, notes and measurements are coming next.</string>
+    <string name="job_timeline_empty_body">Use the bar below to take photos, write notes and record measurements. Voice notes are coming next.</string>
     <string name="job_notes_heading">JOB NOTES</string>
     <string name="job_action_complete">Mark complete</string>
     <string name="job_action_reopen">Reopen job</string>
@@ -130,10 +130,33 @@
     <string name="timeline_yesterday">Yesterday</string>
     <string name="timeline_photo_n">Photo %1$d of %2$d</string>
     <string name="timeline_open_photo">Open photo</string>
-    <string name="timeline_take_photos">Take photos</string>
     <string name="timeline_delete_photo">Delete photo</string>
     <string name="timeline_delete_title">Delete this photo?</string>
     <string name="timeline_delete_body">It will be removed from this job and from this phone. This can\'t be undone.</string>
     <string name="timeline_delete_confirm">Delete</string>
     <string name="timeline_delete_failed">That photo could not be deleted. Try again.</string>
+    <!-- Notes and measurements -->
+    <string name="dock_note">Note</string>
+    <string name="dock_note_description">Add note</string>
+    <string name="dock_measure">Measure</string>
+    <string name="dock_measure_description">Add measurement</string>
+    <string name="timeline_note">Note</string>
+    <string name="timeline_measurement">Measurement</string>
+    <string name="note_new_title">New note</string>
+    <string name="note_edit_title">Edit note</string>
+    <string name="note_field">Note</string>
+    <string name="note_error_required">Write something, or close to cancel</string>
+    <string name="measure_new_title">New measurement</string>
+    <string name="measure_edit_title">Edit measurement</string>
+    <string name="measure_field_label">What was measured</string>
+    <string name="measure_field_label_hint">e.g. Window width</string>
+    <string name="measure_field_value">Value</string>
+    <string name="measure_field_value_hint">e.g. 1.2 m</string>
+    <string name="measure_units">Add a unit</string>
+    <string name="measure_error_label_required">Say what was measured</string>
+    <string name="measure_error_value_required">Enter the value</string>
+    <string name="entry_delete">Delete from job</string>
+    <string name="entry_delete_title">Delete this item?</string>
+    <string name="entry_delete_body">It will be removed from this job. This can\'t be undone.</string>
+    <string name="entry_gone">This item was deleted.</string>
 </resources>
