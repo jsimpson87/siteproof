@@ -45,6 +45,8 @@ import app.siteproof.AppContainer
 import app.siteproof.R
 import app.siteproof.domain.model.Job
 import app.siteproof.domain.model.JobStatus
+import app.siteproof.domain.model.Photo
+import app.siteproof.domain.model.TimelineEntry
 import app.siteproof.ui.components.CircleIconButton
 import app.siteproof.ui.components.EmptyState
 import app.siteproof.ui.components.HeroStat
@@ -55,6 +57,7 @@ import app.siteproof.ui.components.StatusBarIcons
 import app.siteproof.ui.format.currentLocale
 import app.siteproof.ui.format.TimeLabels
 import app.siteproof.ui.theme.SiteproofTheme
+import java.io.File
 import java.time.Instant
 import java.time.ZoneId
 import java.util.Locale
@@ -66,16 +69,21 @@ fun JobDetailRoute(
     onBack: () -> Unit,
     onEdit: (String) -> Unit,
     onDeleted: (String) -> Unit,
+    onTakePhoto: (String) -> Unit = {},
 ) {
-    val viewModel: JobDetailViewModel = viewModel(factory = JobDetailViewModel.factory(jobId, container.jobRepository))
+    val viewModel: JobDetailViewModel = viewModel(
+        factory = JobDetailViewModel.factory(jobId, container.jobRepository, container.photoRepository),
+    )
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val timeline by viewModel.timeline.collectAsStateWithLifecycle()
     val event by viewModel.event.collectAsStateWithLifecycle()
-    var actionFailed by remember { mutableStateOf(false) }
+    var actionFailed by remember { mutableStateOf<Int?>(null) }
 
     LaunchedEffect(event) {
         when (val e = event) {
             is JobDetailEvent.Deleted -> onDeleted(e.jobId)
-            JobDetailEvent.ActionFailed -> actionFailed = true
+            JobDetailEvent.ActionFailed -> actionFailed = R.string.error_generic
+            JobDetailEvent.PhotoDeleteFailed -> actionFailed = R.string.timeline_delete_failed
             null -> Unit
         }
         if (event != null) viewModel.eventHandled()
@@ -89,12 +97,16 @@ fun JobDetailRoute(
         onEdit = { onEdit(jobId) },
         onSetStatus = viewModel::setStatus,
         onDelete = viewModel::delete,
+        timeline = timeline,
+        fileFor = viewModel::fileFor,
+        onTakePhoto = { onTakePhoto(jobId) },
+        onDeletePhoto = viewModel::deletePhoto,
     )
-    if (actionFailed) {
+    actionFailed?.let { message ->
         AlertDialog(
-            onDismissRequest = { actionFailed = false },
-            confirmButton = { TextButton(onClick = { actionFailed = false }) { Text(stringResource(android.R.string.ok)) } },
-            text = { Text(stringResource(R.string.error_generic)) },
+            onDismissRequest = { actionFailed = null },
+            confirmButton = { TextButton(onClick = { actionFailed = null }) { Text(stringResource(android.R.string.ok)) } },
+            text = { Text(stringResource(message)) },
         )
     }
 }
@@ -109,41 +121,76 @@ fun JobDetailScreen(
     onSetStatus: (JobStatus) -> Unit,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
+    timeline: List<TimelineEntry>? = emptyList(),
+    fileFor: (Photo) -> File = { File(it.relativePath) },
+    onTakePhoto: () -> Unit = {},
+    onDeletePhoto: (Photo) -> Unit = {},
 ) {
     val colors = SiteproofTheme.colors
     val locale = currentLocale()
+    var viewingPhotoId by rememberSaveable { mutableStateOf<String?>(null) }
     StatusBarIcons(light = true)
-    Column(
-        modifier
-            .fillMaxSize()
-            .background(colors.hero),
-    ) {
+    Box(modifier.fillMaxSize()) {
         Column(
             Modifier
-                .statusBarsPadding()
-                .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 26.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+                .fillMaxSize()
+                .background(colors.hero),
         ) {
-            HeaderActions(job = state.job, onBack = onBack, onEdit = onEdit, onSetStatus = onSetStatus, onDelete = onDelete)
-            state.job?.let { job -> HeroSummary(job, now, zone, locale) }
-        }
-        Column(
-            Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
-                .background(MaterialTheme.colorScheme.background)
-                .verticalScroll(rememberScrollState())
-                .navigationBarsPadding()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            when {
-                state.notFound -> EmptyState(stringResource(R.string.job_not_found), "")
-                state.error -> EmptyState(stringResource(R.string.error_generic), "")
-                state.job != null -> JobBody(state.job)
+            Column(
+                Modifier
+                    .statusBarsPadding()
+                    .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 26.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                HeaderActions(job = state.job, onBack = onBack, onEdit = onEdit, onSetStatus = onSetStatus, onDelete = onDelete)
+                state.job?.let { job -> HeroSummary(job, now, zone, locale) }
+            }
+            Column(
+                Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
+                    .background(MaterialTheme.colorScheme.background)
+                    .verticalScroll(rememberScrollState())
+                    .navigationBarsPadding()
+                    .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 112.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                when {
+                    state.notFound -> EmptyState(stringResource(R.string.job_not_found), "")
+                    state.error -> EmptyState(stringResource(R.string.error_generic), "")
+                    state.job != null -> JobBody(
+                        job = state.job,
+                        timeline = timeline,
+                        now = now,
+                        zone = zone,
+                        locale = locale,
+                        fileFor = fileFor,
+                        onOpenPhoto = { viewingPhotoId = it.id },
+                    )
+                }
             }
         }
+        if (state.job != null) {
+            CaptureDock(
+                onTakePhoto = onTakePhoto,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .navigationBarsPadding()
+                    .padding(bottom = 20.dp),
+            )
+        }
+    }
+    // Same order as on screen: newest day first, then as taken.
+    val allPhotos = groupByDay(timeline.orEmpty(), zone).flatMap { (_, entries) -> entries.flatMap { it.photos } }
+    viewingPhotoId?.let { startId ->
+        PhotoViewer(
+            photos = allPhotos,
+            startPhotoId = startId,
+            fileFor = fileFor,
+            onDelete = onDeletePhoto,
+            onClose = { viewingPhotoId = null },
+        )
     }
 }
 
@@ -289,7 +336,15 @@ private fun HeroSummary(job: Job, now: Instant, zone: ZoneId, locale: Locale) {
 }
 
 @Composable
-private fun JobBody(job: Job) {
+private fun JobBody(
+    job: Job,
+    timeline: List<TimelineEntry>?,
+    now: Instant,
+    zone: ZoneId,
+    locale: Locale,
+    fileFor: (Photo) -> File,
+    onOpenPhoto: (Photo) -> Unit,
+) {
     val colors = SiteproofTheme.colors
     if (!job.notes.isNullOrBlank()) {
         Overline(stringResource(R.string.job_notes_heading), colors.meta, Modifier.padding(start = 8.dp, top = 6.dp))
@@ -297,12 +352,17 @@ private fun JobBody(job: Job) {
             Text(job.notes, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(16.dp))
         }
     }
-    Overline(stringResource(R.string.job_timeline), colors.meta, Modifier.padding(start = 8.dp, top = 6.dp))
-    Surface(shape = RoundedCornerShape(22.dp), color = colors.card, modifier = Modifier.fillMaxWidth()) {
-        // Placeholder until capture (roadmap C-1..C-3, T-1) ships: documented in ROADMAP.md.
-        EmptyState(
-            title = stringResource(R.string.job_timeline_empty_title),
-            body = stringResource(R.string.job_timeline_empty_body),
-        )
+    when {
+        timeline == null -> Unit // loading: brief, show nothing rather than a flash of "empty"
+        timeline.isEmpty() -> {
+            Overline(stringResource(R.string.job_timeline), colors.meta, Modifier.padding(start = 8.dp, top = 6.dp))
+            Surface(shape = RoundedCornerShape(22.dp), color = colors.card, modifier = Modifier.fillMaxWidth()) {
+                EmptyState(
+                    title = stringResource(R.string.job_timeline_empty_title),
+                    body = stringResource(R.string.job_timeline_empty_body),
+                )
+            }
+        }
+        else -> TimelineSection(timeline, now, zone, locale, fileFor, onOpenPhoto)
     }
 }

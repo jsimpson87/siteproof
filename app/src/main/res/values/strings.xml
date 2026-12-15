@@ -47,7 +47,7 @@
     <string name="job_stat_started">Started</string>
     <string name="job_timeline">TIMELINE</string>
     <string name="job_timeline_empty_title">Nothing captured yet</string>
-    <string name="job_timeline_empty_body">Photo, voice note, note and measurement capture is being built next. This job is saved and ready for it.</string>
+    <string name="job_timeline_empty_body">Tap the camera button to add photos. Voice notes, notes and measurements are coming next.</string>
     <string name="job_notes_heading">JOB NOTES</string>
     <string name="job_action_complete">Mark complete</string>
     <string name="job_action_reopen">Reopen job</string>
@@ -106,4 +106,34 @@
     <string name="client_error_too_long">Keep this under %1$d characters</string>
     <string name="client_error_phone_invalid">Check the number: digits, spaces, + ( ) - only</string>
     <string name="client_error_email_invalid">Check the email address</string>
+    <!-- Camera -->
+    <string name="camera_shutter">Take photo</string>
+    <string name="camera_done">Done</string>
+    <string name="camera_last_photo">Last photo taken</string>
+    <string name="camera_flash_auto">Flash: auto. Tap to change</string>
+    <string name="camera_flash_on">Flash: on. Tap to change</string>
+    <string name="camera_flash_off">Flash: off. Tap to change</string>
+    <string name="camera_saving">Saving…</string>
+    <string name="camera_save_failed">That photo could not be saved. Try again.</string>
+    <plurals name="camera_saved_count">
+        <item quantity="one">%1$d photo saved to this job</item>
+        <item quantity="other">%1$d photos saved to this job</item>
+    </plurals>
+    <string name="camera_permission_title">Allow the camera</string>
+    <string name="camera_permission_body">Siteproof needs the camera to take job photos. Photos stay on this phone.</string>
+    <string name="camera_permission_allow">Allow camera</string>
+    <string name="camera_open_settings">Open settings</string>
+    <string name="camera_unavailable_title">Camera not available</string>
+    <string name="camera_unavailable_body">Another app may be using it, or this device has no rear camera.</string>
+    <!-- Timeline -->
+    <string name="timeline_today">Today</string>
+    <string name="timeline_yesterday">Yesterday</string>
+    <string name="timeline_photo_n">Photo %1$d of %2$d</string>
+    <string name="timeline_open_photo">Open photo</string>
+    <string name="timeline_take_photos">Take photos</string>
+    <string name="timeline_delete_photo">Delete photo</string>
+    <string name="timeline_delete_title">Delete this photo?</string>
+    <string name="timeline_delete_body">It will be removed from this job and from this phone. This can\'t be undone.</string>
+    <string name="timeline_delete_confirm">Delete</string>
+    <string name="timeline_delete_failed">That photo could not be deleted. Try again.</string>
 </resources>

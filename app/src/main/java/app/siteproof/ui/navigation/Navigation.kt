@@ -28,16 +28,21 @@ sealed interface Route {
     data class JobDetail(val jobId: String) : Route
     /** [jobId] null means "create a new job". */
     data class JobEditor(val jobId: String?) : Route
+
+    /** The camera, adding photos to [jobId]. */
+    data class Camera(val jobId: String) : Route
 }
 
 internal fun Route.encode(): String = when (this) {
     Route.Jobs -> "jobs"
     is Route.JobDetail -> "job/$jobId"
     is Route.JobEditor -> "edit/${jobId.orEmpty()}"
+    is Route.Camera -> "camera/$jobId"
 }
 
 internal fun decodeRoute(value: String): Route = when {
     value.startsWith("job/") && value.length > 4 -> Route.JobDetail(value.removePrefix("job/"))
+    value.startsWith("camera/") && value.length > 7 -> Route.Camera(value.removePrefix("camera/"))
     value.startsWith("edit/") -> Route.JobEditor(value.removePrefix("edit/").ifEmpty { null })
     else -> Route.Jobs
 }

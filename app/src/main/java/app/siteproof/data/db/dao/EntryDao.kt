@@ -8,6 +8,7 @@ import androidx.room.Transaction
 import androidx.room.Update
 import app.siteproof.data.db.entity.EntryEntity
 import app.siteproof.data.db.entity.MediaEntity
+import app.siteproof.data.db.model.EntryWithMedia
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -39,6 +40,26 @@ interface EntryDao {
             "WHERE entry.job_id = :jobId",
     )
     suspend fun mediaForJob(jobId: String): List<MediaEntity>
+
+    /** A job's timeline with each entry's files, oldest first. */
+    @Transaction
+    @Query("SELECT * FROM entry WHERE job_id = :jobId ORDER BY captured_at ASC, created_at ASC")
+    fun observeWithMediaForJob(jobId: String): Flow<List<EntryWithMedia>>
+
+    @Query("SELECT * FROM entry WHERE id = :id")
+    suspend fun getById(id: String): EntryEntity?
+
+    @Query("SELECT * FROM media WHERE id = :id")
+    suspend fun getMedia(id: String): MediaEntity?
+
+    @Query("SELECT COUNT(*) FROM media WHERE entry_id = :entryId")
+    suspend fun mediaCount(entryId: String): Int
+
+    @Query("DELETE FROM media WHERE id = :id")
+    suspend fun deleteMedia(id: String): Int
+
+    @Query("UPDATE entry SET updated_at = :updatedAt WHERE id = :id")
+    suspend fun touch(id: String, updatedAt: Long): Int
 
     @Query("DELETE FROM entry WHERE id = :id")
     suspend fun delete(id: String): Int
