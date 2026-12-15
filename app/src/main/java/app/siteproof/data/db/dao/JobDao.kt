@@ -13,7 +13,8 @@ import kotlinx.coroutines.flow.Flow
 
 private const val SELECT_WITH_COUNTS =
     "SELECT job.*, client.name AS client_name, " +
-        "(SELECT COUNT(*) FROM entry WHERE entry.job_id = job.id AND entry.type = 'PHOTO') AS photo_count, " +
+        "(SELECT COUNT(*) FROM media INNER JOIN entry ON media.entry_id = entry.id " +
+            "WHERE entry.job_id = job.id AND media.kind = 'IMAGE') AS photo_count, " +
         "(SELECT COUNT(*) FROM entry WHERE entry.job_id = job.id AND entry.type != 'PHOTO') AS note_count " +
         "FROM job LEFT JOIN client ON client.id = job.client_id"
 
@@ -66,6 +67,10 @@ interface JobDao {
             "WHERE id = :id AND deleted_at IS NULL",
     )
     suspend fun updateStatus(id: String, status: JobStatus, completedAt: Long?, updatedAt: Long): Int
+
+    /** Marks a live job as changed (new capture): it moves to the top of its list. */
+    @Query("UPDATE job SET updated_at = :updatedAt WHERE id = :id AND deleted_at IS NULL")
+    suspend fun touch(id: String, updatedAt: Long): Int
 
     @Query("SELECT COUNT(*) FROM job WHERE deleted_at IS NULL AND status = :status")
     suspend fun countByStatus(status: JobStatus): Int

@@ -7,6 +7,9 @@
         - Location: "Use current location" in the job editor fills in the site
           address. Asked for only when the user taps it; the position is used
           once to look up the address and is never stored.
+        - Camera: job photos, taken in the app's own camera screen. Asked for
+          when the camera opens. Photos are saved in app-private storage
+          without location or other EXIF data.
         No INTERNET permission: address lookup goes through the system Geocoder.
 
         Backups: cloud backup is disabled (client data and photos are not sent to
@@ -15,6 +18,11 @@
     -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.CAMERA" />
+
+    <!-- The camera is optional too: without one the app still works for notes. -->
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
 
     <!-- Location is optional: the app still installs on devices without GPS. -->
     <uses-feature android:name="android.hardware.location" android:required="false" />

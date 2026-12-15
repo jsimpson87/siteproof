@@ -19,6 +19,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.siteproof.AppContainer
 import app.siteproof.R
+import app.siteproof.ui.camera.CameraRoute
 import app.siteproof.ui.editor.JobEditorRoute
 import app.siteproof.ui.job.JobDetailRoute
 import app.siteproof.ui.jobs.JobsRoute
@@ -55,6 +56,7 @@ fun SiteproofApp(container: AppContainer) {
                         jobId = route.jobId,
                         onBack = { backStack.pop() },
                         onEdit = { backStack.push(Route.JobEditor(it)) },
+                        onTakePhoto = { backStack.push(Route.Camera(it)) },
                         onDeleted = { id ->
                             backStack.pop()
                             scope.launch {
@@ -68,6 +70,11 @@ fun SiteproofApp(container: AppContainer) {
                                 }
                             }
                         },
+                    )
+                    is Route.Camera -> CameraRoute(
+                        container = container,
+                        jobId = route.jobId,
+                        onClose = { backStack.pop() },
                     )
                     is Route.JobEditor -> JobEditorRoute(
                         container = container,
