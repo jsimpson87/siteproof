@@ -71,6 +71,15 @@ class MediaStorage(val root: File) {
         }
     }
 
+    /**
+     * Deletes a folder and everything in it, if present (e.g. a purged job's
+     * `photos/<job id>`); true if it is gone afterwards.
+     */
+    fun deleteFolder(relativePath: String): Boolean {
+        val folder = resolve(relativePath)
+        return !folder.exists() || folder.deleteRecursively()
+    }
+
     /** Deletes the file if present; true if it is gone afterwards. */
     fun delete(relativePath: String): Boolean {
         val file = resolve(relativePath)

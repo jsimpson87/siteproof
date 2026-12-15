@@ -11,5 +11,6 @@ class SiteproofApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         container = AppContainer(this)
+        container.purgeExpiredInBackground()
     }
 }

@@ -77,6 +77,16 @@ interface JobDao {
     @Query("SELECT * FROM job WHERE deleted_at IS NOT NULL ORDER BY deleted_at DESC")
     fun observeRecentlyDeleted(): Flow<List<JobEntity>>
 
+    /** Jobs in "Recently deleted" with client name and counts, most recently deleted first. */
+    @Query("$SELECT_WITH_COUNTS WHERE job.deleted_at IS NOT NULL ORDER BY job.deleted_at DESC")
+    fun observeDeletedWithCounts(): Flow<List<JobWithCounts>>
+
+    @Query("SELECT COUNT(*) FROM job WHERE deleted_at IS NOT NULL")
+    fun observeDeletedCount(): Flow<Int>
+
+    @Query("SELECT id FROM job WHERE deleted_at IS NOT NULL")
+    suspend fun deletedIds(): List<String>
+
     @Query("UPDATE job SET deleted_at = :deletedAt, updated_at = :deletedAt WHERE id = :id")
     suspend fun softDelete(id: String, deletedAt: Long): Int
 

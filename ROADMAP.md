@@ -55,7 +55,7 @@ Priorities: **P0** release blocker for v1.0 · **P1** major improvement ·
 | T-1 | Job timeline (notes, voice, measurements alongside photos) | P0 | Partly done: photos (C-1), notes and measurements (C-2) and voice notes (C-3) in time order by day | — |
 | R-1 | PDF client report + share | P0 | Auto-tested 2026-12-12 (CI run 48973077134); PDF output not yet checked on a device | 37 |
 | B-1 | Backup export / restore with validation | P0 | Auto-tested 2026-12-15 (CI run 49588938249); not yet checked on a phone | 36 |
-| D-1 | Recently deleted (30-day recovery) | P0 | Not started (schema ready) | — |
+| D-1 | Recently deleted (30-day recovery) | P0 | Auto-tested locally 2026-12-15; CI pending; not yet checked on a phone | 15 |
 | S-1 | Business profile & settings | P0 | Not started | — |
 | M-1 | Pro unlock (Play Billing) | P0 | Not started | — |
 | A-1 | Accessibility & large-screen pass | P0 | Not started | — |
@@ -459,6 +459,43 @@ one to work. What that does and does not settle:
   Restoring a backup from an older database schema: there is only schema
   v1 so far; the first schema change must add a conversion in
   `BackupJson.readData` (there is a check that refuses unknown versions).
+
+### D-1 Recently deleted — Auto-tested
+
+- **Requirements:** a deleted job (job screen → Delete job, which already
+  offered Undo) waits 30 days in **Recently deleted**, then is removed for
+  good with its photos, notes, measurements and voice notes. A quiet
+  "Recently deleted · N jobs" link appears under the jobs list only while
+  something is there. The screen lists each job with its client, address,
+  counts and "Deleted <when> · removed in N days" (red in the last 3 days),
+  with **Restore** and **Delete forever**; **Delete all** when there are two
+  or more. Deleting forever always asks first and says it cannot be undone.
+- **Acceptance criteria:**
+  - [x] Restore puts the job back with the status it had (active,
+        completed or archived); live and unknown jobs are refused.
+  - [x] Delete forever removes the job's rows (entries and media cascade)
+        and then its files, including anything left in the job's own photo
+        and voice folders; other jobs and clients are untouched; a job that
+        is not in Recently deleted is refused (checked inside the
+        transaction).
+  - [x] Jobs deleted more than 30 days ago are removed when the app starts
+        (in the background) and when the screen opens; exactly 30 days is
+        kept.
+  - [x] Confirm dialogs, cancel, messages after restore and delete.
+  - [x] Unit and UI tests pass locally (15 new tests); three deliberate
+        breakages (deleting live jobs, ignoring the 30 days, leaving files)
+        were each caught. A test that tapped the job menu before the job
+        screen had loaded failed 2 runs in 3; fixed and passed 4 runs in a
+        row.
+  - [ ] CI green.
+  - [ ] Checked on a real phone: delete, restore, delete forever (photos
+        and voice files gone from storage), purge after changing the
+        phone's date, TalkBack.
+- **Not in D-1 (later):** deleting clients (there is no client delete yet;
+  the schema supports it the same way); Undo for deleting a single photo,
+  note, measurement or voice note (still a confirmed, permanent delete);
+  showing Recently deleted somewhere other than under the jobs list (S-1
+  Settings may also link to it).
 
 ### J-1 … P-1
 

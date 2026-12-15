@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import app.siteproof.data.repository.JobRepository
+import app.siteproof.data.repository.RecentlyDeletedRepository
 import app.siteproof.domain.model.Job
 import app.siteproof.domain.model.JobStatus
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -27,19 +28,25 @@ data class JobsUiState(
     val jobs: List<Job> = emptyList(),
     val loading: Boolean = true,
     val error: Boolean = false,
+    /** Jobs in "Recently deleted"; the list links there when there are any. */
+    val deletedCount: Int = 0,
 ) {
     val isEmpty: Boolean get() = !loading && current == null && jobs.isEmpty()
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class JobsViewModel(private val repository: JobRepository) : ViewModel() {
+class JobsViewModel(
+    private val repository: JobRepository,
+    private val recentlyDeleted: RecentlyDeletedRepository,
+) : ViewModel() {
 
     private val selected = MutableStateFlow(JobStatus.ACTIVE)
 
     val state: StateFlow<JobsUiState> = combine(
         selected.flatMapLatest { tab -> repository.observeJobs(tab).map { tab to it } },
         repository.observeStatusCounts(),
-    ) { (tab, jobs), counts ->
+        recentlyDeleted.observeCount(),
+    ) { (tab, jobs), counts, deletedCount ->
         val current = if (tab == JobStatus.ACTIVE) jobs.firstOrNull() else null
         JobsUiState(
             selected = tab,
@@ -47,6 +54,7 @@ class JobsViewModel(private val repository: JobRepository) : ViewModel() {
             current = current,
             jobs = if (current == null) jobs else jobs.drop(1),
             loading = false,
+            deletedCount = deletedCount,
         )
     }
         .catch { emit(JobsUiState(selected = selected.value, loading = false, error = true)) }
@@ -57,8 +65,8 @@ class JobsViewModel(private val repository: JobRepository) : ViewModel() {
     }
 
     companion object {
-        fun factory(repository: JobRepository): ViewModelProvider.Factory = viewModelFactory {
-            initializer { JobsViewModel(repository) }
+        fun factory(repository: JobRepository, recentlyDeleted: RecentlyDeletedRepository): ViewModelProvider.Factory = viewModelFactory {
+            initializer { JobsViewModel(repository, recentlyDeleted) }
         }
     }
 }

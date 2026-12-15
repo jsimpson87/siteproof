@@ -46,6 +46,7 @@ data/
                           PdfOutput (platform PdfDocument behind an interface), ReportGenerator (cache, preview)
   files/                  MediaStorage (safe paths, atomic store + SHA-256), PhotoLoader (downsampled, upright, cached)
   backup/                 BackupFormat (zip layout, strict JSON), BackupManager (export, check, add-only restore)
+  (repository/)           RecentlyDeletedRepository: restore, delete forever with files, 30-day purge (D-1)
 domain/model/             Job, JobInput (validation), AddressSuggestions, Photo, VoiceNote, JobEntry (Note, Measurement)
                           + EntryInput, JobTimeline (days; photo bursts, notes, measurements, voice notes in time order)
 domain/report/            ReportBuilder (job → report content in words), ReportLayout (content → positioned pages;
@@ -61,6 +62,7 @@ ui/
   entry/                  Note / measurement editor (add, edit, delete)
   report/                 Client report screen (preview, options, share, save)
   backup/                 Backup and restore screen, BackupFiles (system picker documents)
+  deleted/                Recently deleted screen
   voice/                  VoiceRecorder (MediaRecorder impl), VoicePlayer (MediaPlayer impl, one per app), record screen
   theme/                  Colour, typography, theme
 ```
@@ -95,7 +97,13 @@ media(entry_id), media(relative_path UNIQUE), report(job_id).
 **Deletion model:** jobs and clients are soft-deleted (`deleted_at`) into
 "Recently deleted" and purged after 30 days. Permanent job deletion cascades to
 entries, media rows and reports; the repository layer must delete the matching
-files in the same operation.
+files in the same operation. Implemented for jobs in D-1
+(`RecentlyDeletedRepository`): rows go first in one transaction (which
+re-checks that the job is still deleted), then the files and the job's
+`photos/<id>` and `voice/<id>` folders, so a failure can only leave unused
+files, never rows pointing at missing ones. The purge runs in the background
+when the app starts (`AppContainer.purgeExpiredInBackground`) and when the
+Recently deleted screen opens. Clients have no delete yet.
 
 **Photos (C-1):** `filesDir/media/photos/<job id>/<photo id>.jpg`, one
 `entry` (PHOTO) + one `media` (IMAGE) row each, written in one transaction

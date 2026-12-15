@@ -20,6 +20,9 @@ All notable changes to Siteproof are documented here. Format based on
   for camera access the first time). Take several photos in a row with flash
   off/auto/on. Photos appear on the job's timeline by day and in bursts, open
   full screen (swipe between them) and can be deleted.
+- Recently deleted: deleted jobs wait 30 days under **Recently deleted**
+  (linked below the jobs list), where they can be restored or deleted
+  forever. After 30 days they are removed with their photos and recordings.
 - Backup and restore: a **Backup and restore** button on the Jobs screen
   saves every job, client, photo, note and voice note into one file wherever
   you choose (Downloads, Drive, a USB drive…), and restores from one. A backup

@@ -331,4 +331,33 @@
         <item quantity="one">%d voice note</item>
         <item quantity="other">%d voice notes</item>
     </plurals>
+
+    <!-- Recently deleted (D-1) -->
+    <string name="deleted_title">Recently deleted</string>
+    <string name="deleted_subtitle">Removed for good after 30 days</string>
+    <string name="deleted_empty_title">Nothing here</string>
+    <string name="deleted_empty_body">Jobs you delete stay here for 30 days, so you can put them back. Then they’re removed for good.</string>
+    <string name="deleted_when">Deleted %1$s</string>
+    <plurals name="deleted_days_left">
+        <item quantity="one">removed tomorrow</item>
+        <item quantity="other">removed in %d days</item>
+    </plurals>
+    <string name="deleted_due">removed today</string>
+    <string name="deleted_restore">Restore</string>
+    <string name="deleted_delete_forever">Delete forever</string>
+    <string name="deleted_empty_all">Delete all</string>
+    <string name="deleted_confirm_one_title">Delete “%1$s” forever?</string>
+    <string name="deleted_confirm_one_body">Its photos, notes, measurements and voice notes are removed from this phone. This can’t be undone.</string>
+    <plurals name="deleted_confirm_all_title">
+        <item quantity="one">Delete %d job forever?</item>
+        <item quantity="other">Delete %d jobs forever?</item>
+    </plurals>
+    <string name="deleted_confirm_all_body">Every job here is removed from this phone with its photos, notes, measurements and voice notes. This can’t be undone.</string>
+    <string name="deleted_restored">“%1$s” restored</string>
+    <string name="deleted_removed">“%1$s” deleted forever</string>
+    <plurals name="deleted_removed_all">
+        <item quantity="one">%d job deleted forever</item>
+        <item quantity="other">%d jobs deleted forever</item>
+    </plurals>
+    <string name="deleted_failed">Something went wrong. Try again.</string>
 </resources>

@@ -19,6 +19,8 @@ import app.siteproof.data.repository.EntryRepository
 import app.siteproof.data.repository.RoomEntryRepository
 import app.siteproof.data.repository.JobRepository
 import app.siteproof.data.repository.PhotoRepository
+import app.siteproof.data.repository.RecentlyDeletedRepository
+import app.siteproof.data.repository.RoomRecentlyDeletedRepository
 import app.siteproof.data.repository.RoomClientRepository
 import app.siteproof.data.repository.RoomJobRepository
 import app.siteproof.data.repository.RoomPhotoRepository
@@ -32,6 +34,10 @@ import app.siteproof.ui.voice.MediaPlayerVoicePlayer
 import app.siteproof.ui.voice.MediaRecorderVoiceRecorder
 import app.siteproof.ui.voice.VoicePlayer
 import app.siteproof.ui.voice.VoiceRecorder
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import java.io.File
 import java.time.Clock
 
@@ -72,6 +78,9 @@ class AppContainer(
     val photoRepository: PhotoRepository by lazy { RoomPhotoRepository(database, mediaStorage, clock) }
     val entryRepository: EntryRepository by lazy { RoomEntryRepository(database, clock) }
     val voiceRepository: VoiceRepository by lazy { RoomVoiceRepository(database, mediaStorage, clock) }
+    val recentlyDeletedRepository: RecentlyDeletedRepository by lazy {
+        RoomRecentlyDeletedRepository(database, mediaStorage, clock)
+    }
     val photoLoader: PhotoLoader by lazy { PhotoLoader(mediaStorage) }
 
     /** One player for the whole app, so only one voice note plays at a time. */
@@ -94,4 +103,12 @@ class AppContainer(
     /** Opens the files the system pickers return for backup and restore. */
     val backupFiles: BackupFiles by lazy { backupFilesOverride ?: ContentResolverBackupFiles(appContext.contentResolver) }
     val addressLookup: AddressLookup by lazy { addressLookupOverride ?: PlatformAddressLookup(appContext) }
+
+    /** Work that outlives any screen (housekeeping only). */
+    private val appScope by lazy { CoroutineScope(SupervisorJob() + Dispatchers.IO) }
+
+    /** Removes jobs deleted more than 30 days ago (D-1). Called when the app starts. */
+    fun purgeExpiredInBackground() {
+        appScope.launch { runCatching { recentlyDeletedRepository.purgeExpired() } }
+    }
 }

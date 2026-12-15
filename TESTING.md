@@ -72,6 +72,9 @@ CI uploads them as the **reports** artifact on every run.
 | `MediaStorageTest` stream store (2) | Storing from a stream matches storing a file; too long leaves nothing |
 | `BackupRestoreTest` (10) | Jobs → Backup and restore with totals; empty phone; Back up now saves with the dated name and records the time; failed write deletes the file; cancelled pickers; restore asks first then adds the job (shown in the list); cancel restores nothing; same backup again; not a backup (message in view, dismiss); cut-off backup refused |
 | `NavigationTest` backup route | Encoding, malformed route |
+| `RoomRecentlyDeletedRepositoryTest` (8) | Deleted jobs newest first with client and counts; restore keeps status; live/unknown refused; delete forever removes rows, files and the job's folders but not other jobs or clients; live jobs refused; delete all; purge keeps exactly 30 days, removes older; days-left rounding |
+| `RecentlyDeletedTest` (7) | No link when nothing is deleted; delete from the job screen → link "1 job" → "removed in 30 days"; restore → message, back in the list, link gone; delete forever asks (cancel keeps it) then removes the job and its photo folder; delete all leaves live jobs; "removed tomorrow"/"in 27 days"; jobs over 30 days old removed when the screen opens |
+| `NavigationTest` deleted route | Encoding, malformed route |
 | `VoiceNotesTest` (11) | Dock has Voice; record → stop → card "Play voice note, 42 seconds"; cancel asks then discards; leaving the app saves; 10-minute limit saves and says so; microphone busy; no access → Open settings; play/pause; unplayable recording message; delete from options after confirming (file removed); archived job plays but cannot record |
 | `PhotoCaptureTest` (9) | Photo button and empty timeline; take 2 photos (fake camera) → timeline; camera failure message; camera unavailable; no permission → Open settings; flash cycles; viewer opens and deletes (last delete closes it); "+N" burst card; archived job has no Photo button |
 | `NavigationTest` camera/photo/entry routes | Encoding round-trip and malformed routes |
@@ -83,6 +86,8 @@ Newest first. Record what was actually executed — not what was intended.
 
 | Date | Build | Check | Result |
 |---|---|---|---|
+| 2026-12-15 | D-1 local (branch `claude/dazzling-mccarthy-zaiflm`) | `assembleDebug`, `testDebugUnitTest` (236 tests), `lintDebug`, `assembleRelease` | ✅ Pass — 15 new tests. Three deliberate breakages (live jobs deletable forever; purge ignoring the 30 days; files left behind) were each caught. One new UI test was flaky (2 of 3 runs failed: it tapped the job menu before the job screen loaded); fixed, then 4 clean runs. Lint found one new warning (`ModifierParameter`), fixed; none added |
+| 2026-12-15 | D-1 local | Screens rendered with Robolectric (light and dark, 411×891 dp) | ✅ Jobs list link, Recently deleted list (red when 2 days left), confirm dialog |
 | 2026-12-15 | B-1 CI run 49588938249 on `98dd997` | Android CI: build, unit + Robolectric tests, lint, release build | ✅ Pass — 60 actionable tasks, 60 executed (none from cache); debug APK uploaded as `siteproof-debug-apk` |
 | 2026-12-15 | B-1 local (branch `claude/dazzling-mccarthy-zaiflm`) | `assembleDebug`, `testDebugUnitTest` (221 tests), `lintDebug`, `assembleRelease` | ✅ Pass — 36 new tests. Four deliberate breakages (no file checksum compare; no clean-up of written files; overwriting rows already on the phone; no reference check) were each caught. Lint found one new warning (`UsableSpace`): free space now comes from StorageManager, which counts clearable cache; none added |
 | 2026-12-15 | B-1 local | Backup screens rendered with Robolectric (light and dark, 411×891 dp) | ✅ Jobs header button, backup screen, confirm dialog, restored and refused messages. Fixed: the result appeared above the visible area after choosing a file (now scrolled into view) |
@@ -156,6 +161,10 @@ Newest first. Record what was actually executed — not what was intended.
       photos sharp and upright, no cut-off text); print one page; note the
       file size with 5 and with 20+ photos; Letter (US phone) vs A4; TalkBack
       reads the switches and buttons.
+- [ ] Recently deleted (D-1): delete a job with photos and voice notes →
+      link under the list → Restore (status kept) → delete again → Delete
+      forever (check the photo count in storage settings drops); Delete all;
+      set the phone's date 31 days ahead and reopen the app (gone); TalkBack.
 - [ ] Backup and restore (B-1): Back up now → Downloads, Drive and a USB
       drive (OTG); the file opens as a zip on a computer; uninstall,
       reinstall, Choose backup file → confirm → every job, photo, note and

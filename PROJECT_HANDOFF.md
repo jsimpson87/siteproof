@@ -64,7 +64,11 @@ flagships only. See ROADMAP.md › Product summary.
   all-or-nothing. 221 tests, lint and release build pass locally and in CI
   (run 49588938249). Not yet checked on a real phone. Owner to confirm the add-only
   restore rule (ROADMAP B-1).
-- **Not started:** T-1 polish, D-1 onwards (see ROADMAP.md).
+- **D-1 Recently deleted — Auto-tested locally** (2026-12-15) on the same
+  branch: link under the jobs list, screen with restore, delete forever and
+  delete all; jobs and their files removed after 30 days. 236 tests, lint and
+  release build pass locally; CI pending. Not yet checked on a real phone.
+- **Not started:** T-1 polish, S-1 onwards (see ROADMAP.md).
 
 ## Decisions made (with owner approval)
 
@@ -99,8 +103,8 @@ target 36 / compile 37.2.
 2. Review Dependabot PRs #1–#4 (GitHub Actions major-version bumps).
 3. Merge branch `claude/dazzling-mccarthy-zaiflm` into `main` (C-1 photo
    capture, C-2 notes and measurements, C-3 voice notes, R-1 PDF report,
-   B-1 backup and restore; J-2 is already in `main`); then T-1 timeline,
-   D-1 recently deleted, S-1 settings,
+   B-1 backup and restore, D-1 recently deleted; J-2 is already in `main`);
+   then T-1 timeline, S-1 settings,
    M-1 Pro unlock, A-1/L-1/P-1 release prep.
 4. Competitor-gap items (ROADMAP K-1…K-9, Y-1…Y-5) were proposed on
    2026-12-12; build the K items after the P0 list, one at a time. The Y items

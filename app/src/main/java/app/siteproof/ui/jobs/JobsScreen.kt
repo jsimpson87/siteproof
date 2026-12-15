@@ -71,8 +71,11 @@ fun JobsRoute(
     onOpenJob: (String) -> Unit,
     onNewJob: () -> Unit,
     onBackup: () -> Unit,
+    onRecentlyDeleted: () -> Unit,
 ) {
-    val viewModel: JobsViewModel = viewModel(factory = JobsViewModel.factory(container.jobRepository))
+    val viewModel: JobsViewModel = viewModel(
+        factory = JobsViewModel.factory(container.jobRepository, container.recentlyDeletedRepository),
+    )
     val state by viewModel.state.collectAsStateWithLifecycle()
     val now = remember(state) { container.clock.instant() }
     JobsScreen(
@@ -84,6 +87,7 @@ fun JobsRoute(
         onOpenJob = onOpenJob,
         onNewJob = onNewJob,
         onBackup = onBackup,
+        onRecentlyDeleted = onRecentlyDeleted,
     )
 }
 
@@ -97,6 +101,7 @@ fun JobsScreen(
     onOpenJob: (String) -> Unit,
     onNewJob: () -> Unit,
     onBackup: () -> Unit,
+    onRecentlyDeleted: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val locale = currentLocale()
@@ -192,6 +197,15 @@ fun JobsScreen(
                     onClick = { onOpenJob(job.id) },
                     modifier = Modifier.padding(horizontal = 16.dp),
                 )
+            }
+            if (state.deletedCount > 0) {
+                item(key = "recently-deleted") {
+                    RecentlyDeletedLink(
+                        count = state.deletedCount,
+                        onClick = onRecentlyDeleted,
+                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 20.dp),
+                    )
+                }
             }
         }
     }
@@ -376,6 +390,44 @@ private fun JobRow(
                 color = MaterialTheme.colorScheme.surfaceContainer,
             )
         }
+    }
+}
+
+/** Quiet link under the list, shown only while something is in Recently deleted (D-1). */
+@Composable
+private fun RecentlyDeletedLink(count: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Row(
+        modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .clickable(onClick = onClick)
+            .heightIn(min = 48.dp)
+            .padding(horizontal = 8.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Icon(
+            painterResource(R.drawable.ic_delete),
+            contentDescription = null,
+            tint = SiteproofTheme.colors.meta,
+            modifier = Modifier.size(20.dp),
+        )
+        Text(
+            stringResource(R.string.deleted_title),
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.weight(1f),
+        )
+        Text(
+            pluralStringResource(R.plurals.count_jobs, count, count),
+            style = MaterialTheme.typography.bodySmall,
+            color = SiteproofTheme.colors.meta,
+        )
+        Icon(
+            painterResource(R.drawable.ic_chevron_right),
+            contentDescription = null,
+            tint = SiteproofTheme.colors.meta,
+            modifier = Modifier.size(18.dp),
+        )
     }
 }
 

@@ -22,6 +22,7 @@ import app.siteproof.AppContainer
 import app.siteproof.R
 import app.siteproof.ui.backup.BackupRoute
 import app.siteproof.ui.camera.CameraRoute
+import app.siteproof.ui.deleted.RecentlyDeletedRoute
 import app.siteproof.ui.components.LocalPhotoLoader
 import app.siteproof.ui.editor.JobEditorRoute
 import app.siteproof.ui.entry.EntryEditorRoute
@@ -39,7 +40,7 @@ import kotlinx.coroutines.launch
 /**
  * Root composable: hosts navigation between Jobs, Job detail, the job editor,
  * the camera, the photo viewer, the note/measurement editor, the voice
- * recorder, the client report and backup and restore.
+ * recorder, the client report, backup and restore, and Recently deleted.
  * One app-level snackbar host so "moved to Recently deleted · Undo" survives
  * leaving the deleted job's screen.
  */
@@ -65,6 +66,11 @@ fun SiteproofApp(container: AppContainer) {
                         onOpenJob = { backStack.push(Route.JobDetail(it)) },
                         onNewJob = { backStack.push(Route.JobEditor(null)) },
                         onBackup = { backStack.push(Route.Backup) },
+                        onRecentlyDeleted = { backStack.push(Route.RecentlyDeleted) },
+                    )
+                    Route.RecentlyDeleted -> RecentlyDeletedRoute(
+                        container = container,
+                        onBack = { backStack.pop() },
                     )
                     Route.Backup -> BackupRoute(
                         container = container,
