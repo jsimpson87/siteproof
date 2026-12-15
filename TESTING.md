@@ -52,6 +52,10 @@ CI uploads them as the **reports** artifact on every run.
 | `ClientSearchTest` (5) | Picker search: name, email, phone ignoring separators, every word must match |
 | `RoomClientRepositoryTest` (6) | Create/update/not-found/deleted, A–Z ordering without deleted clients |
 | `RoomJobRepositoryTest` client tests (3) | Job with client shows its name; change and remove client; deleted or unknown client refused |
+| `EntryInputTest` (5) | Note and measurement normalising, required fields, limits |
+| `UnitsTest` (4) | One-tap units added after the number, replacing an existing unit |
+| `RoomEntryRepositoryTest` (7) | Add/order/count; edit keeps time; wrong kind or missing; invalid; deleted job; delete with photo files; recent labels |
+| `SiteproofAppTest` note tests (2) | Add note and measurement (with unit chip), edit and delete note; empty note error |
 | `MediaFilesTest` (5) | Atomic write, size and SHA-256, delete, unsafe path rejection |
 | `PhotoEncoderTest` (3) | Output size for rotations and scaling; rotated, scaled JPEG with no EXIF |
 | `RoomPhotoRepositoryTest` (7) | New entry and file; same visit joins entry; photo count; job bumped; other-job/deleted entry starts new; deleted job leaves no file; delete photo and empty entry |

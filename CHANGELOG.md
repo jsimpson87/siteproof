@@ -17,6 +17,9 @@ All notable changes to Siteproof are documented here. Format based on
 - Site address shortcuts in the job editor: **Use current location** (asks
   for location permission when tapped) and suggestions from addresses used on
   earlier jobs.
+- Notes and measurements: Note and Measure buttons in the capture bar.
+  Measurements keep the value as written, with one-tap units and recent
+  labels. Tap a note or measurement on the timeline to edit or delete it.
 - Photos: a capture bar on the job screen opens the in-app camera (flash
   auto/on/off, several shots per visit). Photos appear on the job timeline
   grouped by day; tap one to view it full screen, swipe through the job's
