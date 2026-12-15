@@ -34,13 +34,16 @@ import app.siteproof.ui.navigation.rememberBackStack
 import app.siteproof.ui.photo.PhotoViewerRoute
 import app.siteproof.ui.voice.LocalVoicePlayer
 import app.siteproof.ui.report.ReportRoute
+import app.siteproof.ui.settings.BusinessProfileRoute
+import app.siteproof.ui.settings.SettingsRoute
 import app.siteproof.ui.voice.RecordRoute
 import kotlinx.coroutines.launch
 
 /**
  * Root composable: hosts navigation between Jobs, Job detail, the job editor,
  * the camera, the photo viewer, the note/measurement editor, the voice
- * recorder, the client report, backup and restore, and Recently deleted.
+ * recorder, the client report, Settings, the business profile, backup and
+ * restore, and Recently deleted.
  * One app-level snackbar host so "moved to Recently deleted · Undo" survives
  * leaving the deleted job's screen.
  */
@@ -65,8 +68,19 @@ fun SiteproofApp(container: AppContainer) {
                         snackbarHostState = snackbarHostState,
                         onOpenJob = { backStack.push(Route.JobDetail(it)) },
                         onNewJob = { backStack.push(Route.JobEditor(null)) },
+                        onSettings = { backStack.push(Route.Settings) },
+                        onRecentlyDeleted = { backStack.push(Route.RecentlyDeleted) },
+                    )
+                    Route.Settings -> SettingsRoute(
+                        container = container,
+                        onBack = { backStack.pop() },
+                        onBusinessProfile = { backStack.push(Route.BusinessProfile) },
                         onBackup = { backStack.push(Route.Backup) },
                         onRecentlyDeleted = { backStack.push(Route.RecentlyDeleted) },
+                    )
+                    Route.BusinessProfile -> BusinessProfileRoute(
+                        container = container,
+                        onClose = { backStack.pop() },
                     )
                     Route.RecentlyDeleted -> RecentlyDeletedRoute(
                         container = container,

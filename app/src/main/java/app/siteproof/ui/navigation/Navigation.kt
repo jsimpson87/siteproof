@@ -26,6 +26,10 @@ import app.siteproof.domain.model.EntryKind
 /** Every screen in the app. Encoded as text so the back stack survives process death. */
 sealed interface Route {
     data object Jobs : Route
+    /** Settings (S-1). */
+    data object Settings : Route
+    /** The business profile shown on reports (S-1). */
+    data object BusinessProfile : Route
     /** Backup and restore (B-1). */
     data object Backup : Route
     /** Deleted jobs, kept for 30 days (D-1). */
@@ -46,6 +50,8 @@ sealed interface Route {
 
 internal fun Route.encode(): String = when (this) {
     Route.Jobs -> "jobs"
+    Route.Settings -> "settings"
+    Route.BusinessProfile -> "business"
     Route.Backup -> "backup"
     Route.RecentlyDeleted -> "deleted"
     is Route.JobDetail -> "job/$jobId"
@@ -58,6 +64,8 @@ internal fun Route.encode(): String = when (this) {
 }
 
 internal fun decodeRoute(value: String): Route = when {
+    value == "settings" -> Route.Settings
+    value == "business" -> Route.BusinessProfile
     value == "backup" -> Route.Backup
     value == "deleted" -> Route.RecentlyDeleted
     value.startsWith("job/") && value.length > 4 -> Route.JobDetail(value.removePrefix("job/"))

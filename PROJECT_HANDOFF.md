@@ -57,7 +57,7 @@ flagships only. See ROADMAP.md › Product summary.
   options, share and save; PDF made with the platform PdfDocument. 185/185
   tests, lint and release build pass locally and in CI (run 48973077134). The real PDF file
   has not been produced yet (native code, not runnable in local tests):
-  check it on a phone first. No business branding until S-1.
+  check it on a phone first. Business branding added by S-1.
 - **B-1 Backup and restore — Auto-tested locally** (2026-12-15) on the same
   branch: Backup and restore screen from the Jobs header; zip backup with a
   checked manifest; restore checks everything first, only adds, and is
@@ -68,7 +68,13 @@ flagships only. See ROADMAP.md › Product summary.
   branch: link under the jobs list, screen with restore, delete forever and
   delete all; jobs and their files removed after 30 days. 236 tests, lint and
   release build pass locally and in CI (run 49599109192). Not yet checked on a real phone.
-- **Not started:** T-1 polish, S-1 onwards (see ROADMAP.md).
+- **S-1 Settings and business profile — Auto-tested locally** (2026-12-15)
+  on the same branch: Settings (gear on Jobs) with Business profile, Backup
+  and restore, Recently deleted and version; business details and logo on
+  every report. 275 tests, lint and release build pass locally. New
+  dependency: DataStore Preferences 1.3.0. Owner to confirm the logo stays
+  free until M-1 (ROADMAP S-1). Profile not in backups yet.
+- **Not started:** T-1 polish, M-1 onwards (see ROADMAP.md).
 
 ## Decisions made (with owner approval)
 
@@ -103,8 +109,8 @@ target 36 / compile 37.2.
 2. Review Dependabot PRs #1–#4 (GitHub Actions major-version bumps).
 3. Merge branch `claude/dazzling-mccarthy-zaiflm` into `main` (C-1 photo
    capture, C-2 notes and measurements, C-3 voice notes, R-1 PDF report,
-   B-1 backup and restore, D-1 recently deleted; J-2 is already in `main`);
-   then T-1 timeline, S-1 settings,
+   B-1 backup and restore, D-1 recently deleted, S-1 settings; J-2 is
+   already in `main`); then T-1 timeline,
    M-1 Pro unlock, A-1/L-1/P-1 release prep.
 4. Competitor-gap items (ROADMAP K-1…K-9, Y-1…Y-5) were proposed on
    2026-12-12; build the K items after the P0 list, one at a time. The Y items

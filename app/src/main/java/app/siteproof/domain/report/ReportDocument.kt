@@ -1,5 +1,6 @@
 package app.siteproof.domain.report
 
+import app.siteproof.domain.model.BusinessProfile
 import app.siteproof.domain.model.EntryItem
 import app.siteproof.domain.model.Job
 import app.siteproof.domain.model.JobEntry
@@ -44,6 +45,8 @@ data class ReportDocument(
     val footer: String,
     /** Right part of every page's footer, from page number and page count. */
     val pageLabel: (page: Int, pages: Int) -> String,
+    /** The tradesperson's business, at the top of the first page (S-1); null when no profile is set up. */
+    val business: ReportBusiness? = null,
 ) {
     val isEmpty: Boolean get() = sections.all { it.items.isEmpty() }
 }
@@ -60,6 +63,12 @@ sealed interface ReportItem {
     data class Photos(override val time: String?, val photos: List<ReportPhoto>) : ReportItem
 }
 
+/** Letterhead: the business name, its contact lines and its logo, each optional. */
+data class ReportBusiness(val name: String?, val lines: List<String>, val logo: ReportLogo?)
+
+/** A business logo stored in the media folder, and its shape (width / height). */
+data class ReportLogo(val relativePath: String, val aspectRatio: Float)
+
 /** One photo in a report: where it is stored, its shape (width / height) and its caption. */
 data class ReportPhoto(val relativePath: String, val aspectRatio: Float, val caption: String?)
 
@@ -73,6 +82,10 @@ interface ReportStrings {
     fun notes(count: Int): String
     fun measurements(count: Int): String
     fun prepared(date: String): String
+    /** "Prepared by Rivera Electric, 5 Dec 2026". */
+    fun preparedBy(business: String, date: String): String
+    /** "Licence no. EC-12345". */
+    fun licence(number: String): String
     fun page(page: Int, pages: Int): String
 }
 
@@ -88,6 +101,7 @@ object ReportBuilder {
         now: Instant,
         zone: ZoneId,
         locale: Locale,
+        business: BusinessProfile = BusinessProfile(),
     ): ReportDocument {
         val included = if (options.includePhotos) photos else emptyList()
         val days = JobTimeline.build(included, entries, zone)
@@ -128,6 +142,10 @@ object ReportBuilder {
             strings.completed.takeIf { job.status == JobStatus.COMPLETED },
         ).joinToString(SEPARATOR)
 
+        val letterhead = letterhead(business, strings)
+        val preparedOn = date(now.atZone(zone).toLocalDate(), locale)
+        val prepared = letterhead?.name?.let { strings.preparedBy(it, preparedOn) } ?: strings.prepared(preparedOn)
+
         return ReportDocument(
             overline = strings.overline,
             title = job.title,
@@ -136,8 +154,25 @@ object ReportBuilder {
             summary = summary,
             sections = sections,
             emptyText = strings.empty,
-            footer = job.title + SEPARATOR + strings.prepared(date(now.atZone(zone).toLocalDate(), locale)),
+            footer = job.title + SEPARATOR + prepared,
             pageLabel = strings::page,
+            business = letterhead,
+        )
+    }
+
+    /** The letterhead for [profile], or null when nothing is set up. */
+    fun letterhead(profile: BusinessProfile, strings: ReportStrings): ReportBusiness? {
+        if (profile.isEmpty) return null
+        val d = profile.details.normalized()
+        val lines = listOfNotNull(
+            d.address.replace("\n", ", ").ifEmpty { null },
+            listOf(d.phone, d.email).filter { it.isNotEmpty() }.joinToString(SEPARATOR).ifEmpty { null },
+            d.licenceNumber.ifEmpty { null }?.let(strings::licence),
+        )
+        return ReportBusiness(
+            name = d.name.ifEmpty { null },
+            lines = lines,
+            logo = profile.logoPath?.let { ReportLogo(it, profile.logoAspect) },
         )
     }
 

@@ -6,7 +6,7 @@
 |---|---|---|
 | Client names, phone, email, addresses | Personal data of third parties | Room database, app-private storage |
 | Job photos and voice notes | May show homes, people, documents | App-private files (`filesDir/media`) |
-| Business profile (name, logo, licence no.) | Low | DataStore (when S-1 ships) |
+| Business profile (name, phone, email, address, licence no., logo) | Low (the user's own business details) | DataStore file and `filesDir/media/branding/` (app-private); printed on client reports; not in backups yet |
 | Pro purchase state | Low | Google Play (source of truth), cached locally |
 
 Nothing leaves the device unless the user explicitly shares a report or exports

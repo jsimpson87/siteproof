@@ -15,6 +15,8 @@ object TestReportStrings : ReportStrings {
     override fun notes(count: Int) = if (count == 1) "1 note" else "$count notes"
     override fun measurements(count: Int) = if (count == 1) "1 measurement" else "$count measurements"
     override fun prepared(date: String) = "Prepared $date"
+    override fun preparedBy(business: String, date: String) = "Prepared by $business, $date"
+    override fun licence(number: String) = "Licence no. $number"
     override fun page(page: Int, pages: Int) = "Page $page of $pages"
 }
 

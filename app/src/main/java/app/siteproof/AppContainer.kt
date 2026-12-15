@@ -1,6 +1,10 @@
 package app.siteproof
 
 import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.preferencesDataStoreFile
 import app.siteproof.data.backup.BackupManager
 import app.siteproof.data.backup.LastBackupStore
 import app.siteproof.data.backup.SharedPrefsLastBackupStore
@@ -14,7 +18,9 @@ import app.siteproof.data.report.AndroidPdfOutput
 import app.siteproof.data.report.PdfOutput
 import app.siteproof.data.report.ReportGenerator
 import app.siteproof.data.report.ReportStyle
+import app.siteproof.data.repository.BusinessProfileRepository
 import app.siteproof.data.repository.ClientRepository
+import app.siteproof.data.repository.DataStoreBusinessProfileRepository
 import app.siteproof.data.repository.EntryRepository
 import app.siteproof.data.repository.RoomEntryRepository
 import app.siteproof.data.repository.JobRepository
@@ -62,6 +68,8 @@ class AppContainer(
     lastBackupStoreOverride: LastBackupStore? = null,
     backupFilesOverride: BackupFiles? = null,
     freeBytesOverride: ((File) -> Long)? = null,
+    /** Where settings are kept; tests give each container its own file. */
+    settingsFile: File? = null,
 ) {
     val appContext: Context = context.applicationContext
     val mediaStorage: MediaStorage by lazy { MediaStorage(mediaRoot ?: File(appContext.filesDir, "media")) }
@@ -90,13 +98,15 @@ class AppContainer(
     val reportGenerator: ReportGenerator by lazy {
         ReportGenerator(ReportStyle(appContext), photoLoader, pdfOutput, reportDir, clock)
     }
+    /** When the last backup was made (shown on Backup and on Settings). */
+    val lastBackupStore: LastBackupStore by lazy { lastBackupStoreOverride ?: SharedPrefsLastBackupStore(appContext) }
     val backupManager: BackupManager by lazy {
         BackupManager(
             db = database,
             storage = mediaStorage,
             clock = clock,
             appVersion = BuildConfig.VERSION_NAME,
-            lastBackup = lastBackupStoreOverride ?: SharedPrefsLastBackupStore(appContext),
+            lastBackup = lastBackupStore,
             freeBytes = freeBytesOverride ?: { folder -> allocatableBytes(appContext, folder) },
         )
     }
@@ -104,11 +114,25 @@ class AppContainer(
     val backupFiles: BackupFiles by lazy { backupFilesOverride ?: ContentResolverBackupFiles(appContext.contentResolver) }
     val addressLookup: AddressLookup by lazy { addressLookupOverride ?: PlatformAddressLookup(appContext) }
 
-    /** Work that outlives any screen (housekeeping only). */
+    /** Work that outlives any screen (housekeeping, and the settings store). */
     private val appScope by lazy { CoroutineScope(SupervisorJob() + Dispatchers.IO) }
+
+    /** App settings (S-1). One store per file per process, so it lives as long as the container. */
+    private val settingsStore: DataStore<Preferences> by lazy {
+        PreferenceDataStoreFactory.create(scope = appScope) {
+            settingsFile ?: appContext.preferencesDataStoreFile(SETTINGS_NAME)
+        }
+    }
+    val businessProfileRepository: BusinessProfileRepository by lazy {
+        DataStoreBusinessProfileRepository(settingsStore, mediaStorage)
+    }
 
     /** Removes jobs deleted more than 30 days ago (D-1). Called when the app starts. */
     fun purgeExpiredInBackground() {
         appScope.launch { runCatching { recentlyDeletedRepository.purgeExpired() } }
+    }
+
+    private companion object {
+        const val SETTINGS_NAME = "settings"
     }
 }

@@ -20,7 +20,7 @@
 | UI | Jetpack Compose + Material 3 | Custom brand theme, no dynamic colour |
 | Architecture | Single activity, MVVM / unidirectional data flow | ViewModel + StateFlow |
 | Persistence | Room 2.8 (SQLite) | Schema exported to `app/schemas` |
-| Settings | Jetpack DataStore | Added with S-1 |
+| Settings | Jetpack DataStore Preferences 1.3 | Business profile (S-1); file `filesDir/datastore/settings.preferences_pb` |
 | Camera | CameraX 1.7 (core, camera2, lifecycle, compose) | Back camera, preview + still capture; behind `PhotoCamera` so tests use a fake |
 | Audio | `MediaRecorder` / `MediaPlayer` (platform) | AAC .m4a voice notes; behind `VoiceRecorder` / `VoicePlayer` so tests use fakes; no new dependency |
 | PDF | `android.graphics.pdf.PdfDocument` (platform) | No third-party PDF library; behind `PdfOutput` because it is native code that local tests cannot run (a stand-in draws the same pages into images) |
@@ -46,8 +46,10 @@ data/
                           PdfOutput (platform PdfDocument behind an interface), ReportGenerator (cache, preview)
   files/                  MediaStorage (safe paths, atomic store + SHA-256), PhotoLoader (downsampled, upright, cached)
   backup/                 BackupFormat (zip layout, strict JSON), BackupManager (export, check, add-only restore)
-  (repository/)           RecentlyDeletedRepository: restore, delete forever with files, 30-day purge (D-1)
-domain/model/             Job, JobInput (validation), AddressSuggestions, Photo, VoiceNote, JobEntry (Note, Measurement)
+  (repository/)           RecentlyDeletedRepository: restore, delete forever with files, 30-day purge (D-1);
+                          BusinessProfileRepository: DataStore details + logo PNG under media/branding (S-1)
+  (files/)                LogoImage: picked picture → upright PNG ≤600 px (S-1)
+domain/model/             BusinessProfile + BusinessDetails (validation), Job, JobInput (validation), AddressSuggestions, Photo, VoiceNote, JobEntry (Note, Measurement)
                           + EntryInput, JobTimeline (days; photo bursts, notes, measurements, voice notes in time order)
 domain/report/            ReportBuilder (job → report content in words), ReportLayout (content → positioned pages;
                           pure, measures text through an interface), ReportFileName
@@ -63,6 +65,7 @@ ui/
   report/                 Client report screen (preview, options, share, save)
   backup/                 Backup and restore screen, BackupFiles (system picker documents)
   deleted/                Recently deleted screen
+  settings/               Settings screen, Business profile screen (photo picker for the logo)
   voice/                  VoiceRecorder (MediaRecorder impl), VoicePlayer (MediaPlayer impl, one per app), record screen
   theme/                  Colour, typography, theme
 ```
@@ -138,6 +141,13 @@ without writing (no temporary copy, so no double disk space), then to write
 the new files; then one transaction inserts the new rows (`BackupDao`, no
 schema change). Restore only adds rows whose ids are new. The last backup
 time is kept in SharedPreferences (`backup`).
+
+**Business profile (S-1):** the words are kept in a Preferences DataStore
+(one store per process, created by `AppContainer` on its app scope; tests
+pass their own file). The logo is a PNG under `media/branding/` with a new
+name each time, so cached bitmaps never show an old logo; the old file is
+deleted after the new one is recorded. Reports turn the profile into a
+`ReportBusiness` letterhead (page 1 only). Not included in backups yet.
 
 **Files:** media and reports live under app-private storage
 (`filesDir/media`, `filesDir/reports`), referenced by relative path so backups

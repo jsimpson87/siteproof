@@ -1,6 +1,7 @@
 package app.siteproof.domain.report
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -15,6 +16,7 @@ class ReportLayoutTest {
     private fun document(
         sections: List<ReportSection>,
         summary: String? = "summary",
+        business: ReportBusiness? = null,
     ) = ReportDocument(
         overline = "WORK REPORT",
         title = "Panel upgrade",
@@ -25,6 +27,7 @@ class ReportLayoutTest {
         emptyText = "Nothing has been recorded on this job yet.",
         footer = "Panel upgrade · Prepared 12 Dec 2026",
         pageLabel = { p, n -> "Page $p of $n" },
+        business = business,
     )
 
     private fun photos(count: Int, time: String? = "08:22", aspect: Float = 4f / 3f) =
@@ -32,6 +35,64 @@ class ReportLayoutTest {
 
     private fun body(pages: List<ReportPage>) = pages.flatMap { it.elements }.filterIsInstance<TextBox>()
     private fun withoutFooter(p: ReportPage) = p.elements.filterNot { it is TextBox && it.role == TextRole.FOOTER }
+
+    private val letterhead = ReportBusiness(
+        name = "Rivera Electric",
+        lines = listOf("12 Main St, Springfield", "555 0100 · jo@rivera.example", "Licence no. EC-12345"),
+        logo = ReportLogo("branding/logo-1.png", 2f),
+    )
+
+    @Test
+    fun letterhead_isOnTheFirstPageOnly_aboveTheTitle() {
+        val pages = layout.layout(document(listOf(ReportSection("Friday", listOf(photos(12)))), business = letterhead))
+        val first = pages.first()
+
+        val logo = first.elements.filterIsInstance<ImageBox>().first()
+        assertEquals("branding/logo-1.png", logo.relativePath)
+        assertEquals(ReportLayout.MARGIN, logo.x)
+        assertEquals(ReportLayout.MARGIN, logo.y)
+        assertEquals(ReportLayout.LOGO_HEIGHT, logo.height)
+        assertEquals(ReportLayout.LOGO_HEIGHT * 2f, logo.width)
+        assertFalse("a missing logo is left out, not shown as a grey box", logo.showWhenMissing)
+
+        val texts = first.elements.filterIsInstance<TextBox>()
+        val head = texts.filter { it.role == TextRole.BUSINESS || it.role == TextRole.CONTACT }
+        assertEquals(listOf("Rivera Electric") + letterhead.lines, head.map { it.text })
+        head.forEach {
+            assertTrue("right of the logo", it.x >= logo.x + logo.width)
+            assertTrue("right-aligned", it.alignEnd)
+            assertEquals(page.width - ReportLayout.MARGIN, it.x + it.width, 0.01f)
+        }
+        val overline = texts.first { it.role == TextRole.OVERLINE }
+        assertTrue("title block starts below the letterhead", overline.y >= maxOf(logo.y + logo.height, head.maxOf { it.y + it.height }))
+        pages.drop(1).forEach { p ->
+            assertTrue(p.elements.none { it is TextBox && (it.role == TextRole.BUSINESS || it.role == TextRole.CONTACT) })
+            assertTrue(p.elements.none { it is ImageBox && it.relativePath.startsWith("branding/") })
+        }
+    }
+
+    @Test
+    fun aVeryWideLogo_isCapped_andKeepsItsShape() {
+        val wide = layout.layout(document(emptyList(), business = letterhead.copy(logo = ReportLogo("branding/logo-1.png", 6f))))
+        val logo = wide.first().elements.filterIsInstance<ImageBox>().single()
+        assertEquals(ReportLayout.LOGO_MAX_WIDTH, logo.width)
+        assertEquals(6f, logo.width / logo.height, 0.001f)
+    }
+
+    @Test
+    fun withoutALogo_theBusinessUsesTheFullWidth() {
+        val pages = layout.layout(document(emptyList(), business = letterhead.copy(logo = null)))
+        assertTrue(pages.first().elements.none { it is ImageBox })
+        val name = pages.first().elements.filterIsInstance<TextBox>().first { it.role == TextRole.BUSINESS }
+        assertEquals(ReportLayout.MARGIN, name.x)
+        assertEquals(page.width - 2 * ReportLayout.MARGIN, name.width)
+    }
+
+    @Test
+    fun noLetterhead_theTitleBlockStartsAtTheTopMargin() {
+        val first = layout.layout(document(emptyList())).first()
+        assertEquals(ReportLayout.MARGIN, first.elements.filterIsInstance<TextBox>().first { it.role == TextRole.OVERLINE }.y)
+    }
 
     @Test
     fun firstPage_startsWithTheHeader_andEveryPageHasItsNumber() {

@@ -17,7 +17,7 @@ data class PageSize(val width: Float, val height: Float) {
 }
 
 /** How a piece of text looks; the painter maps each role to a font, size and colour. */
-enum class TextRole { OVERLINE, TITLE, SUBTITLE, META, SUMMARY, HEADING, TIME, BODY, LABEL, VALUE, CAPTION, EMPTY, FOOTER }
+enum class TextRole { BUSINESS, CONTACT, OVERLINE, TITLE, SUBTITLE, META, SUMMARY, HEADING, TIME, BODY, LABEL, VALUE, CAPTION, EMPTY, FOOTER }
 
 /** Measures wrapped text the same way it will be drawn (StaticLayout on Android; a stand-in in tests). */
 fun interface TextMeasurer {
@@ -51,6 +51,8 @@ data class ImageBox(
     override val width: Float,
     override val height: Float,
     val relativePath: String,
+    /** A missing photo shows a grey box saying so; a missing logo is simply left out. */
+    val showWhenMissing: Boolean = true,
 ) : PageElement
 
 /** A thin divider line. */
@@ -150,12 +152,41 @@ class ReportLayout(
     }
 
     private fun header(document: ReportDocument): List<Row> = buildList {
+        document.business?.let { add(letterhead(it).padded(after = LETTERHEAD_GAP)) }
         add(textRow(document.overline, TextRole.OVERLINE, left, contentWidth).padded(after = 6f))
         add(textRow(document.title, TextRole.TITLE, left, contentWidth).padded(after = 6f))
         document.subtitle?.let { add(textRow(it, TextRole.SUBTITLE, left, contentWidth).padded(after = 3f)) }
         add(textRow(document.meta, TextRole.META, left, contentWidth).padded(after = 3f))
         document.summary?.let { add(textRow(it, TextRole.SUMMARY, left, contentWidth)) }
         add(Row(HEADER_GAP * 2, listOf(RuleLine(left, HEADER_GAP, contentWidth))))
+    }
+
+    /** Logo on the left; the business name and contact lines on the right. */
+    private fun letterhead(business: ReportBusiness): Row {
+        val elements = mutableListOf<PageElement>()
+        var textX = left
+        var logoHeight = 0f
+        business.logo?.let { logo ->
+            var h = LOGO_HEIGHT
+            var w = h * logo.aspectRatio
+            if (w > LOGO_MAX_WIDTH) {
+                w = LOGO_MAX_WIDTH
+                h = w / logo.aspectRatio
+            }
+            elements += ImageBox(left, 0f, w, h, logo.relativePath, showWhenMissing = false)
+            logoHeight = h
+            textX = left + w + LOGO_GAP
+        }
+        val textWidth = left + contentWidth - textX
+        var y = 0f
+        val texts = listOfNotNull(business.name?.let { it to TextRole.BUSINESS }) + business.lines.map { it to TextRole.CONTACT }
+        texts.forEachIndexed { i, (text, role) ->
+            if (i > 0) y += if (i == 1 && business.name != null) 3f else 1f
+            val height = measurer.height(text, role, textWidth)
+            elements += TextBox(textX, y, textWidth, height, text, role, alignEnd = true)
+            y += height
+        }
+        return Row(maxOf(logoHeight, y), elements)
     }
 
     private fun rows(item: ReportItem, x: Float, width: Float): List<Row> = when (item) {
@@ -253,6 +284,10 @@ class ReportLayout(
 
     companion object {
         const val MARGIN = 48f
+        const val LOGO_HEIGHT = 44f
+        const val LOGO_MAX_WIDTH = 160f
+        const val LOGO_GAP = 16f
+        const val LETTERHEAD_GAP = 22f
         const val BOTTOM_MARGIN = 64f
         const val FOOTER_FROM_BOTTOM = 36f
         const val TIME_COLUMN = 56f

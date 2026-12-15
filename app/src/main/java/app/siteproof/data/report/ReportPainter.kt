@@ -36,6 +36,8 @@ class ReportStyle(context: Context) : TextMeasurer {
 
     private val paints: Map<TextRole, Pair<TextPaint, Float>> = TextRole.entries.associateWith { role ->
         val (typeface, size, color) = when (role) {
+            TextRole.BUSINESS -> Triple(semibold, 12f, INK)
+            TextRole.CONTACT -> Triple(regular, 8.5f, INK_SECONDARY)
             TextRole.OVERLINE -> Triple(semibold, 8f, COPPER)
             TextRole.TITLE -> Triple(display, 22f, INK)
             TextRole.SUBTITLE -> Triple(regular, 11f, INK_SECONDARY)
@@ -109,7 +111,7 @@ class ReportPainter(private val style: ReportStyle) {
                     val bitmap = photos[element.relativePath]
                     if (bitmap != null) {
                         canvas.drawBitmap(bitmap, null, fitInside(bitmap, box), imagePaint)
-                    } else {
+                    } else if (element.showWhenMissing) {
                         canvas.drawRect(box, missingPaint)
                         val text = style.staticLayout(missingText, TextRole.CAPTION, box.width() - 16f, alignEnd = false)
                         drawText(canvas, missingText, TextRole.CAPTION, box.left + 8f, box.centerY() - text.height / 2f, box.width() - 16f, false)

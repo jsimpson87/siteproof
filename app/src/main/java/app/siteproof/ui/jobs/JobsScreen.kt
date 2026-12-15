@@ -70,7 +70,7 @@ fun JobsRoute(
     snackbarHostState: SnackbarHostState,
     onOpenJob: (String) -> Unit,
     onNewJob: () -> Unit,
-    onBackup: () -> Unit,
+    onSettings: () -> Unit,
     onRecentlyDeleted: () -> Unit,
 ) {
     val viewModel: JobsViewModel = viewModel(
@@ -86,7 +86,7 @@ fun JobsRoute(
         onSelectTab = viewModel::select,
         onOpenJob = onOpenJob,
         onNewJob = onNewJob,
-        onBackup = onBackup,
+        onSettings = onSettings,
         onRecentlyDeleted = onRecentlyDeleted,
     )
 }
@@ -100,7 +100,7 @@ fun JobsScreen(
     onSelectTab: (JobStatus) -> Unit,
     onOpenJob: (String) -> Unit,
     onNewJob: () -> Unit,
-    onBackup: () -> Unit,
+    onSettings: () -> Unit,
     onRecentlyDeleted: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -147,9 +147,9 @@ fun JobsScreen(
                         )
                     }
                     CircleIconButton(
-                        icon = R.drawable.ic_backup,
-                        contentDescription = stringResource(R.string.backup_action),
-                        onClick = onBackup,
+                        icon = R.drawable.ic_settings,
+                        contentDescription = stringResource(R.string.settings_action),
+                        onClick = onSettings,
                         containerColor = SiteproofTheme.colors.card,
                         contentColor = MaterialTheme.colorScheme.onSurface,
                     )

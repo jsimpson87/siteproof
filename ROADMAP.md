@@ -56,7 +56,7 @@ Priorities: **P0** release blocker for v1.0 · **P1** major improvement ·
 | R-1 | PDF client report + share | P0 | Auto-tested 2026-12-12 (CI run 48973077134); PDF output not yet checked on a device | 37 |
 | B-1 | Backup export / restore with validation | P0 | Auto-tested 2026-12-15 (CI run 49588938249); not yet checked on a phone | 36 |
 | D-1 | Recently deleted (30-day recovery) | P0 | Auto-tested 2026-12-15 (CI run 49599109192); not yet checked on a phone | 15 |
-| S-1 | Business profile & settings | P0 | Not started | — |
+| S-1 | Business profile & settings | P0 | Auto-tested 2026-12-15 (CI pending); not yet checked on a phone | 39 |
 | M-1 | Pro unlock (Play Billing) | P0 | Not started | — |
 | A-1 | Accessibility & large-screen pass | P0 | Not started | — |
 | L-1 | Open-source licence notices screen | P0 | Not started | — |
@@ -385,8 +385,8 @@ one to work. What that does and does not settle:
         same pages into images), opened in a PDF viewer, printed, emailed;
         file size with 20+ photos; share sheet targets; save to Downloads and
         Drive; Letter vs A4; TalkBack.
-- **Differs from the mockup:** no business logo, name or licence number yet
-  (they come from S-1 Business profile); no **Include voice transcripts**
+- **Differs from the mockup:** business logo, name and licence number were
+  added by S-1; no **Include voice transcripts**
   switch until V-1 exists (voice recordings are never in the PDF); the
   **Remove photo location** switch is replaced by a sentence, because the PDF
   never contains photo location data in the first place.
@@ -403,7 +403,7 @@ one to work. What that does and does not settle:
 
 ### B-1 Backup and restore — Auto-tested
 
-- **Requirements:** a **Backup and restore** button on the Jobs screen opens
+- **Requirements:** a **Backup and restore** button on the Jobs screen (moved into Settings by S-1) opens
   a screen with **Back up now** (the system "Save to" picker; suggested name
   "Siteproof backup <date>.zip") and **Choose backup file** (the system file
   picker). It shows what is on the phone (jobs, clients, photos, voice notes,
@@ -496,6 +496,54 @@ one to work. What that does and does not settle:
   note, measurement or voice note (still a confirmed, permanent delete);
   showing Recently deleted somewhere other than under the jobs list (S-1
   Settings may also link to it).
+
+### S-1 Business profile & settings — Auto-tested
+
+- **Requirements:** a **Settings** button (sliders icon) replaces the Backup
+  button in the Jobs header. Settings lists **Business profile** (shows the
+  business name, or what it is for), **Backup and restore** (last backup
+  date) and **Recently deleted** (how many jobs), and the app version. The
+  Backup and Recently deleted screens are unchanged; the Recently deleted
+  link under the jobs list stays. **Business profile** holds business name,
+  phone, email, address and licence number (all optional, saved with
+  **Save**, unsaved changes ask before leaving) and a logo chosen with the
+  system photo picker (no permission; saved straight away; Change and
+  Remove). Every client report then starts with a letterhead: logo on the
+  left; name, address, phone · email and "Licence no. …" on the right; the
+  footer reads "Prepared by <business>, <date>". With no profile the report
+  is exactly as before.
+- **Acceptance criteria:**
+  - [x] Fields are trimmed; limits 80/40/120/200/60 characters; a mistyped
+        email is pointed out; nothing is saved until every field passes.
+  - [x] The logo is made upright (EXIF), shrunk to at most 600 px, stored
+        as a PNG (transparency kept) under `media/branding/`; pictures over
+        25 MB or that are not pictures are refused with a plain message and
+        the old logo stays; replacing or removing deletes the old file
+        (and anything left by an interrupted change).
+  - [x] A damaged settings file reads as an empty profile instead of
+        stopping the app.
+  - [x] Letterhead on page 1 only, never overlapping the title; very wide
+        logos are capped at 160 pt and keep their shape; a missing logo
+        file is left out (no grey box).
+  - [x] Unit, generator and UI tests pass locally (275 tests, 39 new); five
+        deliberate breakages (old logos kept, letterhead dropped, email
+        check removed, footer unsigned, missing logo drawn as a box) were
+        each caught; lint adds no warnings (three found and fixed).
+  - [ ] CI green.
+  - [ ] Checked on a real phone: photo picker on Android 8–15, a JPEG
+        photo of a printed logo, a PNG with transparency, the PDF letterhead
+        printed, TalkBack, large font size.
+- **Decisions to confirm:** (1) the logo is **free for now**. The
+  monetisation note below lists "own logo/branding on reports" as Pro; M-1
+  will gate it if the owner keeps that, and should then say what happens to
+  a logo already added. (2) The Backup button moved from the Jobs header
+  into Settings (one more tap); the jobs-list Recently deleted link is kept.
+- **Known gaps:** the business profile and logo are **not in backups**
+  (B-1's format holds database rows and job media only); adding them needs a
+  backup format version 2. Settings has no theme, units or paper-size
+  choice yet (paper size still follows the phone's country).
+- **New dependency:** Jetpack DataStore Preferences 1.3.0 (listed as the
+  settings store in ARCHITECTURE.md since the start).
 
 ### J-1 … P-1
 

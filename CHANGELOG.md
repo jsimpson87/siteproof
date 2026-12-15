@@ -7,6 +7,11 @@ All notable changes to Siteproof are documented here. Format based on
 ## [Unreleased]
 
 ### Added
+- Settings and business profile: a **Settings** button on the Jobs screen
+  leads to Business profile, Backup and restore, Recently deleted and the
+  app version. Add your business name, phone, email, address, licence number
+  and logo once, and every client report starts with them and is signed
+  "Prepared by" your business.
 - Jobs: create, edit, mark complete, reopen, archive, unarchive and move to
   Recently deleted (with Undo). Jobs list with Active / Completed / Archived
   tabs, a "current job" card and per-job photo and note counts.
@@ -23,7 +28,7 @@ All notable changes to Siteproof are documented here. Format based on
 - Recently deleted: deleted jobs wait 30 days under **Recently deleted**
   (linked below the jobs list), where they can be restored or deleted
   forever. After 30 days they are removed with their photos and recordings.
-- Backup and restore: a **Backup and restore** button on the Jobs screen
+- Backup and restore: **Backup and restore** (now under Settings)
   saves every job, client, photo, note and voice note into one file wherever
   you choose (Downloads, Drive, a USB drive…), and restores from one. A backup
   is fully checked before anything is restored; restoring only adds what is

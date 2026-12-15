@@ -9,7 +9,9 @@ import app.siteproof.data.files.PhotoLoader
 import app.siteproof.data.files.TestImages
 import app.siteproof.domain.report.ImageBox
 import app.siteproof.domain.report.PageSize
+import app.siteproof.domain.report.ReportBusiness
 import app.siteproof.domain.report.ReportDocument
+import app.siteproof.domain.report.ReportLogo
 import app.siteproof.domain.report.ReportItem
 import app.siteproof.domain.report.ReportLayout
 import app.siteproof.domain.report.ReportPhoto
@@ -118,6 +120,21 @@ class ReportGeneratorTest {
 
         assertEquals(2, report.pages.flatMap { it.elements }.count { it is ImageBox })
         assertEquals("only the readable photo is drawn as an image", listOf(1), output.lastPhotosPerPage)
+    }
+
+    @Test
+    fun aBusinessLogo_isDrawnAtTheTop_andAMissingOneIsSimplyLeftOut() {
+        TestImages.jpeg(File(media, "branding/logo-1.jpg"), width = 200, height = 100)
+        val withLogo = document().copy(business = ReportBusiness("Rivera Electric", listOf("555 0100"), ReportLogo("branding/logo-1.jpg", 2f)))
+        val drawn = write(withLogo)
+        val logo = drawn.pages.first().elements.filterIsInstance<ImageBox>().first { it.relativePath.startsWith("branding/") }
+        fun centre() = output.lastPages.first().getPixel((logo.x + logo.width / 2).toInt(), (logo.y + logo.height / 2).toInt())
+        assertEquals("logo and photo drawn", listOf(2), output.lastPhotosPerPage)
+        assertTrue("the logo's colour is on the page", centre() != Color.WHITE)
+
+        write(withLogo.copy(business = withLogo.business!!.copy(logo = ReportLogo("branding/gone.png", 2f))))
+        assertEquals("only the photo", listOf(1), output.lastPhotosPerPage)
+        assertEquals("no grey placeholder where the logo would be", Color.WHITE, centre())
     }
 
     @Test

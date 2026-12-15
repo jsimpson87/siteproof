@@ -115,6 +115,7 @@ class BackupRestoreTest {
         lastBackupStoreOverride = lastBackup,
         backupFilesOverride = files,
         freeBytesOverride = { Long.MAX_VALUE }, // Robolectric's StorageManager reports no space
+        settingsFile = temp.root.resolve("$mediaFolder-settings.preferences_pb"),
     )
 
     private val container by lazy { container("media") }
@@ -177,12 +178,15 @@ class BackupRestoreTest {
                 SiteproofTheme { SiteproofApp(container) }
             }
         }
-        compose.onNodeWithContentDescription("Backup and restore").performClick()
+        // Jobs → Settings → Backup and restore (S-1 moved it into Settings).
+        compose.onNodeWithContentDescription("Settings").performClick()
+        waitForText("Backup and restore")
+        compose.onNodeWithText("Backup and restore").performClick()
         waitForText("Back up now")
     }
 
     @Test
-    fun jobsScreen_opensBackup_showingWhatWouldBeSaved() {
+    fun settings_opensBackup_showingWhatWouldBeSaved() {
         container.seedJob()
         openBackup()
 
@@ -257,7 +261,9 @@ class BackupRestoreTest {
         val jobs = runBlocking { container.backupManager.totals.first() }
         assertEquals(1, jobs.jobs)
         assertEquals(1, jobs.photos)
-        compose.onNodeWithContentDescription("Back").performClick()
+        compose.onNodeWithContentDescription("Back").performClick() // to Settings
+        waitForText("Business profile")
+        compose.onNodeWithContentDescription("Back").performClick() // to Jobs
         waitForText("Kitchen rewire")
     }
 

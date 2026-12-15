@@ -74,6 +74,7 @@ class ClientReportTest {
             databaseFactory = { Room.inMemoryDatabaseBuilder(it, SiteproofDatabase::class.java).build() },
             mediaRoot = temp.newFolder("media"),
             pdfOutput = pdf,
+            settingsFile = temp.root.resolve("settings.preferences_pb"),
         )
     }
 
@@ -118,6 +119,10 @@ class ClientReportTest {
                 SiteproofTheme { SiteproofApp(container) }
             }
         }
+        openReportFromJobs(title)
+    }
+
+    private fun openReportFromJobs(title: String = "Panel upgrade") {
         waitForText(title)
         compose.onAllNodesWithText(title).onFirst().performClick()
         waitForText("Edit")
@@ -143,6 +148,37 @@ class ClientReportTest {
         option("Include photos").assertIsOn()
         option("Show capture times").assertIsOn()
         compose.onNodeWithText("Photos go in without their location data", substring = true).assertExists()
+    }
+
+    @Test
+    fun theBusinessLogo_isOnTheReport_andLeftOffOnceRemoved() {
+        job()
+        val logo = TestImages.jpeg(temp.root.resolve("seed/logo.jpg"), width = 300, height = 100)
+        runBlocking { logo.inputStream().use { container.businessProfileRepository.setLogo(it) } }
+        openReport()
+
+        waitForReport()
+        assertEquals("logo and both photos drawn", listOf(3), pdf.lastPhotosPerPage)
+
+        // Remove the logo the way a user does: Jobs → Settings → Business profile → Remove.
+        compose.onNodeWithContentDescription("Back").performClick()
+        waitForText("Edit")
+        compose.onNodeWithContentDescription("Back").performClick()
+        waitForDescription("Settings")
+        compose.onNodeWithContentDescription("Settings").performClick()
+        waitForText("Business profile")
+        compose.onNodeWithText("Business profile").performClick()
+        waitForText("Remove")
+        compose.onNodeWithText("Remove").performClick()
+        waitForText("No logo yet")
+        compose.onNodeWithContentDescription("Close").performClick()
+        waitForText("Business profile")
+        compose.onNodeWithContentDescription("Back").performClick()
+
+        val before = pdf.documents
+        openReportFromJobs()
+        compose.waitUntil(5_000) { pdf.documents > before }
+        assertEquals("only the photos", listOf(2), pdf.lastPhotosPerPage)
     }
 
     @Test

@@ -70,6 +70,14 @@ CI uploads them as the **reports** artifact on every run.
 | `NavigationTest` report route | Encoding, malformed route |
 | `BackupManagerTest` (24) | Backup → restore on an empty phone reproduces every row and file; archive order; export result and last-backup time; check changes nothing and counts what is new; restore only adds; restoring twice adds nothing; missing and damaged files reported; same orphan file reused; progress; refusals (not a zip, other zip, cut off, changed photo, changed data, extra file, unsafe paths, newer format/schema, broken references, wrong types, file in the way, file changed between check and restore rolls back, not enough space, unreadable); totals |
 | `MediaStorageTest` stream store (2) | Storing from a stream matches storing a file; too long leaves nothing |
+| `BusinessProfileTest` (6) | Business details trimming, length limits, email typo check, empty profile |
+| `BusinessProfileRepositoryTest` (15) | DataStore save/clear/reload after restart, invalid details refused, logo PNG ≤600 px with shape and transparency, no enlarging, EXIF upright, replace deletes old file, non-picture / huge / unreadable refused keeping the old logo, remove, stray files cleaned, damaged settings file |
+| `ReportBuilderTest` letterhead (3) | No profile → no letterhead; full letterhead lines and "Prepared by"; only filled-in lines |
+| `ReportLayoutTest` letterhead (4) | Page 1 only, logo size, right-aligned text beside logo, title below; wide logo capped; no logo → full width; no letterhead → title at top |
+| `ReportGeneratorTest` logo (1) | Logo pixels drawn; a missing logo leaves white, not a grey box |
+| `ClientReportTest` logo (1) | Logo drawn on the report; removed through Settings → the reopened report leaves it off |
+| `SettingsTest` (9) | Settings summaries and version; leads to Backup and Recently deleted; details saved and shown; email error; discard prompt; logo chosen/shown/removed; non-picture refused; cancelled picker; logo-only summary |
+| `NavigationTest` settings routes | Encoding of `settings` and `business`, malformed variants |
 | `BackupRestoreTest` (10) | Jobs → Backup and restore with totals; empty phone; Back up now saves with the dated name and records the time; failed write deletes the file; cancelled pickers; restore asks first then adds the job (shown in the list); cancel restores nothing; same backup again; not a backup (message in view, dismiss); cut-off backup refused |
 | `NavigationTest` backup route | Encoding, malformed route |
 | `RoomRecentlyDeletedRepositoryTest` (8) | Deleted jobs newest first with client and counts; restore keeps status; live/unknown refused; delete forever removes rows, files and the job's folders but not other jobs or clients; live jobs refused; delete all; purge keeps exactly 30 days, removes older; days-left rounding |
@@ -86,6 +94,8 @@ Newest first. Record what was actually executed — not what was intended.
 
 | Date | Build | Check | Result |
 |---|---|---|---|
+| 2026-12-15 | S-1 local (branch `claude/dazzling-mccarthy-zaiflm`) | `assembleDebug`, `testDebugUnitTest` (275 tests), `lintDebug`, `assembleRelease` | ✅ Pass — 39 new tests. Five deliberate breakages (old logo files kept; letterhead dropped; email check removed; footer not signed; missing logo drawn as a grey box) were each caught. Lint found three new warnings (unused string, `PluralsCandidate`, `UseKtx`), fixed; none added. Two existing backup tests changed only to reach Backup through Settings |
+| 2026-12-15 | S-1 local | Screens rendered with Robolectric (411×891 dp) and a report page preview | ✅ Settings, Business profile with logo, letterhead on a Letter page |
 | 2026-12-15 | D-1 CI run 49599109192 on `422de62` | Android CI: build, unit + Robolectric tests, lint, release build | ✅ Pass — 60 actionable tasks, 60 executed (none from cache); debug APK uploaded as `siteproof-debug-apk` |
 | 2026-12-15 | D-1 local (branch `claude/dazzling-mccarthy-zaiflm`) | `assembleDebug`, `testDebugUnitTest` (236 tests), `lintDebug`, `assembleRelease` | ✅ Pass — 15 new tests. Three deliberate breakages (live jobs deletable forever; purge ignoring the 30 days; files left behind) were each caught. One new UI test was flaky (2 of 3 runs failed: it tapped the job menu before the job screen loaded); fixed, then 4 clean runs. Lint found one new warning (`ModifierParameter`), fixed; none added |
 | 2026-12-15 | D-1 local | Screens rendered with Robolectric (light and dark, 411×891 dp) | ✅ Jobs list link, Recently deleted list (red when 2 days left), confirm dialog |
@@ -162,6 +172,12 @@ Newest first. Record what was actually executed — not what was intended.
       photos sharp and upright, no cut-off text); print one page; note the
       file size with 5 and with 20+ photos; Letter (US phone) vs A4; TalkBack
       reads the switches and buttons.
+- [ ] Settings and business profile (S-1): gear on Jobs → Settings rows
+      open the right screens; fill in every field, Save, reopen (kept after
+      restarting the app); choose a logo from photos (camera JPEG taken
+      sideways comes out upright; PNG with transparency); Change, Remove;
+      make a report → letterhead and "Prepared by" footer, print it;
+      Android 8–10 picker fallback; TalkBack; largest font size.
 - [ ] Recently deleted (D-1): delete a job with photos and voice notes →
       link under the list → Restore (status kept) → delete again → Delete
       forever (check the photo count in storage settings drops); Delete all;

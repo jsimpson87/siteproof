@@ -13,12 +13,14 @@ import app.siteproof.data.repository.EntryRepository
 import app.siteproof.data.repository.JobRepository
 import app.siteproof.data.repository.PhotoRepository
 import app.siteproof.domain.report.PageSize
+import app.siteproof.domain.model.BusinessProfile
 import app.siteproof.domain.report.ReportBuilder
 import app.siteproof.domain.report.ReportFileName
 import app.siteproof.domain.report.ReportOptions
 import app.siteproof.domain.report.ReportStrings
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -62,6 +64,7 @@ class ReportViewModel(
     jobs: JobRepository,
     photos: PhotoRepository,
     entries: EntryRepository,
+    business: Flow<BusinessProfile>,
     val generator: ReportGenerator,
     private val strings: ReportStrings,
     private val fileSuffix: String,
@@ -88,10 +91,11 @@ class ReportViewModel(
                 jobs.observeJob(jobId),
                 photos.observePhotos(jobId),
                 entries.observeEntries(jobId),
-                options,
+                combine(options, business, ::Pair),
                 attempt,
-            ) { job, jobPhotos, jobEntries, chosen, _ -> Triple(job, jobPhotos to jobEntries, chosen) }
-                .collectLatest { (job, content, chosen) ->
+            ) { job, jobPhotos, jobEntries, settings, _ -> Triple(job, jobPhotos to jobEntries, settings) }
+                .collectLatest { (job, content, settings) ->
+                    val (chosen, profile) = settings
                     if (job == null) {
                         _state.update { it.copy(status = ReportStatus.NOT_FOUND, working = false) }
                         return@collectLatest
@@ -99,7 +103,7 @@ class ReportViewModel(
                     val (jobPhotos, jobEntries) = content
                     _state.update { it.copy(jobTitle = job.title, photoCount = jobPhotos.size, options = chosen, working = true) }
                     try {
-                        val document = ReportBuilder.build(job, jobPhotos, jobEntries, chosen, strings, clock.instant(), clock.zone, locale)
+                        val document = ReportBuilder.build(job, jobPhotos, jobEntries, chosen, strings, clock.instant(), clock.zone, locale, profile)
                         val report = generator.write(document, pageSize, ReportFileName.of(job.title, fileSuffix), missingPhotoText)
                         _state.update { it.copy(status = ReportStatus.READY, report = report, working = false) }
                     } catch (e: CancellationException) {
@@ -151,6 +155,7 @@ class ReportViewModel(
             jobs: JobRepository,
             photos: PhotoRepository,
             entries: EntryRepository,
+            business: Flow<BusinessProfile>,
             generator: ReportGenerator,
             resources: Resources,
             clock: Clock,
@@ -159,7 +164,7 @@ class ReportViewModel(
         ): ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 ReportViewModel(
-                    jobId, jobs, photos, entries, generator,
+                    jobId, jobs, photos, entries, business, generator,
                     AndroidReportStrings(resources),
                     resources.getString(R.string.report_file_suffix),
                     resources.getString(R.string.report_pdf_photo_missing),
@@ -180,5 +185,7 @@ class AndroidReportStrings(private val resources: Resources) : ReportStrings {
     override fun notes(count: Int) = resources.getQuantityString(R.plurals.report_pdf_notes, count, count)
     override fun measurements(count: Int) = resources.getQuantityString(R.plurals.report_pdf_measurements, count, count)
     override fun prepared(date: String) = resources.getString(R.string.report_pdf_prepared, date)
+    override fun preparedBy(business: String, date: String) = resources.getString(R.string.report_pdf_prepared_by, business, date)
+    override fun licence(number: String) = resources.getString(R.string.report_pdf_licence, number)
     override fun page(page: Int, pages: Int) = resources.getString(R.string.report_pdf_page, page, pages)
 }

@@ -97,6 +97,7 @@ fun ReportRoute(
             container.jobRepository,
             container.photoRepository,
             container.entryRepository,
+            container.businessProfileRepository.profile,
             container.reportGenerator,
             LocalResources.current,
             container.clock,

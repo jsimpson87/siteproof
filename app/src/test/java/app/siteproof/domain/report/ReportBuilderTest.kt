@@ -1,5 +1,7 @@
 package app.siteproof.domain.report
 
+import app.siteproof.domain.model.BusinessDetails
+import app.siteproof.domain.model.BusinessProfile
 import app.siteproof.domain.model.JobStatus
 import app.siteproof.domain.model.Measurement
 import app.siteproof.domain.model.Note
@@ -35,7 +37,46 @@ class ReportBuilderTest {
         photos: List<Photo> = this.photos,
         entries: List<app.siteproof.domain.model.JobEntry> = this.entries,
         options: ReportOptions = ReportOptions(),
-    ) = ReportBuilder.build(job, photos, entries, options, TestReportStrings, now, zone, locale)
+        business: BusinessProfile = BusinessProfile(),
+    ) = ReportBuilder.build(job, photos, entries, options, TestReportStrings, now, zone, locale, business)
+
+    private val rivera = BusinessProfile(
+        BusinessDetails(" Rivera Electric ", "555 0100", "jo@rivera.example", "12 Main St\nSpringfield", "EC-12345"),
+        logoPath = "branding/logo-1.png",
+        logoAspect = 2.5f,
+    )
+
+    @Test
+    fun noBusinessProfile_noLetterhead_andTheFooterIsAsBefore() {
+        val doc = build()
+        assertNull(doc.business)
+        assertEquals("Panel upgrade, 200 A · Prepared 12 Dec 2026", doc.footer)
+    }
+
+    @Test
+    fun aBusinessProfile_becomesTheLetterhead_andSignsTheFooter() {
+        val doc = build(business = rivera)
+
+        assertEquals(
+            ReportBusiness(
+                name = "Rivera Electric",
+                lines = listOf("12 Main St, Springfield", "555 0100 · jo@rivera.example", "Licence no. EC-12345"),
+                logo = ReportLogo("branding/logo-1.png", 2.5f),
+            ),
+            doc.business,
+        )
+        assertEquals("Panel upgrade, 200 A · Prepared by Rivera Electric, 12 Dec 2026", doc.footer)
+    }
+
+    @Test
+    fun onlyWhatWasFilledIn_isShown() {
+        val doc = build(business = BusinessProfile(BusinessDetails(email = "jo@rivera.example")))
+        assertEquals(ReportBusiness(name = null, lines = listOf("jo@rivera.example"), logo = null), doc.business)
+        assertEquals("Panel upgrade, 200 A · Prepared 12 Dec 2026", doc.footer)
+
+        val logoOnly = build(business = BusinessProfile(logoPath = "branding/logo-1.png", logoAspect = 1f))
+        assertEquals(ReportBusiness(name = null, lines = emptyList(), logo = ReportLogo("branding/logo-1.png", 1f)), logoOnly.business)
+    }
 
     @Test
     fun everythingByDay_inTimeOrder_withJobNotesFirst() {
