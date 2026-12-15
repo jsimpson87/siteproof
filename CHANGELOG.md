@@ -17,9 +17,17 @@ All notable changes to Siteproof are documented here. Format based on
 - Site address shortcuts in the job editor: **Use current location** (asks
   for location permission when tapped) and suggestions from addresses used on
   earlier jobs.
+- Photos: a capture bar on the job screen opens the in-app camera (flash
+  auto/on/off, several shots per visit). Photos appear on the job timeline
+  grouped by day; tap one to view it full screen, swipe through the job's
+  photos or delete one. Photos are stored on the phone without location
+  data.
 - Clients: choose a client for a job from the job editor, search clients by
   name, phone or email, add a new client (chosen straight away) or edit one.
   Clients have name, phone, email, address and notes.
+
+### Changed (C-1)
+- The Photos count on jobs now counts photos rather than timeline items.
 
 ### Fixed
 - TalkBack read the New job button as an unnamed "Button".

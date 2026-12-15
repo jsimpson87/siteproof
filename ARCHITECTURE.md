@@ -21,7 +21,7 @@
 | Architecture | Single activity, MVVM / unidirectional data flow | ViewModel + StateFlow |
 | Persistence | Room 2.8 (SQLite) | Schema exported to `app/schemas` |
 | Settings | Jetpack DataStore | Added with S-1 |
-| Camera | CameraX | Added with C-1 |
+| Camera | CameraX 1.7 (`LifecycleCameraController` + `PreviewView`) | Added with C-1 |
 | PDF | `android.graphics.pdf.PdfDocument` (platform) | No third-party PDF library |
 | Billing | Google Play Billing Library | Added with M-1 |
 | DI | Manual (`AppContainer`) | Revisit if it grows unwieldy |

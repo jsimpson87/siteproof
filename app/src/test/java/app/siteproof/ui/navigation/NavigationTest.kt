@@ -14,6 +14,7 @@ class NavigationTest {
             Route.JobDetail("0f8c0a6e-1111-4c2b-9d3e-2a6f1b7c9d00"),
             Route.JobEditor(null),
             Route.JobEditor("abc"),
+            Route.Camera("0f8c0a6e-1111-4c2b-9d3e-2a6f1b7c9d00"),
         ).forEach { assertEquals(it, decodeRoute(it.encode())) }
     }
 
@@ -21,6 +22,7 @@ class NavigationTest {
     fun decode_unknownOrMalformed_fallsBackToJobs() {
         assertEquals(Route.Jobs, decodeRoute(""))
         assertEquals(Route.Jobs, decodeRoute("job/"))
+        assertEquals(Route.Jobs, decodeRoute("camera/"))
         assertEquals(Route.Jobs, decodeRoute("settings"))
     }
 

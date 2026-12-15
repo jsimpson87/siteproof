@@ -3,6 +3,7 @@ package app.siteproof.ui
 import android.Manifest
 import android.app.Application
 import android.content.Context
+import android.graphics.Bitmap
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
@@ -22,6 +23,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.siteproof.AppContainer
 import app.siteproof.data.db.SiteproofDatabase
+import app.siteproof.data.photo.PhotoEncoder
 import app.siteproof.data.location.LocateResult
 import app.siteproof.domain.model.ClientInput
 import app.siteproof.domain.model.JobInput
@@ -237,5 +239,50 @@ class SiteproofAppTest {
         waitForText("Phone")
         formSaveButton().performClick()
         waitForText("Give the client a name")
+    }
+    /** A job with one real JPEG on its timeline, taken "now" (the test clock). */
+    private fun jobWithPhoto(title: String): String = runBlocking {
+        val jobId = container.jobRepository.create(JobInput(title))
+        val bitmap = Bitmap.createBitmap(64, 48, Bitmap.Config.ARGB_8888).apply { eraseColor(android.graphics.Color.GRAY) }
+        container.photoRepository.addPhoto(jobId, null, PhotoEncoder.encode(bitmap, 0))
+        jobId
+    }
+
+    private fun openJob(title: String) {
+        waitForText(title)
+        compose.onAllNodesWithText(title).onFirst().performClick()
+        waitForText("Started")
+    }
+
+    @Test
+    fun photoOnTimeline_opensInViewer_andCanBeDeleted() {
+        jobWithPhoto("Boiler swap")
+        launch()
+        openJob("Boiler swap")
+
+        waitForText("TODAY")
+        compose.onNodeWithContentDescription("Photo 1 of 1").performClick()
+        compose.waitUntil(5_000) {
+            compose.onAllNodes(hasText("Photo 1 of 1") and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty()
+        }
+
+        compose.onNodeWithContentDescription("Delete photo").performClick()
+        waitForText("Delete this photo?")
+        compose.onNode(hasText("Delete") and hasAnyAncestor(isDialog())).performClick()
+
+        waitForText("Nothing captured yet")
+        compose.onAllNodes(isDialog()).assertCountEquals(0)
+    }
+
+    @Test
+    fun takePhotoButton_opensCamera_whichAsksForPermission() {
+        container.let { runBlocking { it.jobRepository.create(JobInput("Boiler swap")) } }
+        launch()
+        openJob("Boiler swap")
+
+        compose.onNodeWithContentDescription("Take photo").performClick()
+        waitForText("Allow the camera")
+        compose.onNodeWithContentDescription("Close").performClick()
+        waitForText("Nothing captured yet")
     }
 }
