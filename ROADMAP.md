@@ -47,7 +47,7 @@ Priorities: **P0** release blocker for v1.0 · **P1** major improvement ·
 | J-1b | Address type-ahead from Google Places (approved 2026-12-05) | P1 | Blocked — needs owner's Google Cloud project, billing + restricted API key | — |
 | J-2 | Clients (create, pick, edit) | P0 | Auto-tested — CI green 2026-12-11 (run 48896876966); not yet checked on a device | 26 |
 | C-1 | Photo capture (CameraX) | P0 | Auto-tested — CI green 2026-12-15 (run 49604011031); camera not yet tried on a device | 27 |
-| C-2 | Notes and measurements | P0 | Implemented — awaiting CI; not yet checked on a device | 21 |
+| C-2 | Notes and measurements | P0 | Auto-tested — CI green 2026-12-15 (run 49618529003); not yet checked on a device | 21 |
 | C-3 | Voice notes (record/playback) | P0 | Not started | — |
 | T-1 | Job timeline | P0 | Not started | — |
 | R-1 | PDF client report + share | P0 | Not started | — |
@@ -166,7 +166,7 @@ Priorities: **P0** release blocker for v1.0 · **P1** major improvement ·
   the report, pinch-zoom in the viewer, orphan-file clean-up (with B-1/D-1),
   Voice/Note/Measure/Scan buttons (C-2, C-3, later items).
 
-### C-2 Notes and measurements — Implemented (awaiting CI)
+### C-2 Notes and measurements — Auto-tested
 
 - **Requirements:** Note and Measure join Photo in the capture bar. A note is
   free text (≤ 4,000 characters). A measurement is a label ("Window width",
@@ -180,7 +180,7 @@ Priorities: **P0** release blocker for v1.0 · **P1** major improvement ·
   - [x] Discard prompt for unsaved changes; editors survive rotation.
   - [x] Adding to a job deleted meanwhile is refused; editing an item deleted
         meanwhile says so.
-  - [ ] Unit, repository and UI tests pass in CI.
+  - [x] Unit, repository and UI tests pass in CI (run 49618529003, 2026-12-15).
   - [ ] Checked on a real phone, including TalkBack on the capture bar.
 - **Not in C-2:** numeric unit conversion, measurement photos/sketches,
   per-item include/exclude for the report (with R-1).
