@@ -94,6 +94,7 @@ Newest first. Record what was actually executed — not what was intended.
 
 | Date | Build | Check | Result |
 |---|---|---|---|
+| 2026-12-15 | S-1 CI run 49663942325 on `ad91cf3` | Android CI: build, unit + Robolectric tests, lint, release build | ✅ Pass — 60 actionable tasks, 60 executed (none from cache); debug APK uploaded as `siteproof-debug-apk` |
 | 2026-12-15 | S-1 local (branch `claude/dazzling-mccarthy-zaiflm`) | `assembleDebug`, `testDebugUnitTest` (275 tests), `lintDebug`, `assembleRelease` | ✅ Pass — 39 new tests. Five deliberate breakages (old logo files kept; letterhead dropped; email check removed; footer not signed; missing logo drawn as a grey box) were each caught. Lint found three new warnings (unused string, `PluralsCandidate`, `UseKtx`), fixed; none added. Two existing backup tests changed only to reach Backup through Settings |
 | 2026-12-15 | S-1 local | Screens rendered with Robolectric (411×891 dp) and a report page preview | ✅ Settings, Business profile with logo, letterhead on a Letter page |
 | 2026-12-15 | D-1 CI run 49599109192 on `422de62` | Android CI: build, unit + Robolectric tests, lint, release build | ✅ Pass — 60 actionable tasks, 60 executed (none from cache); debug APK uploaded as `siteproof-debug-apk` |

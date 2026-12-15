@@ -71,7 +71,8 @@ flagships only. See ROADMAP.md › Product summary.
 - **S-1 Settings and business profile — Auto-tested locally** (2026-12-15)
   on the same branch: Settings (gear on Jobs) with Business profile, Backup
   and restore, Recently deleted and version; business details and logo on
-  every report. 275 tests, lint and release build pass locally. New
+  every report. 275 tests, lint and release build pass locally and in CI
+  (run 49663942325). New
   dependency: DataStore Preferences 1.3.0. Owner to confirm the logo stays
   free until M-1 (ROADMAP S-1). Profile not in backups yet.
 - **Not started:** T-1 polish, M-1 onwards (see ROADMAP.md).
