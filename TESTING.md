@@ -4,6 +4,7 @@
 
 | Layer | Tool | Runs where | What it covers |
 |---|---|---|---|
+| 2026-12-15 | C-1 CI run 49604011031 (`a3be58c`), attempt 2 | `assembleDebug`, `testDebugUnitTest`, `lintDebug` with all C-1 tests | ✅ Pass. Attempt 1 failed before compiling: Maven Central rate limit (HTTP 429), not a code problem. Earlier run on `4f991be` failed to compile a test fake (name clash), fixed |
 | 2026-12-15 | C-1 CI run 49601065784 (`1ed42e7`) | Compile + existing tests and lint, before C-1 tests were added | ✅ Pass |
 | Unit (JVM) | JUnit 4 | CI + local | Domain logic, mappers, validation (as features arrive) |
 | Database | Room in-memory + Robolectric | CI + local | DAO queries, constraints, cascades, transactions |

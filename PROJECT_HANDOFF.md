@@ -35,7 +35,7 @@ flagships only. See ROADMAP.md › Product summary.
   pass in CI; not yet checked on a real device.
 - **J-2 Clients — Auto-tested** (CI green 2026-12-11), merged (PR #5): client picker, search, create and edit from the job
   editor. Not yet checked on a real phone.
-- **C-1 Photo capture — Implemented, awaiting CI**, PR #6 from
+- **C-1 Photo capture — Auto-tested** (CI green 2026-12-15), PR #6 from
   `feature/c-1-photos`. Camera not yet tried on a real phone.
 - **Not started:** everything after C-1 (see ROADMAP.md).
 
@@ -69,7 +69,7 @@ target 36 / compile 37.2.
 
 1. Owner installs the debug APK (CI artifact) and checks J-1 on a phone.
 2. Review Dependabot PRs #1–#4 (GitHub Actions major-version bumps).
-3. Merge C-1 photo capture once CI is green, then C-2 notes, C-3 voice, T-1 timeline,
+3. Owner tries the camera on a phone (debug APK from PR #6), merge C-1, then C-2 notes, C-3 voice, T-1 timeline,
    R-1 PDF report, B-1 backup/restore, D-1 recently deleted, S-1 settings,
    M-1 Pro unlock, A-1/L-1/P-1 release prep.
 4. V-1 feasibility spike (on-device speech recognition coverage) before

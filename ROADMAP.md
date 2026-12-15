@@ -46,7 +46,7 @@ Priorities: **P0** release blocker for v1.0 · **P1** major improvement ·
 | J-1a | Address entry: "Use current location" + earlier addresses | P1 | Auto-tested — CI green 2026-12-05 (run 47559746539); location not yet tried on a device | 10 |
 | J-1b | Address type-ahead from Google Places (approved 2026-12-05) | P1 | Blocked — needs owner's Google Cloud project, billing + restricted API key | — |
 | J-2 | Clients (create, pick, edit) | P0 | Auto-tested — CI green 2026-12-11 (run 48896876966); not yet checked on a device | 26 |
-| C-1 | Photo capture (CameraX) | P0 | Implemented — awaiting CI; camera not yet tried on a device | 26 |
+| C-1 | Photo capture (CameraX) | P0 | Auto-tested — CI green 2026-12-15 (run 49604011031); camera not yet tried on a device | 27 |
 | C-2 | Notes and measurements | P0 | Not started | — |
 | C-3 | Voice notes (record/playback) | P0 | Not started | — |
 | T-1 | Job timeline | P0 | Not started | — |
@@ -144,7 +144,7 @@ Priorities: **P0** release blocker for v1.0 · **P1** major improvement ·
   with D-1 Recently deleted), calling or emailing a client from the job
   screen, contact-book import. Proposed for later, needs owner approval.
 
-### C-1 Photo capture — Implemented (awaiting CI)
+### C-1 Photo capture — Auto-tested
 
 - **Requirements:** a capture bar on the job screen (approved mockup; Photo
   only for now) opens an in-app camera. Several shots per visit; each visit
@@ -159,7 +159,7 @@ Priorities: **P0** release blocker for v1.0 · **P1** major improvement ·
   - [x] File written atomically before its database row; a failed database
         write removes the file. Size and SHA-256 recorded for backups.
   - [x] Photo counts on the Jobs list and job screen count photos.
-  - [ ] Unit, repository and UI tests pass in CI.
+  - [x] Unit, repository and UI tests pass in CI (run 49604011031, 2026-12-15).
   - [ ] Tried on a real phone: shutter speed, rotation in portrait and
         landscape, flash, low storage.
 - **Not in C-1:** importing from the gallery, captions, include/exclude in
