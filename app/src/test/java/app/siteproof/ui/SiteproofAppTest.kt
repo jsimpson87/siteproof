@@ -285,4 +285,48 @@ class SiteproofAppTest {
         compose.onNodeWithContentDescription("Close").performClick()
         waitForText("Nothing captured yet")
     }
+    @Test
+    fun noteAndMeasurement_addEditAndDelete() {
+        runBlocking { container.jobRepository.create(JobInput("Rewire")) }
+        launch()
+        openJob("Rewire")
+
+        // Note: add.
+        compose.onNodeWithContentDescription("Add note").performClick()
+        waitForText("New note")
+        compose.onNode(hasSetTextAction() and hasAnyAncestor(isDialog())).performTextInput("Breaker scorched on line side")
+        compose.onNode(hasText("Save") and hasAnyAncestor(isDialog())).performClick()
+        waitForText("Breaker scorched on line side")
+        compose.waitUntil(5_000) { compose.onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty() }
+
+        // Measurement: add with a one-tap unit.
+        compose.onNodeWithContentDescription("Add measurement").performClick()
+        waitForText("New measurement")
+        compose.onNode(hasSetTextAction() and hasText("What was measured")).performTextInput("Service drop")
+        compose.onNode(hasSetTextAction() and hasText("Value")).performTextInput("3.2")
+        compose.onNode(hasText("m") and hasAnyAncestor(isDialog())).performClick()
+        compose.onNode(hasText("Save") and hasAnyAncestor(isDialog())).performClick()
+        waitForText("3.2 m")
+        compose.onNodeWithText("Service drop").assertIsDisplayed()
+
+        // Note: edit, then delete.
+        compose.onNodeWithText("Breaker scorched on line side").performClick()
+        waitForText("Edit note")
+        compose.onNodeWithText("Delete from job").performClick()
+        waitForText("Delete this item?")
+        compose.onNode(hasText("Delete") and hasAnyAncestor(isDialog())).performClick()
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("Breaker scorched on line side").fetchSemanticsNodes().isEmpty() }
+        compose.onNodeWithText("3.2 m").assertIsDisplayed()
+    }
+
+    @Test
+    fun emptyNote_showsError() {
+        runBlocking { container.jobRepository.create(JobInput("Rewire")) }
+        launch()
+        openJob("Rewire")
+        compose.onNodeWithContentDescription("Add note").performClick()
+        waitForText("New note")
+        compose.onNode(hasText("Save") and hasAnyAncestor(isDialog())).performClick()
+        waitForText("Write something, or close to cancel")
+    }
 }
